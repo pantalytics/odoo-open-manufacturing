@@ -210,3 +210,48 @@ class TestFinish(ShopFloorCommon):
         self.assertIn(bad.name, order.message_ids[0].body)
         self.ok(paint, "close", yes=["no_backorder"])
         self.assertEqual(self.quant._get_available_quantity(self.table, self.stock), 2)
+
+    def test_byproducts_go_with_what_is_made(self):
+        """Of each table 3 of dust: at the operation it comes from, or at none."""
+        for step, made, failed in (
+            (0, 4, 0),
+            (1, 4, 0),
+            (None, 4, 0),
+            (0, 12, 0),
+            (0, 8, 2),
+        ):
+            with self.subTest(step=step, made=made, failed=failed):
+                dust = self.env["product.product"].create(
+                    {"name": "Dust", "is_storable": True}
+                )
+                bom = self._bom(
+                    self.table,
+                    sequence=-1,
+                    byproduct_ids=[(0, 0, {"product_id": dust.id, "product_qty": 3})],
+                )
+                if step is not None:
+                    bom.byproduct_ids.operation_id = bom.operation_ids[step]
+                order = self._order(quantity=10)
+                self.assertEqual(order.bom_id, bom)
+                saw, paint = order.workorder_ids
+                self.ok(saw, "start")
+                tap = {"qty": made, "failed": failed, "seen": 0, "yes": ["more"]}
+                self.ok(saw, "done", **tap)
+                self.ok(paint, "start")
+                self.ok(paint, "done", **{**tap, "failed": 0})
+                yes = ["consumption"] + ["backorder"] * (made < 10)
+                self.ok(paint, "close", yes=yes)
+                self.assertEqual(
+                    self.quant._get_available_quantity(dust, self.stock), 3 * made
+                )
+                bom.active = False
+
+    def test_a_backorder_of_nothing(self):
+        """Yes was said to a question that is not asked any more."""
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=5, seen=0)
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(order.state, "done")
+        self.assertFalse(order.production_group_id.production_ids - order)

@@ -71,12 +71,30 @@ class PanShopFloor(models.AbstractModel):
                     )
                 )
                 move.picked = True
+        self._set_byproducts(workorder)
         times = self._open_times(workorder)
         before = workorder.time_ids - times
         workorder.button_finish()
         if workorder.state != "done":
             raise Refused("error", self.env._("The work order is not done."))
         self._cut_times(workorder.time_ids - before, employee, age)
+
+    @api.model
+    def _set_byproducts(self, workorder):
+        """What this operation gives beside the product goes with what was made too. Odoo would take what was started."""
+        moves = workorder.production_id.move_byproduct_ids.filtered(
+            lambda m: (
+                m.operation_id
+                and m.operation_id == workorder.operation_id
+                and not m.picked
+                and m.state not in ("done", "cancel")
+            )
+        )
+        for move in moves:
+            move._set_quantity_done(
+                move.product_uom.round(workorder.qty_produced * move.unit_factor)
+            )
+        moves.picked = True
 
     @api.model
     def _take_failed_lots(self, workorder, op):
@@ -183,8 +201,12 @@ class PanShopFloor(models.AbstractModel):
             context["skip_consumption"] = True
         if yes & {"backorder", "no_backorder"}:
             context["skip_backorder"] = True
+            # The yes can be to an older question: there is only a backorder of something.
+            left = production.product_uom_id.compare(
+                production.product_qty, production.qty_producing
+            )
             context["mo_ids_to_backorder"] = (
-                production.ids if "backorder" in yes else []
+                production.ids if "backorder" in yes and left > 0 else []
             )
         answer = production.with_context(**context).button_mark_done()
         if production.state != "done":
