@@ -73,15 +73,29 @@ class MrpWorkorder(models.Model):
 
     def _prepare_timeline_vals(self, duration, date_start, date_end=False):
         vals = super()._prepare_timeline_vals(duration, date_start, date_end)
-        employee = self.env["hr.employee"].browse(
-            self.env.context.get("pan_employee_id") or []
-        )
+        employee = self._pan_operator_of_new_time(date_end)
         if employee:
             vals["pan_employee_id"] = employee.id
             vals["description"] = self.env._(
                 "Time Tracking: %(user)s", user=employee.sudo().name
             )
         return vals
+
+    def _pan_operator_of_new_time(self, date_end):
+        """Whose time Odoo books: of who stands at the tablet, or of the user who starts it in the office. Time that is
+        filled in afterwards is of the only one who worked here, or was asked to; else somebody has to say it."""
+        chosen = self.env["hr.employee"].browse(
+            self.env.context.get("pan_employee_id") or []
+        )
+        if chosen:
+            return chosen
+        if date_end:
+            work = self.sudo()
+            people = work.time_ids.pan_employee_id or work.pan_assigned_employee_ids
+            return people if len(people) == 1 else chosen
+        if "pan_employee_id" in self.env.context:
+            return chosen
+        return self.env.user.sudo().with_company(self.company_id).employee_id
 
     def action_pan_shop_floor(self):
         self.ensure_one()
