@@ -43,6 +43,7 @@ class PanShopFloor(models.AbstractModel):
             )
             if move.has_tracking == "serial" and qty not in (0, 1):
                 raise Refused("number", self.env._("A serial number is one piece."))
+            self._take_lot(lot)
             self._check_stock(move, lot, qty, op)
             self._use_lot(move, lot, lines, qty)
         # By hand from now on: a later amount of the order does not change it any more.
@@ -122,6 +123,13 @@ class PanShopFloor(models.AbstractModel):
         return self.env["stock.lot"].create(
             {"name": name, "product_id": move.product_id.id}
         )
+
+    @api.model
+    def _take_lot(self, lot):
+        """Another order can scan the same lot at this moment. A write, though it changes nothing: the second one waits
+        and is run again by Odoo with what the first one scanned. Only a lock would let it go on with what it read."""
+        lot.flush_recordset()
+        self.env.cr.execute("UPDATE stock_lot SET id = id WHERE id = %s", [lot.id])
 
     @api.model
     def _check_stock(self, move, lot, qty, op):
@@ -300,6 +308,7 @@ class PanShopFloor(models.AbstractModel):
                 ),
             )
         if lot:
+            self._take_lot(lot)
             self._take_out(moves, lot, scrap)
         of_lot = production.move_raw_ids.move_line_ids.filtered(
             lambda x: lot and x.lot_id == lot and x.picked

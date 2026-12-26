@@ -83,3 +83,75 @@ class TestConcurrent(ConcurrentCase):
         )
         codes = sorted(r.get("code", "ok") for r in results)
         self.assertEqual(codes, ["changed", "ok"], results)
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_guesses_at_once(self):
+        """Eight wrong PINs in eight requests at the same moment count as eight."""
+        with self.transaction() as env:
+            employee = env["hr.employee"].create({"name": self.name, "pin": "7391"}).id
+            before = env["pan.shop.floor.try"]._of(env.user)
+            before.write({"count": 0, "until": False})
+
+        def guess(env):
+            return env["pan.shop.floor"].sign_in(employee_id=employee, pin="0000")
+
+        try:
+            results = self.together(*[guess] * 8)
+            self.assertFalse(any(r["ok"] for r in results), results)
+            with self.transaction() as env:
+                tries = env["pan.shop.floor.try"]._of(
+                    env["hr.employee"].browse(employee)
+                )
+                self.assertEqual(tries.count, 5, "after five it only waits")
+                right = env["pan.shop.floor"].sign_in(employee_id=employee, pin="7391")
+                self.assertIn("wait", right)
+        finally:
+            with self.transaction() as env:
+                env.cr.execute(
+                    "DELETE FROM pan_shop_floor_try WHERE employee_id = %s OR user_id = %s",
+                    [employee, env.uid],
+                )
+                env["hr.employee"].browse(employee).active = False
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_the_last_of_a_lot_at_once(self):
+        """Two orders, 5 left of the lot, both scan 5: one has them, the other is told."""
+        with self.transaction() as env:
+            glue = env["product.product"].create(
+                {"name": self.name, "is_storable": True, "tracking": "lot"}
+            )
+            lot = env["stock.lot"].create({"name": self.name, "product_id": glue.id})
+            stock = env["stock.warehouse"].search([], limit=1).lot_stock_id
+            env["stock.quant"]._update_available_quantity(glue, stock, 5, lot_id=lot)
+            env["mrp.bom"].browse(self.rest[2]).bom_line_ids = [
+                (0, 0, {"product_id": glue.id, "product_qty": 1})
+            ]
+            orders = env["mrp.production"].create(
+                [{"product_id": self.rest[1], "product_qty": 5} for _n in range(2)]
+            )
+            orders.action_confirm()
+            taps = [(o.workorder_ids.id, o.move_raw_ids.id) for o in orders]
+            glue = glue.id
+        try:
+            results = self.together(
+                *[
+                    self._tap(
+                        "component",
+                        f"lot {move}",
+                        workorder=workorder,
+                        move=move,
+                        qty=5,
+                        seen=0,
+                        lot=self.name,
+                    )
+                    for workorder, move in taps
+                ]
+            )
+            codes = sorted(r.get("code", "ok") for r in results)
+            self.assertEqual(codes, ["ask", "ok"], results)
+        finally:
+            with self.transaction() as env:
+                for table in ("stock_move_line", "stock_move", "stock_quant"):
+                    env.cr.execute(f"DELETE FROM {table} WHERE product_id = %s", [glue])
+                env.cr.execute("DELETE FROM mrp_bom_line WHERE product_id = %s", [glue])
+                env["product.product"].browse(glue).active = False

@@ -110,3 +110,28 @@ class TestConcurrent(ConcurrentCase):
             self.assertIn(change.approval_ids.state, ("outdated", "open"))
             with self.assertRaises(UserError):
                 change.action_apply()
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_colleague_changes_it_while_somebody_chooses(self):
+        """The dialog says what is undone. What came in after that was not seen, so it is not undone either."""
+        with self.transaction() as env:
+            line = env["mrp.bom"].browse(self.bom).bom_line_ids.id
+            change = env["pan.plm.change"].browse(self.changes[0])
+            change.new_bom_id.bom_line_ids.product_qty = 7
+            env["mrp.bom.line"].browse(line).product_qty = 2
+            env.flush_all()
+            env.invalidate_all()
+            wizard = change.action_up_to_date()["res_id"]
+
+        def mine(env):
+            env["pan.plm.update.wizard"].browse(wizard).action_mine()
+
+        def edit(env):
+            env["mrp.bom.line"].browse(line).product_qty = 3
+
+        self.together(mine, edit)
+        with self.transaction() as env:
+            change = env["pan.plm.change"].browse(self.changes[0])
+            self.assertTrue(change.has_conflict, "whoever was first: it is asked again")
+            with self.assertRaises(UserError):
+                change.action_apply()
