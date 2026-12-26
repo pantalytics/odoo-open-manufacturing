@@ -22,32 +22,51 @@ msgid "<span class=\"o_stat_text\">Quality</span>"
 msgstr "<span class=\"o_stat_text\">Kwaliteit</span>"
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_alert_count model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_production_form
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_alert_count
+#: model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_production_form
 msgid "Alerts"
 msgstr "Meldingen"
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_ids model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__pan_check_ids
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_ids
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__pan_check_ids
 msgid "Checks"
 msgstr "Controles"
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_todo model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__pan_check_todo
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_todo
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__pan_check_todo
 msgid "Checks To Do"
 msgstr "Controles te doen"
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__display_name model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_routing_workcenter__display_name model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__display_name model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__display_name model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__display_name model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__display_name model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_routing_workcenter__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__id model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_routing_workcenter__id model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__id model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_routing_workcenter__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
 
 #. module: pan_quality_mrp
-#: model:ir.model,name:pan_quality_mrp.model_mrp_production model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__production_id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__production_id
+#: model:ir.model,name:pan_quality_mrp.model_mrp_production
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__production_id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__production_id
 msgid "Manufacturing Order"
 msgstr "Productieorder"
 
@@ -57,7 +76,8 @@ msgid "Quality"
 msgstr "Kwaliteit"
 
 #. module: pan_quality_mrp
-#: model:ir.actions.server,name:pan_quality_mrp.action_production_alert model:ir.model,name:pan_quality_mrp.model_pan_quality_alert
+#: model:ir.actions.server,name:pan_quality_mrp.action_production_alert
+#: model:ir.model,name:pan_quality_mrp.model_pan_quality_alert
 msgid "Quality Alert"
 msgstr "Kwaliteitsmelding"
 
@@ -72,7 +92,10 @@ msgid "Quality Check"
 msgstr "Kwaliteitscontrole"
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_count model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_production_form model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_workorder_list
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_count
+#: model:ir.ui.menu,name:pan_quality_mrp.menu_mrp_checks
+#: model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_production_form
+#: model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_workorder_list
 msgid "Quality Checks"
 msgstr "Kwaliteitscontroles"
 
@@ -103,8 +126,12 @@ msgstr "Voorraadverplaatsing"
 
 #. module: pan_quality_mrp
 #: model:ir.model.fields,help:pan_quality_mrp.field_pan_quality_point__operation_id
-msgid "The check is a step of this operation, and has to be done before the work order is."
-msgstr "De controle is een stap van deze bewerking en moet klaar zijn voordat de werkorder gereed is."
+msgid ""
+"The check is a step of this operation, and has to be done before the work "
+"order is."
+msgstr ""
+"De controle is een stap van deze bewerking en moet klaar zijn voordat de "
+"werkorder gereed is."
 
 #. module: pan_quality_mrp
 #: model:ir.model.fields,help:pan_quality_mrp.field_mrp_routing_workcenter__pan_point_ids
@@ -112,7 +139,16 @@ msgid "The checks and instructions of this operation, in this order."
 msgstr "De controles en instructies van deze bewerking, in deze volgorde."
 
 #. module: pan_quality_mrp
-#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__workcenter_id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__workcenter_id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__workcenter_id model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_alert_search model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_check_search
+#: model:ir.model,name:pan_quality_mrp.model_stock_picking
+msgid "Transfer"
+msgstr "Verplaatsing"
+
+#. module: pan_quality_mrp
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__workcenter_id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__workcenter_id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__workcenter_id
+#: model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_alert_search
+#: model_terms:ir.ui.view,arch_db:pan_quality_mrp.view_check_search
 msgid "Work Center"
 msgstr "Werkplek"
 
@@ -122,7 +158,9 @@ msgid "Work Center Usage"
 msgstr "Gebruik werkplek"
 
 #. module: pan_quality_mrp
-#: model:ir.model,name:pan_quality_mrp.model_mrp_workorder model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__workorder_id model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__workorder_id
+#: model:ir.model,name:pan_quality_mrp.model_mrp_workorder
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_alert__workorder_id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__workorder_id
 msgid "Work Order"
 msgstr "Werkorder"
 

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:17+0000\n"
-"PO-Revision-Date: 2026-12-26 13:17+0000\n"
+"POT-Creation-Date: 2026-12-26 17:02+0000\n"
+"PO-Revision-Date: 2026-12-26 17:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,6 +19,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "%(about)s was changed to %(amount)s in the meantime."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%(failed)s failed at %(workorder)s"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -55,6 +61,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "%(product)s has no lot %(lot)s."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%(product)s: %(scanned)s of %(needed)s scanned."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -132,6 +144,18 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%s. Scrapped."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "A PIN has at least 4 digits."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "A serial number is one piece."
 msgstr ""
@@ -179,9 +203,14 @@ msgid "Back"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
+msgid "Badges and PINs"
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
-msgid "Block"
+msgid "Block Work Center"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -201,6 +230,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Change"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Change the PIN on the employee."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -229,8 +264,14 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "Choose the lot of %s."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "Choose the serial numbers that failed."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -290,12 +331,14 @@ msgstr ""
 
 #. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__create_uid
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__create_uid
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__create_date
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__create_date
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__create_date
 msgid "Created on"
 msgstr ""
@@ -313,11 +356,13 @@ msgid "Discard"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_res_company__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_res_config_settings__display_name
@@ -327,6 +372,7 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Done"
 msgstr ""
 
@@ -337,8 +383,16 @@ msgid "Done already, by %s."
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_hr_employee
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__employee_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__employee_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__employee_id
 msgid "Employee"
+msgstr ""
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__ended
+msgid "Ended"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -376,7 +430,14 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__pan_qty_failed
 msgid "Failed"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Failed ·"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -387,16 +448,24 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
-#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Good ·"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "How many made?"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_hr_employee__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_res_company__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_res_config_settings__id
@@ -410,18 +479,37 @@ msgid "In Progress"
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "It runs longer than 2 minutes. Pause it instead."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Keep Running"
+msgstr ""
+
+#. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__kind
 msgid "Kind"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__last
+msgid "Last"
+msgstr ""
+
+#. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__write_uid
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__write_uid
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__write_date
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__write_date
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -430,6 +518,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "Late"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "Less Was Used"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -452,9 +546,22 @@ msgid "Lot/Serial Number"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_mrp_workorder__pan_qty_failed
+msgid ""
+"Made here and not good: the components are used, the next work order does "
+"not get them."
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Move to"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "New Work Center"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -467,6 +574,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 msgid "No Backorder"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "No PIN"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -509,6 +622,12 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Nothing found"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "Nothing to do"
 msgstr ""
 
@@ -519,8 +638,19 @@ msgid "OK"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.constraint,message:pan_shop_floor.constraint_pan_shop_floor_try_employee_uniq
+msgid "One row per employee."
+msgstr ""
+
+#. module: pan_shop_floor
 #: model:ir.model.constraint,message:pan_shop_floor.constraint_pan_shop_floor_try_user_uniq
 msgid "One row per user."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Only for managers of Manufacturing."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -566,7 +696,15 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+#: code:addons/pan_shop_floor/static/src/app/shop_floor_service.js:0
 msgid "Pause"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Pause That One"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -609,17 +747,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Scrap"
 msgstr ""
 
 #. module: pan_shop_floor
-#. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
-msgid "Scrap Anyway"
-msgstr ""
-
-#. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Search..."
 msgstr ""
@@ -628,6 +762,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "Session expired"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Set PIN"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -642,6 +782,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workcenter_kanban
 msgid "Shop Floor"
+msgstr ""
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_pan_shop_floor_pass
+msgid "Shop Floor Sign In"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -674,6 +819,11 @@ msgid "Sign in first."
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_pan_shop_floor_pass__ended
+msgid "Signed out, another PIN or badge, or archived."
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "Something went wrong. This was not booked."
@@ -681,6 +831,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Start"
 msgstr ""
@@ -776,14 +927,26 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Time still runs"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "To Close"
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Today"
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
-msgid "Too many tries. Wait a minute."
+msgid "Too many tries. Wait %s min."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -804,6 +967,12 @@ msgid "Unblock"
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Undo Start"
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "Unknown action."
@@ -816,6 +985,7 @@ msgid "Unknown badge."
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__until
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__until
 msgid "Until"
 msgstr ""
@@ -828,6 +998,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__user_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__user_id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__user_id
 msgid "User"
 msgstr ""
@@ -837,6 +1008,12 @@ msgstr ""
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Waiting"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Waits"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -864,6 +1041,12 @@ msgstr ""
 #. module: pan_shop_floor
 #: model:ir.model,name:pan_shop_floor.model_mrp_workorder
 msgid "Work Order"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Work on Both"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -896,8 +1079,14 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
-#: code:addons/pan_shop_floor/static/src/app/app.xml:0
-msgid "blocked"
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Your time runs on"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Your time runs on %s."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -922,6 +1111,7 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/systray.xml:0
 msgid "waiting"
 msgstr ""
 

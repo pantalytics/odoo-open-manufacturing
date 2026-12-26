@@ -22,7 +22,10 @@ msgid "Copied from"
 msgstr "Gekopieerd van"
 
 #. module: pan_plm_quality
-#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change__display_name model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change_line__display_name model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_snapshot__display_name model:ir.model.fields,field_description:pan_plm_quality.field_pan_quality_point__display_name
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change__display_name
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change_line__display_name
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_snapshot__display_name
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_quality_point__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -37,7 +40,10 @@ msgid "Engineering Change Line"
 msgstr "Regel productwijziging"
 
 #. module: pan_plm_quality
-#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change__id model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change_line__id model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_snapshot__id model:ir.model.fields,field_description:pan_plm_quality.field_pan_quality_point__id
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change__id
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_change_line__id
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_plm_snapshot__id
+#: model:ir.model.fields,field_description:pan_plm_quality.field_pan_quality_point__id
 msgid "ID"
 msgstr "ID"
 

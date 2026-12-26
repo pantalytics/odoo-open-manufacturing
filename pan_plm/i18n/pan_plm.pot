@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:17+0000\n"
-"PO-Revision-Date: 2026-12-26 13:17+0000\n"
+"POT-Creation-Date: 2026-12-26 17:02+0000\n"
+"PO-Revision-Date: 2026-12-26 17:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -42,6 +42,15 @@ msgstr ""
 #. module: pan_plm
 #. odoo-python
 #: code:addons/pan_plm/models/plm_change_apply.py:0
+msgid ""
+"%s is a kit in open sales orders. The new version can be applied when those "
+"are delivered and invoiced."
+msgstr ""
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_change_apply.py:0
+#: code:addons/pan_plm/models/plm_change_update.py:0
 msgid "%s is archived."
 msgstr ""
 
@@ -62,6 +71,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_plm/models/plm_change.py:0
 msgid "%s was started already."
+msgstr ""
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+msgid "<span class=\"text-muted\">No approvers</span>"
 msgstr ""
 
 #. module: pan_plm
@@ -114,6 +128,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__action__add
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_update_line__action__add
 msgid "Added"
 msgstr ""
 
@@ -131,6 +146,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_stage_form
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_stage_list
 msgid "All"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_stage__allow_own_approval
+msgid "An approver can also approve a change of their own."
 msgstr ""
 
 #. module: pan_plm
@@ -191,6 +211,11 @@ msgstr ""
 #. module: pan_plm
 #: model:mail.activity.type,name:pan_plm.activity_approve
 msgid "Approve Engineering Change"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__allow_own_approval
+msgid "Approve Own Changes"
 msgstr ""
 
 #. module: pan_plm
@@ -274,6 +299,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__change_id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__change_id
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__change_id
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Change"
 msgstr ""
@@ -298,6 +324,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__action__update
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_update_line__action__update
 msgid "Changed"
 msgstr ""
 
@@ -313,6 +340,23 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__conflict_line_ids
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__outdated
 msgid "Changed Since"
+msgstr ""
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+msgid "Changed after the approval. It is asked again."
+msgstr ""
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/wizard/plm_update_wizard.py:0
+#: model:ir.model,name:pan_plm.model_pan_plm_update_wizard
+msgid "Changed in the Meantime"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model,name:pan_plm.model_pan_plm_update_line
+msgid "Changed in the Meantime: one thing"
 msgstr ""
 
 #. module: pan_plm
@@ -333,6 +377,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_plm/models/plm_change_apply.py:0
 msgid "Changes are not applied in the stage %s."
+msgstr ""
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/wizard/plm_update_wizard.py:0
+msgid "Choose on every line."
 msgstr ""
 
 #. module: pan_plm
@@ -370,6 +420,11 @@ msgid "Configuration"
 msgstr ""
 
 #. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_update_wizard_form
+msgid "Confirm"
+msgstr ""
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_routing_workcenter__pan_origin_ref
@@ -385,6 +440,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__create_uid
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__create_uid
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__create_uid
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__create_uid
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -396,7 +453,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__create_date
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__create_date
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__create_date
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__create_date
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__theirs
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_update_line__use__theirs
+msgid "Current Version"
 msgstr ""
 
 #. module: pan_plm
@@ -405,6 +470,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_stage_form
 msgid "Description"
+msgstr ""
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_update_wizard_form
+msgid "Discard"
 msgstr ""
 
 #. module: pan_plm
@@ -422,6 +492,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__display_name
 msgid "Display Name"
@@ -508,11 +580,13 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__field_label
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__field_label
 msgid "Field"
 msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__field_name
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__field_name
 msgid "Field Name"
 msgstr ""
 
@@ -543,8 +617,18 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__has_lapsed
+msgid "Has Lapsed"
+msgstr ""
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__has_message
 msgid "Has Message"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__held_by
+msgid "Held By"
 msgstr ""
 
 #. module: pan_plm
@@ -567,6 +651,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__id
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__id
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__id
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__id
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__id
 msgid "ID"
@@ -624,7 +710,18 @@ msgstr ""
 #. module: pan_plm
 #. odoo-python
 #: code:addons/pan_plm/models/plm_approval.py:0
+#: code:addons/pan_plm/wizard/plm_update_wizard.py:0
 msgid "It was changed since you opened it. Look at it again."
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__key
+msgid "Key"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__kind
+msgid "Kind"
 msgstr ""
 
 #. module: pan_plm
@@ -635,6 +732,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__write_uid
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__write_uid
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__write_uid
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__write_uid
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -646,12 +745,19 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__write_date
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__write_date
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__write_date
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__write_date
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
 
 #. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Late"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__line_ids
+msgid "Line"
 msgstr ""
 
 #. module: pan_plm
@@ -711,6 +817,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__name
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__name
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_line_list
 msgid "Name"
 msgstr ""
@@ -745,6 +852,11 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__activity_type_id
 msgid "Next Activity Type"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__no_approvers
+msgid "No Approvers"
 msgstr ""
 
 #. module: pan_plm
@@ -885,6 +997,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__action__remove
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_update_line__action__remove
 msgid "Removed"
 msgstr ""
 
@@ -939,6 +1052,11 @@ msgid "Scheduled"
 msgstr ""
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__seen
+msgid "Seen"
+msgstr ""
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__sequence
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_role__sequence
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__sequence
@@ -966,6 +1084,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__stage_ids
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
 msgid "Stages"
 msgstr ""
 
@@ -1001,7 +1120,9 @@ msgid "The engineering change this version comes from."
 msgstr ""
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__mine
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__side__ours
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_update_line__use__mine
 msgid "This Change"
 msgstr ""
 
@@ -1043,8 +1164,29 @@ msgid "Types"
 msgstr ""
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_change_update.py:0
+msgid "Undone of the current version:"
+msgstr ""
+
+#. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
 msgid "Up to Date"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__use
+msgid "Use"
+msgstr ""
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_update_wizard_form
+msgid "Use All Mine"
+msgstr ""
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_update_wizard_form
+msgid "Use All of the Current Version"
 msgstr ""
 
 #. module: pan_plm
@@ -1099,6 +1241,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__action
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__action
 msgid "What"
 msgstr ""
 
@@ -1116,6 +1259,11 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields,help:pan_plm.field_pan_plm_stage__is_final
 msgid "Where a change goes when it is applied."
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__wizard_id
+msgid "Wizard"
 msgstr ""
 
 #. module: pan_plm

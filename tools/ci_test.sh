@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the modules of this repository in fresh databases, run their tests (the JavaScript unit tests included), and
-# take the modules off again. Runs:
+# take the modules off again. Where the shop floor is, a short random run of taps too. Runs:
 #   all       everything here, with demo data, beside Subcontracting and Sales: all tests
 #   quality   pan_quality alone, without Manufacturing
 #   floor     pan_shop_floor alone, without Quality
@@ -12,10 +12,12 @@
 #   does not have. They go in an image of our own on top of it, built the first time and used again after.
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead, against the Postgres in
 #   DB_HOST/DB_USER/DB_PASSWORD (default localhost, odoo, odoo). Needs google-chrome and the package websocket-client.
+# SEEDS=0-200 STEPS=90: a longer random run (tools/random_run.py) than the short one here.
 # RUNS="all plm": only those. ODOO_IMAGE / PG_IMAGE override the images. CI_NAME: what its containers are called.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="19.0"
+export TOOLS="$here/tools" SEEDS="${SEEDS:-0-5}" STEPS="${STEPS:-40}"
 # Chrome for Testing keeps every version, so what CI tests with does not move.
 chrome="159.0.8154.112"
 chrome_sha256="6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb"
@@ -105,7 +107,8 @@ odoo() {
   else
     # The image's entrypoint takes the database from HOST / USER / PASSWORD and waits for it.
     docker run --rm -i --name "$net-odoo" --network "$net" -v "$here:/mnt/extra-addons:ro" \
-      -v "$net-data:/var/lib/odoo" -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "$image" \
+      -v "$net-data:/var/lib/odoo" -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo \
+      -e TOOLS=/mnt/extra-addons/tools -e SEEDS -e STEPS "$image" \
       odoo "${command[@]}" -d "$db" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons "$@"
   fi
 }
@@ -141,6 +144,10 @@ run() {
       echo "$module JavaScript: $ran"
     fi
   done
+  if [[ ",$ours," == *,pan_shop_floor,* ]]; then
+    odoo "$db" shell --no-http --log-level=error <"$here/tools/random_run.py" >"$log" 2>&1 || { tail -40 "$log"; fail "the random run stopped."; }
+    grep "^RANDOM RUN" "$log" || { tail -40 "$log"; fail "the random run found a difference."; }
+  fi
   odoo "$db" shell --no-http --log-level=info <"$here/tools/ci_uninstall.py" >"$log" 2>&1 || { tail -40 "$log"; fail "uninstall stopped."; }
   bad="$(grep -E " (WARNING|ERROR|CRITICAL) |LEFT BEHIND|NOT CLEAN|Traceback|Error:" "$log" | grep -vE "odoo.tools.config|$in_use" || true)"
   { [[ -z "$bad" ]] && grep -q "UNINSTALLED" "$log"; } || { echo "$bad"; tail -20 "$log"; fail "the uninstall was not clean."; }
