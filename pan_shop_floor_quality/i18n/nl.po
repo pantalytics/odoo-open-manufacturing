@@ -29,16 +29,23 @@ msgid "%s was checked again in the meantime."
 msgstr "%s is intussen opnieuw gecontroleerd."
 
 #. module: pan_shop_floor_quality
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
 #. module: pan_shop_floor_quality
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_mrp_production__id
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__id
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__id
 msgid "ID"
 msgstr "ID"
+
+#. module: pan_shop_floor_quality
+#: model:ir.model,name:pan_shop_floor_quality.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Productieorder"
 
 #. module: pan_shop_floor_quality
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__employee_id

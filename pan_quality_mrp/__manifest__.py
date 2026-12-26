@@ -3,7 +3,7 @@
 {
     "name": "Open Quality: Manufacturing",
     "summary": "Quality checks on manufacturing orders and in work orders",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "category": "Supply Chain/Quality",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",

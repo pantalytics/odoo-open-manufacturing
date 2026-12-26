@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:57+0000\n"
-"PO-Revision-Date: 2026-12-26 19:57+0000\n"
+"POT-Creation-Date: 2026-12-26 22:55+0000\n"
+"PO-Revision-Date: 2026-12-26 22:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -41,7 +41,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
 msgid "%(made)s of %(asked)s made."
 msgstr ""
 
@@ -341,7 +341,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
 msgid "Create Backorder"
 msgstr ""
 
@@ -608,7 +608,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
 msgid "No Backorder"
 msgstr ""
 

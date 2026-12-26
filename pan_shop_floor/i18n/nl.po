@@ -42,7 +42,7 @@ msgstr "%(made)s in plaats van %(asked)s?"
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
 msgid "%(made)s of %(asked)s made."
 msgstr "%(made)s van %(asked)s gemaakt."
 
@@ -344,7 +344,7 @@ msgstr "Melding maken"
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
 msgid "Create Backorder"
 msgstr "Backorder aanmaken"
 
@@ -613,7 +613,7 @@ msgstr "Volgende"
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
 msgid "No Backorder"
 msgstr "Geen backorder"
 

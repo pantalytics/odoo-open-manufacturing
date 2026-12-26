@@ -110,7 +110,8 @@ test. Here that is several control points, shown one after the other.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.
-30. The components follow the amount made. A difference with the bill of materials is asked at Close Production, before the backorder.
+30. The components follow the amount made, and so do by-products: those of an operation what came out of it, others what came out of the last one. A difference with the bill of
+    materials is asked at Close Production. When something is halfway, the backorder is asked first (49).
 31. A tablet with Operators Sign In needs a badge for an employee without a PIN. An employee whose pass is over signs in again; taps made before that still count.
 32. The control points of an operation are managed by manufacturing managers too; all others only by quality managers.
 33. Deleting a work order does not delete its checks. They move to the manufacturing order.
@@ -122,6 +123,9 @@ test. Here that is several control points, shown one after the other.
     first, then scrap it here.
 38. A serial number that was typed by mistake and taken off is free again. One that failed, was ever in stock, or existed before the order, stays.
 39. A step can be asked again, and a serial number taken off, after Done. Close Production looks at both once more.
+49. **A backorder takes along what is halfway.** 5 sawn and 3 painted: the wood of the other 2 is consumed with the backorder, where there is nothing left to saw, and lots that were scanned
+    for them go with it, the last ones first. With No Backorder it is used in this order. What failed at a later work order is made again from the first one on, with its checks. Odoo
+    asks no work order again that made enough, and consumes for what is finished only: right for its own screens, where the components are not booked per work order.
 
 **Assigning people**
 40. Two fields, two meanings. Allowed Operators, on the work center, is who can; empty is everybody. Assigned, on the work order, is who is asked to. Somebody who can and is not assigned
@@ -133,7 +137,8 @@ test. Here that is several control points, shown one after the other.
 **What people cost**
 44. A choice on the work center, Employee Cost: beside its own cost per hour, the hours of who worked count at the Hourly Cost of Employees. Odoo's own methods add it up, so the cost
     report, the value of the product and the labour entry have the same amount, once.
-45. The machine counts once however many people are at it; two people at once are two hours in an hour. One person at two work orders at once is half an hour on each.
+45. The machine counts once however many people are at it; two people at once are two hours in an hour. One person at two work orders at once is half an hour on each. Hours nobody clocked (47) are not
+    shared: when that work was done is not known.
 46. While an order is open its cost follows the Hourly Cost. When it closes or is cancelled the cost per hour is kept on the time lines and the work order: a raise, or the choice on the work
     center, changes no closed order. Time corrected after that changes the report, and not the booked value; that is how Odoo does it with the cost of the work center.
 47. Time without an operator has no cost of people. When nobody timed a work order, Odoo books the expected time at closing: that is of the only one who worked or was assigned, else of nobody.

@@ -77,7 +77,11 @@ leaves over it. The last column says how each was run:
 | F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo | must | unit, browser F22 |
 | F25 | Operator | Types a wrong serial number and takes it off | It can be used for the piece it belongs to | must | unit, random |
 | F26 | Operator | Everything is done, then a step is asked again or a serial number taken off | The order does not close before it is right | must | unit, random |
-| F27 | Planner | Assigns people from the work order, its list, and the order | On the tablet it is on top under My Work for them, over all work centers; somebody else can still take it | must | unit, browser F27 |
+| F27 | Planner | Assigns people from the work order, its list, and the order | On the tablet it is on top under My Work for them, over all work centers; somebody else can still take it | must | unit, random, browser F27 |
+| F28 | Operator | 5 sawn, 3 painted, closes with a backorder | Nothing to saw in the backorder; the wood of 5 is used once, over both orders, with its lots | must | unit, random |
+| F29 | Operator | 5 sawn, 2 failed at painting, closes with a backorder | The backorder asks to saw again what failed, with its steps | must | unit, random |
+| F30 | Operator | Makes less or more than was asked, with a by-product | As much of the by-product as came with what was made | must | unit, random |
+| F31 | Planner | Cancels an order while somebody works on it | Time stops, all of it stays, and what it cost | must | unit, random |
 
 ## What goes wrong on the shop floor
 
@@ -112,7 +116,7 @@ leaves over it. The last column says how each was run:
 | E07 | Engineer | Applies at a date | Nothing before that date; the planned action applies it | must | unit |
 | E08 | Two engineers | Two changes on the same bill of materials, the first is applied | The second cannot undo the first before somebody chose per line whose to use; the history names what is undone | must | unit, two real transactions; browser E08 |
 | E09 | Engineer without rights on bills of materials | Edits the current version | Refused; the new version of an open change can be edited | must | unit |
-| E10 | Engineer | Changes the instructions of an operation | In what changed | | unit |
+| E10 | Engineer | Changes the instructions of an operation, or for which products a step is | In what changed, and approvals count no more | | unit |
 | E11 | Engineer | Applies a change on a bill of materials that is not the first of the product | It takes the same place: the default does not change | must | unit |
 | E12 | Engineer | Changes a kit that open sales orders still deliver | Said at Start, refused at Apply | must | unit |
 | E13 | Engineer named as approver | Approves an own change | Allowed; not when the stage says so | | unit |

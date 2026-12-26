@@ -50,9 +50,23 @@ msgid "Employee Cost per Hour"
 msgstr "Personeelskosten per uur"
 
 #. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_is_filled_in
+msgid "Filled In"
+msgstr "Ingevuld"
+
+#. module: pan_shop_floor_cost
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_hourly_cost
 msgid "Hourly Cost"
 msgstr "Kosten per uur"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_is_filled_in
+msgid ""
+"Hours that were typed, or that Odoo booked because nobody timed the work "
+"order. How long is known, not when."
+msgstr ""
+"Uren die zijn ingetypt, of die Odoo boekte omdat niemand de werkorder "
+"klokte. Hoe lang is bekend, wanneer niet."
 
 #. module: pan_shop_floor_cost
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_production__id

@@ -84,6 +84,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `mrp.workcenter.productivity` `employee_cost` | `pan_hourly_cost`, of closed orders. Of open ones it stays empty and follows the employee |
 | `mrp.workorder` `employee_ids` | Who is working now: the open time lines |
 | `mrp.workorder` `employee_assigned_ids` | `pan_assigned_employee_ids` (table `pan_workorder_employee_rel`). Who is not in `pan_employee_ids` of the work center cannot be assigned |
+| none | `mrp.workcenter.productivity` `pan_is_filled_in`: Odoo booked the expected time, nobody clocked it. Starts off |
 | `mrp.workorder` `employee_costs_hour` | `pan_employee_costs_hour`, of closed orders |
 | none | `mrp.workorder` `pan_qty_failed`: how many failed at Done. Starts at 0 |
 | none | `pan.shop.floor.op` `pan.shop.floor.pass` `pan.shop.floor.try`: taps, who is signed in, wrong PINs. Start empty |

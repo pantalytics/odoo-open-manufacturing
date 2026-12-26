@@ -12,12 +12,12 @@
 #   does not have. They go in an image of our own on top of it, built the first time and used again after.
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead, against the Postgres in
 #   DB_HOST/DB_USER/DB_PASSWORD (default localhost, odoo, odoo). Needs google-chrome and the package websocket-client.
-# SEEDS=0-200 STEPS=90: a longer random run (tools/random_run.py) than the short one here.
+# SEEDS=0-200 STEPS=350: a longer random run (tools/random_run.py) than the short one here.
 # RUNS="all plm": only those. ODOO_IMAGE / PG_IMAGE override the images. CI_NAME: what its containers are called.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 series="19.0"
-export TOOLS="$here/tools" SEEDS="${SEEDS:-0-5}" STEPS="${STEPS:-40}"
+export TOOLS="$here/tools" SEEDS="${SEEDS:-0-5}" STEPS="${STEPS:-200}"
 # Chrome for Testing keeps every version, so what CI tests with does not move.
 chrome="159.0.8154.112"
 chrome_sha256="6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb"
