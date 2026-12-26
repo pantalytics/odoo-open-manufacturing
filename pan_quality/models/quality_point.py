@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import float_round
 
 TEST_TYPES = [
     ("pass_fail", "Pass or Fail"),
@@ -65,6 +66,7 @@ class PanQualityPoint(models.Model):
         [
             ("all", "All"),
             ("random", "Randomly"),
+            ("nth", "Every Nth"),
             ("periodical", "Periodically"),
             ("on_demand", "On Demand"),
         ],
@@ -73,6 +75,12 @@ class PanQualityPoint(models.Model):
         default="all",
     )
     frequency_percentage = fields.Float("Every %", default=10)
+    frequency_nth = fields.Integer("Every Nth", default=10)
+    frequency_uom_id = fields.Many2one(
+        "uom.uom",
+        "Counted In",
+        help="Every 10th unit, or every 10th box. Empty: the unit of the product.",
+    )
     frequency_count = fields.Integer("Every", default=1)
     frequency_unit = fields.Selection(
         [("day", "Days"), ("week", "Weeks"), ("month", "Months")], default="day"
@@ -109,6 +117,10 @@ class PanQualityPoint(models.Model):
     _percentage = models.Constraint(
         "CHECK (frequency != 'random' OR (frequency_percentage > 0 AND frequency_percentage <= 100))",
         "The percentage is above 0 and at most 100.",
+    )
+    _nth = models.Constraint(
+        "CHECK (frequency != 'nth' OR frequency_nth > 0)",
+        "Every Nth starts at 1.",
     )
     _period = models.Constraint(
         "CHECK (frequency != 'periodical' OR (frequency_count > 0 AND frequency_unit IS NOT NULL))",
@@ -229,10 +241,14 @@ class PanQualityPoint(models.Model):
             seed = f"{self.id}-{document._name}-{document.id}-{product.id}".encode()
             draw = int(hashlib.sha256(seed).hexdigest()[:8], 16) % 10000
             return draw < self.frequency_percentage * 100
+        if self.frequency == "nth":
+            products = product or document._pan_products(self)
+            return any(self._nth_due(document, one) for one in products)
         if self.frequency == "periodical":
             period = relativedelta(**{f"{self.frequency_unit}s": self.frequency_count})
             domain = [
                 ("point_id", "=", self.id),
+                ("is_manual", "=", False),
                 ("create_date", ">", fields.Datetime.now() - period),
             ]
             if product:
@@ -240,6 +256,20 @@ class PanQualityPoint(models.Model):
             others = self.env["pan.quality.check"].sudo().search(domain)
             return not (others - document.sudo().pan_check_ids)
         return self.frequency == "all"
+
+    def _nth_due(self, document, product):
+        """Whether one of the counted units is on this document."""
+        before, own = document._pan_counted(product)
+        unit = product.uom_id
+        return self._nth_of(before + own, unit) > self._nth_of(before, unit)
+
+    def _nth_of(self, quantity, unit):
+        """How many times the Nth is in this quantity."""
+        if self.frequency_uom_id and self.frequency_uom_id._has_common_reference(unit):
+            quantity = unit._compute_quantity(
+                quantity, self.frequency_uom_id, round=False
+            )
+        return int(float_round(quantity / self.frequency_nth, precision_digits=6))
 
     def action_view_checks(self):
         self.ensure_one()

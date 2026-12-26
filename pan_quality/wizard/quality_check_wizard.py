@@ -78,7 +78,10 @@ class PanQualityCheckWizard(models.TransientModel):
     def _next(self):
         """The next open check of the list, or close."""
         todo = self._ordered().exists().filtered(lambda c: c.state == "none")
-        return self._ask(todo[0]) if todo else CLOSE
+        if todo:
+            return self._ask(todo[0])
+        failed = self._ordered().filtered(lambda c: c.is_blocking and c.state == "fail")
+        return failed._open_failed() if failed else CLOSE
 
     def _ask(self, check):
         return self._reopen(

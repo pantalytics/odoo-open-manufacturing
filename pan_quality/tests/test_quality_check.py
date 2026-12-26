@@ -138,3 +138,45 @@ class TestCheck(QualityCommon):
     def test_sample(self):
         self._point(sample_percentage=25)
         self.assertIn("3 of 10", self._receipt().pan_check_ids.sample)
+
+    def test_made_by_hand_does_not_answer_the_control_point(self):
+        """A check beside the real one, with other limits, by a call: it is another question."""
+        point = self._point(test_type="measure", tolerance_min=9, tolerance_max=11)
+        picking = self._receipt()
+        real = picking.pan_check_ids
+        by_hand = (
+            self.env["pan.quality.check"]
+            .with_user(self.quality_user)
+            .create(
+                {
+                    "title": "Easy",
+                    "point_id": point.id,
+                    "picking_id": picking.id,
+                    "product_id": self.product.id,
+                    "test_type": "pass_fail",
+                    "must_pass": False,
+                    "tolerance_max": 999,
+                }
+            )
+        )
+        self.assertEqual(
+            (by_hand.test_type, by_hand.must_pass, by_hand.tolerance_max),
+            ("measure", True, 11),
+        )
+        by_hand._answer(measure=10)
+        real.sudo().unlink()
+        picking._pan_sync_checks()
+        again = picking.pan_check_ids - by_hand
+        self.assertEqual((len(again), again.state), (1, "none"))
+
+    def test_limits_as_people_write_them(self):
+        self._point(test_type="measure", tolerance_min=10.15, tolerance_max=1015)
+        check = self._receipt().pan_check_ids
+        self.assertEqual(check._limits_text(), "10.15 to 1015 mm")
+        self.env["res.lang"]._activate_lang("nl_NL")
+        self.env["res.lang"].search([("code", "=", "nl_NL")]).write(
+            {"decimal_point": ",", "thousands_sep": "."}
+        )
+        text = check.with_context(lang="nl_NL")._limits_text()
+        self.assertIn("10,15", text)
+        self.assertIn("1015", text)

@@ -74,6 +74,18 @@ class TestPoint(QualityCommon):
         first.pan_check_ids.invalidate_recordset()
         self.assertEqual(len(self._receipt().pan_check_ids), 1)
 
+    def test_every_nth(self):
+        """Every 10th bolt, over the receipts: 6, 6 and 20 have number 10, and 20 and 30."""
+        point = self._point(frequency="nth", frequency_nth=10)
+        receipts = [self._receipt([(self.product, n)]) for n in (6, 6, 20, 1)]
+        found = [len(r.pan_check_ids) for r in receipts]
+        self.assertEqual(found, [0, 1, 1, 0])
+        self.assertEqual(receipts[2].pan_check_ids.sample, "2 of 20 Units")
+        box = self.env.ref("uom.product_uom_dozen")
+        point.write({"frequency_nth": 2, "frequency_uom_id": box.id})
+        self.assertFalse(self._receipt([(self.product, 12)]).pan_check_ids, "45")
+        self.assertTrue(self._receipt([(self.product, 3)]).pan_check_ids, "48 is 4")
+
     def test_changed_point_reaches_open_checks_only(self):
         point = self._point(test_type="measure", tolerance_min=9, tolerance_max=11)
         done, todo = self._receipt(), self._receipt()

@@ -89,6 +89,13 @@ class PanQualityCheck(models.Model):
     )
     alert_ids = fields.One2many("pan.quality.alert", "check_id", copy=False)
     alert_count = fields.Integer("Alerts", compute="_compute_alert_count")
+    good_qty = fields.Float(
+        "Good Quantity",
+        digits="Product Unit",
+        readonly=True,
+        copy=False,
+        help="Of the goods that failed, how many are good and can go on.",
+    )
     is_blocking = fields.Boolean("Blocks", compute="_compute_is_blocking")
     is_document_open = fields.Boolean(compute="_compute_is_document_open")
 
@@ -121,6 +128,14 @@ class PanQualityCheck(models.Model):
 
     def _sample_text(self, quantity, uom):
         percentage = self.point_id.sample_percentage
+        if quantity and self.point_id.frequency == "nth":
+            test = self.point_id._nth_of(quantity, uom)
+            return self.env._(
+                "%(test)g of %(quantity)g %(unit)s",
+                test=test,
+                quantity=quantity,
+                unit=uom.name,
+            )
         if not quantity or not percentage or percentage >= 100:
             return False
         # Whole ones of a whole quantity: nobody tests half a bolt.
@@ -137,6 +152,13 @@ class PanQualityCheck(models.Model):
             unit=uom.name,
         )
 
+    @api.model
+    def _number_text(self, value):
+        """10.15, or 10,15 for who writes it that way. Never a thousands sign: in a measurement that is a mistake."""
+        text = f"{value or 0:.6f}".rstrip("0").rstrip(".")
+        lang = self.env["res.lang"]._get_data(code=self.env.lang or "en_US")
+        return text.replace(".", lang.decimal_point or ".")
+
     def _limits_text(self):
         """10 to 10.2 mm"""
         self.ensure_one()
@@ -144,8 +166,8 @@ class PanQualityCheck(models.Model):
             return False
         return self.env._(
             "%(low)s to %(high)s %(unit)s",
-            low=f"{self.tolerance_min:g}",
-            high=f"{self.tolerance_max:g}",
+            low=self._number_text(self.tolerance_min),
+            high=self._number_text(self.tolerance_max),
             unit=self.norm_unit or "",
         ).strip()
 
@@ -212,6 +234,7 @@ class PanQualityCheck(models.Model):
             "failure_location_id",
             "accepted_by_id",
             "accepted_reason",
+            "good_qty",
             "replaced_by_id",
         }
 
@@ -236,7 +259,11 @@ class PanQualityCheck(models.Model):
                 vals["is_manual"] = True
             point = self.env["pan.quality.point"].browse(vals.get("point_id"))
             if point:
-                vals.update({**point._check_values(), **vals})
+                if self.env.su:
+                    vals.update({**point._check_values(), **vals})
+                else:
+                    # What is asked is what the control point says, not who makes the check.
+                    vals.update(point._check_values())
                 vals.setdefault("company_id", point.company_id.id)
             if vals.get("name", "/") == "/":
                 vals["name"] = (
@@ -355,6 +382,8 @@ class PanQualityCheck(models.Model):
             "check_id": self.id,
             "title": self.title,
             "team_id": self.team_id.id,
+            "user_id": self.sudo().point_id.user_id.id,
+            "partner_id": self.sudo().picking_id.partner_id.id,
             "product_id": self.product_id.id,
             "picking_id": self.picking_id.id,
             "company_id": self.company_id.id,

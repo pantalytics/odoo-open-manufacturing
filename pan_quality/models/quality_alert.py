@@ -81,6 +81,13 @@ class PanQualityAlert(models.Model):
                 )
         alerts = super().create(vals_list)
         for alert in alerts:
+            if not alert.team_id:
+                alert.team_id = self.env["pan.quality.team"].search(
+                    [("company_id", "in", [False, alert.company_id.id])],
+                    order="company_id, sequence, id",
+                    limit=1,
+                )
+            alert._tell_somebody()
             alert._set_dates()
             alert._link_lot()
         return alerts
@@ -91,6 +98,15 @@ class PanQualityAlert(models.Model):
             for alert in self:
                 alert._set_dates()
         return res
+
+    def _tell_somebody(self):
+        """An alert that nobody has to do is seen by nobody: its responsible, or else the team."""
+        if self.is_closed:
+            return
+        for user in self.user_id or self.sudo().team_id.user_ids:
+            self.sudo().activity_schedule(
+                "mail.mail_activity_data_todo", user_id=user.id, summary=self.title
+            )
 
     def _set_dates(self):
         now = fields.Datetime.now()

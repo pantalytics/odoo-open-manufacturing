@@ -129,6 +129,23 @@ class PanQualityCheck(models.Model):
             body=self.env._("Accepted: %s", reason),
         )
 
+    def _set_good(self, quantity):
+        """Of the goods that failed, these are good."""
+        self.ensure_one()
+        self._check_may_answer()
+        check = self.sudo()
+        if check.state != "fail" or check.replaced_by_id:
+            raise UserError(self.env._("%s did not fail.", check.display_name))
+        if quantity == check.good_qty:
+            return
+        check.good_qty = quantity
+        check.message_post(
+            body=self.env._(
+                "Good: %s",
+                f"{self._number_text(quantity)} {check.product_id.uom_id.name}",
+            )
+        )
+
     def _set_failure_location(self, location):
         """The goods of this failed check go somewhere else than planned."""
         self.ensure_one()

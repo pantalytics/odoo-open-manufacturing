@@ -15,6 +15,7 @@
         "security/quality_rules.xml",
         "data/quality_data.xml",
         "wizard/quality_check_wizard_views.xml",
+        "wizard/quality_failed_wizard_views.xml",
         "views/quality_check_views.xml",
         "views/quality_alert_views.xml",
         "views/quality_point_views.xml",
@@ -22,6 +23,10 @@
         "views/stock_picking_views.xml",
         "views/quality_menus.xml",
     ],
+    "assets": {
+        "web.assets_backend": ["pan_quality/static/src/**/*"],
+        "web.assets_unit_tests": ["pan_quality/static/tests/**/*"],
+    },
     "application": True,
     "installable": True,
 }

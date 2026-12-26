@@ -49,8 +49,11 @@ class PanQualityDocument(models.AbstractModel):
 
     def _pan_find_check(self, checks, point, product, line, lot, extra):
         """The check that is there already for one item of the plan. The last one, when it was checked again."""
+        # One made by hand is a question more, and never answers the one of the control point.
         found = checks.filtered(
-            lambda c: c.point_id == point and c.product_id == product
+            lambda c: (
+                c.point_id == point and c.product_id == product and not c.is_manual
+            )
         )
         for name, value in extra.items():
             found = found.filtered(
@@ -161,13 +164,21 @@ class PanQualityDocument(models.AbstractModel):
         return f"{check.title} ({about})" if about else check.title
 
     def _pan_ask_checks(self, checks):
-        """The dialog for the open checks among these; an error when one failed; nothing when all is well."""
-        for document in self:
-            own = checks & document.sudo().pan_check_ids
-            failed = own.filtered(lambda c: c.is_blocking and c.state == "fail")
-            document._pan_refuse(failed)
-        todo = checks.filtered(lambda c: c.is_blocking and c.state == "none")
-        return todo.sudo(False).action_open_wizard() if todo else False
+        """The dialog for the open checks among these, or for the failed ones; nothing when all is well."""
+        blocking = checks.filtered("is_blocking")
+        todo = blocking.filtered(lambda c: c.state == "none")
+        if todo:
+            return todo.sudo(False).action_open_wizard()
+        failed = blocking.filtered(lambda c: c.state == "fail")
+        return failed.sudo(False)._open_failed() if failed else False
+
+    def _pan_products(self, point):
+        """The products on this document that a control point is about."""
+        return self.env["product.product"]
+
+    def _pan_counted(self, product):
+        """How many of a product went before this document, and how many are on it: for a check at every Nth."""
+        return 0, 0
 
     def action_pan_quality_checks(self):
         """Open the checks of this document: the dialog when there is something to do, else the list."""

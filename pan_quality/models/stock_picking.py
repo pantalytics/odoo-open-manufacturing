@@ -62,18 +62,52 @@ class StockPicking(models.Model):
         """The checks these moves have to wait for: of the transfer as a whole, and of what moves now."""
         self.ensure_one()
         lines = moves.move_line_ids
+        # Odoo moves only what is picked, when something of it is.
+        lines = lines.filtered("picked") or lines
         lots = {(line.product_id, line._pan_lot_name()) for line in lines}
 
         def is_of(check):
             if not check.product_id:
                 return True
             if check.point_id.measure_on != "line" or not check.point_id:
-                return check.product_id in moves.product_id
+                return check.product_id in lines.product_id
             if check.lot_name:
                 return (check.product_id, check.lot_name) in lots
             return check.move_line_id in lines
 
-        return self.sudo().pan_check_ids.filtered(is_of)
+        checks = self.sudo().pan_check_ids.filtered(is_of)
+        return checks.filtered(lambda c: not self._pan_only_good(c, lines))
+
+    def _pan_only_good(self, check, lines):
+        """Of the goods that failed no more goes on than was said to be good."""
+        if check.state != "fail" or check.good_qty <= 0:
+            return False
+        now = sum((lines & check._lines()).mapped("quantity_product_uom"))
+        return check.product_id.uom_id.compare(now, check.good_qty) <= 0
+
+    def _pan_products(self, point):
+        return self.move_ids.product_id.filtered(point._is_for)
+
+    def _pan_counted(self, product):
+        [(before,)] = (
+            self.env["stock.move"]
+            .sudo()
+            ._read_group(
+                [
+                    ("picking_id", "<", self.id),
+                    ("picking_id.picking_type_id", "=", self.picking_type_id.id),
+                    ("product_id", "=", product.id),
+                    ("state", "!=", "cancel"),
+                    ("scrap_id", "=", False),
+                ],
+                [],
+                ["product_qty:sum"],
+            )
+        )
+        own = self.move_ids.filtered(
+            lambda m: m.product_id == product and m.state != "cancel" and not m.scrap_id
+        )
+        return before or 0, sum(own.mapped("product_qty"))
 
     def _pan_moves_now(self):
         """What Validate would move: what is picked, or everything with a quantity when nothing is."""
@@ -90,6 +124,7 @@ class StockPicking(models.Model):
         checks = self._pan_checks_of(moves)
         checks._send_to_failure_location()
         self._pan_refuse(checks)
+        self._pan_refuse(self._pan_other_checks(moves))
 
     def button_validate(self):
         todo = self.filtered(lambda p: p.state not in ("done", "cancel"))
@@ -99,7 +134,12 @@ class StockPicking(models.Model):
             moves = picking._pan_moves_now()
             if moves:
                 checks |= picking._pan_checks_of(moves)
+                checks |= picking._pan_other_checks(moves)
         return todo._pan_ask_checks(checks) or super().button_validate()
+
+    def _pan_other_checks(self, moves):
+        """The checks of other documents that end together with these moves."""
+        return self.env["pan.quality.check"].sudo()
 
     def _action_done(self):
         res = super()._action_done()

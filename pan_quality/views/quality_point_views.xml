@@ -42,30 +42,37 @@
                             <field name="product_ids" widget="many2many_tags" placeholder="All products" />
                             <field name="product_category_ids" widget="many2many_tags" />
                             <field name="measure_on" />
-                            <label for="frequency" />
-                            <div class="o_row">
-                                <field name="frequency" class="oe_inline" />
-                                <span invisible="frequency != 'random'" class="ms-2"><field name="frequency_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</span>
-                                <span invisible="frequency != 'periodical'" class="ms-2">every <field name="frequency_count" class="oe_inline" /> <field name="frequency_unit" class="oe_inline" /></span>
+                            <field name="frequency" />
+                            <label for="frequency_percentage" string="Share" invisible="frequency != 'random'" />
+                            <div class="o_row" invisible="frequency != 'random'"><field name="frequency_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</div>
+                            <label for="frequency_nth" invisible="frequency != 'nth'" />
+                            <div class="o_row" invisible="frequency != 'nth'">
+                                <field name="frequency_nth" class="oe_inline" />
+                                <field name="frequency_uom_id" class="oe_inline ms-2" placeholder="Unit of the product" options="{'no_create': True, 'no_open': True}" groups="uom.group_uom" />
+                            </div>
+                            <label for="frequency_count" invisible="frequency != 'periodical'" />
+                            <div class="o_row" invisible="frequency != 'periodical'">
+                                <field name="frequency_count" class="oe_inline" />
+                                <field name="frequency_unit" class="oe_inline ms-2" />
                             </div>
                         </group>
                         <group name="what">
                             <field name="test_type" />
                             <label for="norm" invisible="test_type != 'measure'" />
                             <div class="o_row" invisible="test_type != 'measure'">
-                                <field name="norm" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                                 <field name="norm_unit" class="oe_inline ms-1" />
                             </div>
                             <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure'" />
                             <div class="o_row" invisible="test_type != 'measure'">
-                                <field name="tolerance_min" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="tolerance_min" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                                 <span class="mx-1">to</span>
-                                <field name="tolerance_max" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="tolerance_max" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                             </div>
                             <field name="must_pass" invisible="test_type == 'instructions'" />
                             <field name="failure_location_ids" widget="many2many_tags" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="test_type == 'instructions'" />
-                            <label for="sample_percentage" />
-                            <div class="o_row"><field name="sample_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</div>
+                            <label for="sample_percentage" invisible="frequency == 'nth'" />
+                            <div class="o_row" invisible="frequency == 'nth'"><field name="sample_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</div>
                             <field name="team_id" />
                             <field name="user_id" />
                             <field name="company_id" groups="base.group_multi_company" />

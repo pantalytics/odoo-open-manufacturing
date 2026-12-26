@@ -16,8 +16,9 @@ class TestQualityMrp(QualityMrpCommon):
         wizard = self._wizard(order.button_mark_done(), self.operator)
         self.assertNotEqual(order.state, "done")
         wizard.action_fail()
-        with self.assertRaisesRegex(UserError, "failed quality checks"):
-            order.button_mark_done()
+        action = order.button_mark_done()
+        self.assertEqual(action["res_model"], "pan.quality.failed.wizard")
+        self.assertNotEqual(order.state, "done")
         order.pan_check_ids.action_check_again().action_pass()
         order.button_mark_done()
         self.assertEqual(order.state, "done")
@@ -66,8 +67,9 @@ class TestQualityMrp(QualityMrpCommon):
         check.action_fail()
         order.workorder_ids[0].unlink()
         self.assertTrue(check.exists())
-        with self.assertRaisesRegex(UserError, "failed quality checks"):
-            order.button_mark_done()
+        action = order.button_mark_done()
+        self.assertEqual(action["res_model"], "pan.quality.failed.wizard")
+        self.assertNotEqual(order.state, "done")
 
     def test_no_way_around_an_open_step(self):
         self._step()

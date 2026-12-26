@@ -37,6 +37,27 @@ class MrpProduction(models.Model):
                     plan += self._pan_plan_point(point, {"workorder_id": workorder.id})
         return plan
 
+    def _pan_products(self, point):
+        return self.product_id.filtered(point._is_for)
+
+    def _pan_counted(self, product):
+        [(before,)] = (
+            self.env["mrp.production"]
+            .sudo()
+            ._read_group(
+                [
+                    ("id", "<", self.id),
+                    ("picking_type_id", "=", self.picking_type_id.id),
+                    ("product_id", "=", product.id),
+                    ("state", "!=", "cancel"),
+                ],
+                [],
+                ["product_uom_qty:sum"],
+            )
+        )
+        own = self.product_uom_qty if self.product_id == product else 0
+        return before or 0, own
+
     def _pan_keeps(self, check):
         """Deleting a work order does not get rid of its checks. A new one for the same operation does."""
         operation = check.point_id.operation_id

@@ -50,6 +50,24 @@ class StockMoveLine(models.Model):
         lines._pan_refuse_unchecked()
         return lines
 
+    def write(self, vals):
+        """Another product, lot or more of it on a transfer that is done: goods that nobody looked at."""
+        late = self.browse()
+        if {"product_id", "lot_id", "lot_name", "quantity"} & vals.keys():
+            late = self.filtered(lambda line: line.state == "done" and line.picking_id)
+        before = {
+            line.id: (line.product_id, line._pan_lot_name(), line.quantity > 0)
+            for line in late
+        }
+        res = super().write(vals)
+        late.filtered(
+            lambda line: (
+                line.quantity > 0
+                and before[line.id] != (line.product_id, line._pan_lot_name(), True)
+            )
+        )._pan_refuse_unchecked()
+        return res
+
     def _pan_refuse_unchecked(self):
         """A line added to a transfer that is done moves the goods at once: only what was checked."""
         late = self.filtered(
@@ -71,6 +89,7 @@ class StockMoveLine(models.Model):
                     known.product_id == product
                     and (not line or known._pan_lot_name() == line._pan_lot_name())
                     for known in picking.sudo().move_line_ids - late.sudo()
+                    if known.quantity > 0
                 ):
                     continue  # a correction of what was there, and checked, before
                 if not point._is_due(picking, product):

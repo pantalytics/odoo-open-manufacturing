@@ -27,14 +27,15 @@ class TestTransfer(QualityCommon):
         picking = self._receipt()
         picking.pan_check_ids.action_fail()
         picking.move_ids.picked = True
-        with self.assertRaisesRegex(UserError, "failed quality checks"):
-            picking.button_validate()
+        action = picking.button_validate()
+        self.assertEqual(action["res_model"], "pan.quality.failed.wizard")
+        self.assertEqual(picking.state, "assigned")
         for call in (
             picking._action_done,
             picking.move_ids._action_done,
             picking.with_context(
                 skip_backorder=True, pan_skip=True, is_scrap=True
-            ).button_validate,
+            )._action_done,
             picking.move_ids.sudo()._action_done,
         ):
             with self.assertRaisesRegex(UserError, "failed quality checks"):
@@ -43,6 +44,98 @@ class TestTransfer(QualityCommon):
         picking.pan_check_ids.action_check_again().action_pass()
         picking.button_validate()
         self.assertEqual(picking.state, "done")
+
+    def _failed(self, action):
+        self.assertEqual(action["res_model"], "pan.quality.failed.wizard", action)
+        return (
+            self.env["pan.quality.failed.wizard"]
+            .with_user(self.worker)
+            .browse(action["res_id"])
+        )
+
+    def test_failed_check_and_the_rest(self):
+        """What failed stays; the other products and the good part come in now."""
+        self.manager.name = "Mia Manager"
+        member = self.quality_user
+        self.env.ref("pan_quality.team_quality").user_ids = member
+        self._point(product_ids=(self.product | self.serial).ids)
+        lines = [(self.product, 10), (self.serial, 6), (self.other, 5)]
+        picking = self._receipt(lines)
+        picking.partner_id = vendor = self.env["res.partner"].create({"name": "V"})
+        self.product.product_tmpl_id.invalidate_recordset()
+        serial_line = picking.move_line_ids.filtered(
+            lambda x: x.product_id == self.serial
+        )
+        serial_line.lot_name = "L1"
+        picking.pan_check_ids.action_fail()
+        wizard = self._failed(picking.button_validate())
+        self.assertIn("Mia Manager", wizard.who)
+        self.assertTrue(wizard.has_rest)
+        wizard.action_create_alerts()
+        wizard.action_create_alerts()
+        alerts = picking.pan_alert_ids
+        self.assertEqual(alerts.product_id, self.product | self.serial)
+        self.assertEqual(len(alerts), 2, "one each")
+        self.assertEqual(alerts.partner_id, vendor)
+        self.assertEqual(alerts.team_id, self.env.ref("pan_quality.team_quality"))
+        self.assertEqual(alerts.activity_ids.user_id, member)
+        line = wizard.line_ids.filtered(lambda x: x.product_id == self.product)
+        self.assertEqual(line.quantity, 10)
+        line.good_qty = 10
+        with self.assertRaisesRegex(UserError, "fewer than 10"):
+            wizard.action_rest()
+        line.good_qty = 8
+        self.assertIs(wizard.action_rest(), True)
+        self.assertEqual(picking.state, "done")
+        quant = self.env["stock.quant"]._get_available_quantity
+        self.assertEqual(
+            [quant(p, self.stock) for p in (self.product, self.serial, self.other)],
+            [8, 0, 5],
+        )
+        backorder = picking.backorder_ids
+        self.assertEqual(
+            {m.product_id: m.product_uom_qty for m in backorder.move_ids},
+            {self.product: 2, self.serial: 6},
+        )
+        self.assertEqual(set(backorder.pan_check_ids.mapped("state")), {"none"})
+
+    def test_no_more_than_the_good_part(self):
+        self._point()
+        picking = self._receipt()
+        picking.pan_check_ids.action_fail()
+        picking.pan_check_ids._set_good(8)
+        picking.move_ids.write({"quantity": 9, "picked": True})
+        with self.assertRaisesRegex(UserError, "failed quality checks"):
+            picking._action_done()
+        picking.move_ids.quantity = 8
+        picking.with_context(skip_backorder=True).button_validate()
+        self.assertEqual(picking.state, "done")
+
+    def test_a_check_of_the_whole_transfer_has_no_rest(self):
+        self._point(measure_on="operation", product_ids=False)
+        picking = self._receipt()
+        picking.pan_check_ids.action_fail()
+        wizard = self._failed(picking.button_validate())
+        self.assertFalse(wizard.has_rest)
+        with self.assertRaises(UserError):
+            wizard.action_rest()
+
+    def test_changed_after_it_was_done(self):
+        """Another lot on a line of a done transfer is a lot that nobody looked at."""
+        self._point(measure_on="line", product_ids=self.serial.ids)
+        picking = self._receipt([(self.serial, 5)])
+        picking.move_line_ids.lot_name = "GOOD"
+        picking._pan_sync_checks()
+        picking.pan_check_ids.action_pass()
+        picking.button_validate()
+        self.assertEqual(picking.state, "done")
+        line = picking.move_line_ids
+        line.quantity = 4  # a correction of what was checked
+        lot = self.env["stock.lot"].create(
+            {"name": "BAD", "product_id": self.serial.id}
+        )
+        with self.assertRaisesRegex(UserError, "needs a quality check"):
+            line.lot_id = lot
 
     def test_open_blocks_the_direct_call(self):
         self._point()
@@ -181,6 +274,7 @@ class TestTransfer(QualityCommon):
         self.assertEqual(wizard.phase, "failed")
         first = wizard.check_id
         action = wizard.action_create_alert()
+        self.assertEqual(self._failed(wizard.action_next()).line_ids.check_id, first)
         self.assertEqual(action["context"]["default_check_id"], first.id)
         wizard.action_check_again()
         self.assertEqual((wizard.phase, wizard.position), ("ask", "1 of 1"))
