@@ -38,7 +38,7 @@ class PanQualityPoint(models.Model):
     )
     user_id = fields.Many2one("res.users", "Responsible")
     picking_type_ids = fields.Many2many(
-        "stock.picking.type", string="Operations", required=True, check_company=True
+        "stock.picking.type", string="Operations", check_company=True
     )
     product_ids = fields.Many2many(
         "product.product",
@@ -126,6 +126,15 @@ class PanQualityPoint(models.Model):
                 raise ValidationError(
                     self.env._("%s: the minimum is above the maximum.", point.title)
                 )
+
+    @api.constrains("picking_type_ids")
+    def _check_operations(self):
+        for point in self:
+            if not point._has_operations():
+                raise ValidationError(self.env._("%s: choose operations.", point.title))
+
+    def _has_operations(self):
+        return bool(self.picking_type_ids)
 
     @api.depends("title", "name")
     def _compute_display_name(self):

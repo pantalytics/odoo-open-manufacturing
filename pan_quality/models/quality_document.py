@@ -43,10 +43,11 @@ class PanQualityDocument(models.AbstractModel):
     # -- which checks --------------------------------------------------------------------------
 
     def _pan_plan(self):
-        """What has to be checked on this document: (point, product, line, more values)."""
+        """What has to be checked on this document: (point, product, line, lot name, more values). The line is
+        None when the check is about all of the product, or about the whole document."""
         return []
 
-    def _pan_find_check(self, checks, point, product, line, extra):
+    def _pan_find_check(self, checks, point, product, line, lot, extra):
         """The check that is there already for one item of the plan. The last one, when it was checked again."""
         found = checks.filtered(
             lambda c: c.point_id == point and c.product_id == product
@@ -57,8 +58,7 @@ class PanQualityDocument(models.AbstractModel):
                     (c[name].id if c._fields[name].relational else c[name]) == value
                 )
             )
-        if line:
-            lot = line._pan_lot_name()
+        if line is not None:
             if lot:
                 same = found.filtered(lambda c: c.lot_name == lot)
                 # The lot was entered after the check was made.
@@ -83,15 +83,16 @@ class PanQualityDocument(models.AbstractModel):
                 continue
             checks = document.pan_check_ids
             needed = Check
-            for point, product, line, extra in document._pan_plan():
-                found = document._pan_find_check(checks, point, product, line, extra)
+            for point, product, line, lot, extra in document._pan_plan():
+                found = document._pan_find_check(
+                    checks, point, product, line, lot, extra
+                )
                 if found:
                     needed |= found
-                    lot = line and line._pan_lot_name()
                     todo = found.filtered(
                         lambda c, lot=lot: c.state == "none" and c.lot_name != lot
                     )
-                    if line and todo:
+                    if line is not None and todo:
                         todo.lot_name = lot
                 elif point._is_due(document, product):
                     made = Check.create(
@@ -103,7 +104,7 @@ class PanQualityDocument(models.AbstractModel):
                             "company_id": document.company_id.id,
                             "product_id": product.id,
                             "move_line_id": line.id if line else False,
-                            "lot_name": line._pan_lot_name() if line else False,
+                            "lot_name": lot,
                         }
                     )
                     checks |= made

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_point_form" model="ir.ui.view">
+        <field name="model">pan.quality.point</field>
+        <field name="inherit_id" ref="pan_quality.view_point_form" />
+        <field name="arch" type="xml">
+            <field name="picking_type_ids" position="attributes">
+                <attribute name="required">not operation_id</attribute>
+                <attribute name="invisible">operation_id</attribute>
+            </field>
+            <field name="picking_type_ids" position="after">
+                <field name="operation_id" />
+                <field name="workcenter_id" invisible="not operation_id" />
+            </field>
+        </field>
+    </record>
+    <record id="view_point_list" model="ir.ui.view">
+        <field name="model">pan.quality.point</field>
+        <field name="inherit_id" ref="pan_quality.view_point_list" />
+        <field name="arch" type="xml">
+            <field name="picking_type_ids" position="after">
+                <field name="operation_id" optional="show" />
+            </field>
+        </field>
+    </record>
+    <record id="view_check_form" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="inherit_id" ref="pan_quality.view_check_form" />
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" readonly="id" invisible="id and not production_id" />
+                <field name="workorder_id" readonly="id" invisible="id and not workorder_id" domain="[('production_id', '=', production_id)]" />
+                <field name="workcenter_id" invisible="not workcenter_id" />
+            </field>
+        </field>
+    </record>
+    <record id="view_check_list" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="inherit_id" ref="pan_quality.view_check_list" />
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" optional="show" />
+                <field name="workorder_id" optional="hide" />
+                <field name="workcenter_id" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="view_check_search" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="inherit_id" ref="pan_quality.view_check_search" />
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" />
+                <field name="workcenter_id" />
+            </field>
+            <filter name="group_product" position="after">
+                <filter name="group_workcenter" string="Work Center" context="{'group_by': 'workcenter_id'}" />
+            </filter>
+        </field>
+    </record>
+    <record id="view_alert_form" model="ir.ui.view">
+        <field name="model">pan.quality.alert</field>
+        <field name="inherit_id" ref="pan_quality.view_alert_form" />
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" />
+                <field name="workorder_id" invisible="not production_id" domain="[('production_id', '=', production_id)]" />
+                <field name="workcenter_id" />
+            </field>
+        </field>
+    </record>
+    <record id="view_alert_search" model="ir.ui.view">
+        <field name="model">pan.quality.alert</field>
+        <field name="inherit_id" ref="pan_quality.view_alert_search" />
+        <field name="arch" type="xml">
+            <field name="picking_id" position="after">
+                <field name="production_id" />
+                <field name="workcenter_id" />
+            </field>
+            <filter name="group_product" position="after">
+                <filter name="group_workcenter" string="Work Center" context="{'group_by': 'workcenter_id'}" />
+            </filter>
+        </field>
+    </record>
+</odoo>

@@ -45,12 +45,17 @@ class StockPicking(models.Model):
             if not mine:
                 continue
             if point.measure_on == "operation":
-                plan.append((point, no_product, None, {}))
+                plan.append((point, no_product, None, False, {}))
             elif point.measure_on == "product":
-                plan += [(point, product, None, {}) for product in mine.product_id]
+                plan += [
+                    (point, product, None, False, {}) for product in mine.product_id
+                ]
             else:
                 lines = mine.move_line_ids.filtered(lambda line: line.quantity > 0)
-                plan += [(point, line.product_id, line, {}) for line in lines]
+                plan += [
+                    (point, line.product_id, line, line._pan_lot_name(), {})
+                    for line in lines
+                ]
         return plan
 
     def _pan_checks_of(self, moves):
@@ -77,6 +82,14 @@ class StockPicking(models.Model):
         if self.state == "draft":
             return picked or moves
         return (picked or moves).filtered(lambda m: m.quantity > 0)
+
+    def _pan_guard(self, moves):
+        """Right before these moves are done."""
+        self._pan_touch()
+        self._pan_sync_checks(closed=True)
+        checks = self._pan_checks_of(moves)
+        checks._send_to_failure_location()
+        self._pan_refuse(checks)
 
     def button_validate(self):
         todo = self.filtered(lambda p: p.state not in ("done", "cancel"))

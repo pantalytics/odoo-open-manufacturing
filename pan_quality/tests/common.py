@@ -85,9 +85,9 @@ class QualityCommon(TransactionCase):
             picking.action_confirm()
         return picking.with_user(user or cls.worker)
 
-    def _wizard(self, action):
+    def _wizard(self, action, user=None):
         self.assertEqual(action["res_model"], "pan.quality.check.wizard")
-        model = self.env["pan.quality.check.wizard"].with_user(self.worker)
+        model = self.env["pan.quality.check.wizard"].with_user(user or self.worker)
         if action.get("res_id"):
             return model.browse(action["res_id"])
         return model.with_context(**action["context"]).create({})

@@ -20,20 +20,21 @@ class StockMove(models.Model):
         """The one place every transfer passes, from whatever screen, batch or call."""
         moves = self.filtered(
             lambda m: (
-                m.picking_id
-                and not m.scrap_id
+                not m.scrap_id
                 and m.state not in ("done", "cancel")
                 and m.picked
                 and m.quantity > 0
             )
         )
-        for picking in moves.picking_id:
-            mine = moves.filtered(lambda m, picking=picking: m.picking_id == picking)
-            picking._pan_touch()
-            picking._pan_sync_checks(closed=True)
-            checks = picking._pan_checks_of(mine)
-            checks._send_to_failure_location()
-            picking._pan_refuse(checks)
+        for document, own in moves._pan_by_document():
+            document._pan_guard(own)
+
+    def _pan_by_document(self):
+        """These moves per transfer or order whose checks they wait for."""
+        return [
+            (picking, self.filtered(lambda m, picking=picking: m.picking_id == picking))
+            for picking in self.picking_id
+        ]
 
 
 class StockMoveLine(models.Model):
@@ -61,7 +62,7 @@ class StockMoveLine(models.Model):
                 lambda line, picking=picking: line.picking_id == picking
             )
             checks = picking.sudo().pan_check_ids
-            for point, product, line, extra in picking.sudo()._pan_plan():
+            for point, product, line, lot, extra in picking.sudo()._pan_plan():
                 if not product or product not in lines.product_id:
                     continue
                 if line and line not in lines.sudo():
@@ -74,7 +75,9 @@ class StockMoveLine(models.Model):
                     continue  # a correction of what was there, and checked, before
                 if not point._is_due(picking, product):
                     continue
-                if not picking._pan_find_check(checks, point, product, line, extra):
+                if not picking._pan_find_check(
+                    checks, point, product, line, lot, extra
+                ):
                     raise UserError(
                         self.env._(
                             "%(product)s needs a quality check (%(check)s) and %(document)s is done. "

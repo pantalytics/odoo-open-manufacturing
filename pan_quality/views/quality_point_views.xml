@@ -38,7 +38,7 @@
                     </div>
                     <group>
                         <group name="where">
-                            <field name="picking_type_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field name="picking_type_ids" widget="many2many_tags" options="{'no_create': True}" required="1" />
                             <field name="product_ids" widget="many2many_tags" placeholder="All products" />
                             <field name="product_category_ids" widget="many2many_tags" />
                             <field name="measure_on" />
