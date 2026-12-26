@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="action_shop_floor" model="ir.actions.client">
+        <field name="name">Shop Floor</field>
+        <field name="tag">pan_shop_floor.app</field>
+        <field name="path">shop-floor</field>
+        <field name="target">fullscreen</field>
+    </record>
+    <menuitem id="menu_shop_floor" name="Shop Floor" sequence="146" action="action_shop_floor" groups="mrp.group_mrp_user" web_icon="pan_shop_floor,static/description/icon.png" />
+</odoo>

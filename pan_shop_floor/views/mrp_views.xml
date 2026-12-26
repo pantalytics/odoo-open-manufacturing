@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_workcenter_form" model="ir.ui.view">
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view" />
+        <field name="arch" type="xml">
+            <field name="alternative_workcenter_ids" position="after">
+                <field name="pan_employee_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Everybody" />
+            </field>
+        </field>
+    </record>
+    <record id="view_workcenter_kanban" model="ir.ui.view">
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_kanban" />
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']//button[1]" position="before">
+                <button name="action_pan_shop_floor" type="object" class="btn btn-primary me-1">Shop Floor</button>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_workorder_form" model="ir.ui.view">
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='time_ids']/list/field[@name='user_id']" position="after">
+                <field name="pan_employee_id" optional="show" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

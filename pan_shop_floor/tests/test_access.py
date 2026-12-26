@@ -1,0 +1,50 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.exceptions import AccessError
+from odoo.tests import new_test_user, tagged
+
+from .common import ShopFloorCommon
+
+
+@tagged("post_install", "-at_install")
+class TestAccess(ShopFloorCommon):
+    def test_only_manufacturing(self):
+        workorder = self._order().workorder_ids[0]
+        employee = new_test_user(self.env, "sf_other", "base.group_user")
+        portal = new_test_user(self.env, "sf_portal", "base.group_portal")
+        for user in (employee, portal):
+            floor = self.floor(user)
+            for call in (
+                floor.home,
+                floor.operators,
+                floor.reasons,
+                lambda floor=floor: floor.orders(self.saw_center.id),
+                lambda floor=floor: floor.workorder(workorder.id),
+                lambda floor=floor: floor.sign_in(badge="x"),
+                lambda floor=floor: floor.run([]),
+            ):
+                with self.assertRaises(AccessError):
+                    call()
+
+    def test_other_company(self):
+        company = self.env["res.company"].create({"name": "Other"})
+        self.env.user.company_ids |= company
+        env = self.env(context=dict(self.env.context, allowed_company_ids=company.ids))
+        center = env["mrp.workcenter"].create(
+            {"name": "Theirs", "company_id": company.id}
+        )
+        product = env["product.product"].create({"name": "x"})
+        env["mrp.bom"].create(
+            {
+                "product_tmpl_id": product.product_tmpl_id.id,
+                "company_id": company.id,
+                "operation_ids": [(0, 0, {"name": "a", "workcenter_id": center.id})],
+            }
+        )
+        order = env["mrp.production"].create({"product_id": product.id})
+        order.action_confirm()
+        workorder = order.workorder_ids
+        self.assertTrue(self.floor().workorder(workorder.id)["gone"])
+        self.refused("gone", workorder, "start")
+        self.assertTrue(self.floor().orders(center.id)["gone"])
+        self.assertFalse(workorder.sudo().time_ids)

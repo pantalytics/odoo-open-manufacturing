@@ -1,0 +1,125 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.tests import tagged
+
+from .common import ShopFloorCommon
+
+
+@tagged("post_install", "-at_install")
+class TestFinish(ShopFloorCommon):
+    def test_all_the_way(self):
+        order = self._order(quantity=10)
+        saw, paint = order.workorder_ids
+        self.ok(saw, "start")
+        self.ok(saw, "done", qty=8, seen=0)
+        self.assertEqual((saw.state, saw.qty_produced), ("done", 8))
+        self.ok(paint, "done", qty=8, seen=0)
+        orders = self.floor().orders(self.paint_center.id)["orders"]
+        card = next(o for o in orders if o["id"] == paint.id)
+        self.assertEqual(card["state"], "close")
+        result = self.tap(paint, "close")
+        self.assertEqual(result["code"], "ask")
+        self.assertEqual(
+            [o["key"] for o in result["options"]], ["backorder", "no_backorder"]
+        )
+        self.assertNotEqual(order.state, "done")
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(order.state, "done")
+        for product, left in ((self.table, 8), (self.wood, 1000 - 16)):
+            quants = self.quant._gather(product, self.stock)
+            self.assertEqual(sum(quants.mapped("quantity")), left)
+        backorder = order.production_group_id.production_ids - order
+        self.assertEqual(backorder.product_qty, 2)
+        self.assertEqual(backorder.workorder_ids[0].state, "ready")
+        self.assertIn("closed already", self.refused("closed", paint, "close"))
+
+    def test_no_backorder(self):
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=4, seen=0)
+        self.ok(paint, "done", qty=4, seen=0)
+        self.ok(paint, "close", yes=["no_backorder"])
+        self.assertEqual(order.state, "done")
+        self.assertFalse(order.production_group_id.production_ids - order)
+
+    def test_more_than_asked(self):
+        order = self._order()
+        saw = order.workorder_ids[0]
+        self.assertEqual(self.tap(saw, "done", qty=6, seen=0)["code"], "ask")
+        self.assertNotEqual(saw.state, "done")
+        self.assertEqual(saw.qty_produced, 0, "nothing of it is booked")
+        self.ok(saw, "done", qty=6, seen=0, yes=["more"])
+        self.assertEqual(saw.qty_produced, 6)
+
+    def test_amounts(self):
+        saw = self._order().workorder_ids[0]
+        for qty in (None, "5", -1, True, float("nan")):
+            self.refused("number", saw, "done", qty=qty, seen=0)
+        self.refused("number", saw, "done", qty=0, seen=0)
+        self.ok(saw, "amount", qty=2, seen=0)
+        self.assertEqual(saw.qty_produced, 2)
+
+    def test_old_screen(self):
+        """Another tablet changed the amount: this one is told, and does not win."""
+        saw = self._order().workorder_ids[0]
+        self.ok(saw, "amount", qty=2, seen=0, user=self.operator_2)
+        message = self.refused("changed", saw, "amount", qty=3, seen=0)
+        self.assertIn("2 Units", message)
+        self.refused("changed", saw, "done", qty=5, seen=0)
+        self.assertEqual((saw.qty_produced, saw.state), (2, "ready"))
+
+    def test_done_by_somebody_else(self):
+        saw = self._order().workorder_ids[0]
+        self.ok(saw, "done", qty=5, seen=0, user=self.operator_2)
+        message = self.refused("closed", saw, "done", qty=5, seen=0)
+        self.assertIn(self.operator_2.name, message)
+
+    def test_done_stops_the_time_at_the_tap(self):
+        saw = self._order().workorder_ids[0]
+        self.ok(saw, "start", age=1200)
+        self.ok(saw, "done", qty=5, seen=0, age=600)
+        self.assertAlmostEqual(saw.duration, 10, delta=0.2)
+
+    def test_close_too_early(self):
+        order = self._order()
+        self.refused("steps", order.workorder_ids[0], "close")
+        self.assertEqual(order.state, "confirmed")
+
+    def test_consumption(self):
+        for consumption, user, booked in (
+            ("warning", self.operator, True),
+            ("strict", self.operator, False),
+            ("strict", self.boss, True),
+        ):
+            order = self._order()
+            order.consumption = consumption
+            saw, paint = order.workorder_ids
+            move = order.move_raw_ids
+            self.ok(saw, "component", move=move.id, qty=13, seen=10)
+            self.ok(saw, "done", qty=5, seen=0)
+            self.ok(paint, "done", qty=5, seen=0)
+            result = self.tap(paint, "close", user=user)
+            if booked:
+                self.assertIn("13 instead of 10", result["message"])
+                self.assertEqual(result["options"][0]["key"], "consumption")
+            else:
+                self.assertEqual(result["code"], "strict")
+            result = self.tap(paint, "close", user=user, yes=["consumption"])
+            self.assertEqual(result["ok"], booked, result)
+            self.assertEqual(order.state == "done", booked)
+            if booked:
+                self.assertEqual(move.quantity, 13)
+
+    def test_one_question_after_the_other(self):
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "component", move=order.move_raw_ids.id, qty=20, seen=10)
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=3, seen=0)
+        self.assertEqual(self.tap(paint, "close")["options"][0]["key"], "consumption")
+        self.assertEqual(
+            self.tap(paint, "close", yes=["consumption"])["options"][0]["key"],
+            "backorder",
+        )
+        self.ok(paint, "close", yes=["consumption", "backorder"])
+        self.assertEqual(order.state, "done")
