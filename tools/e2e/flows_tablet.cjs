@@ -60,6 +60,42 @@ module.exports = async ({f, shot}) => {
         const [made, failed] = [await s.get("mrp.workorder", order.workorders[0], "qty_produced"), await s.get("mrp.workorder", order.workorders[0], "pan_qty_failed")];
         return (made === 8 && failed === 2) || `${made} made, ${failed} failed`;
     });
+    await check("F28", "5 cut, 3 assembled, a backorder: the other 2 are not cut again", async () => {
+        const lamp = await f.product("Lamp");
+        await f.bom(lamp, [[f.wood, 2]], ["Cutting", "Assembly"]);
+        const wood = () => s.get("product.product", f.wood, "qty_available");
+        const before = await wood();
+        const order = await f.order(lamp, 5);
+        const make = async (workorder, amount) => {
+            await u.order(workorder);
+            await u.press("done");
+            await u.type(amount, ".o_pan_floor_sheet");
+            await u.confirm();
+            await u.booked();
+        };
+        await make(order.workorders[0], "5");
+        await make(order.workorders[1], "3");
+        await u.press("close");
+        await page.waitForSelector(".o_pan_floor_question");
+        await shot(page, "halfway");
+        await u.press("backorder");
+        await u.booked();
+        const used = before - (await wood());
+        const [rest] = await s.call("mrp.production", "search_read", [[["product_id", "=", lamp], ["state", "!=", "done"]], ["workorder_ids"]]);
+        const states = [];
+        for (const id of rest.workorder_ids) {
+            states.push(await f.state("mrp.workorder", id));
+        }
+        await u.order(rest.workorder_ids[1]);
+        await shot(page, "halfway-rest");
+        await u.press("done");
+        await u.confirm();
+        await u.booked();
+        await u.press("close");
+        await u.booked();
+        const all = before - (await wood());
+        return (used === 6 && all === 10 && states.join() === "cancel,ready") || `${used} and ${all} wood, ${states}`;
+    });
     await check("F17", "signs out while time runs: asked", async () => {
         await s.call("res.company", "write", [[f.company], {pan_shop_floor_sign_in: true}]);
         try {

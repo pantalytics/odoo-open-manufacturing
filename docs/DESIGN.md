@@ -124,8 +124,8 @@ test. Here that is several control points, shown one after the other.
 38. A serial number that was typed by mistake and taken off is free again. One that failed, was ever in stock, or existed before the order, stays.
 39. A step can be asked again, and a serial number taken off, after Done. Close Production looks at both once more.
 49. **A backorder takes along what is halfway.** 5 sawn and 3 painted: the wood of the other 2 is consumed with the backorder, where there is nothing left to saw, and lots that were scanned
-    for them go with it, the last ones first. With No Backorder it is used in this order. What failed at a later work order is made again from the first one on, with its checks. Odoo
-    asks no work order again that made enough, and consumes for what is finished only: right for its own screens, where the components are not booked per work order.
+    for them go with it, the last ones first. With No Backorder it is used in this order. What failed at a later work order is made again from the first one on, with its checks. Closed
+    in the office it goes as Odoo does it: that asks about the difference, and uses the wood of the other 2 again in the backorder.
 
 **Assigning people**
 40. Two fields, two meanings. Allowed Operators, on the work center, is who can; empty is everybody. Assigned, on the work order, is who is asked to. Somebody who can and is not assigned
@@ -161,6 +161,7 @@ What a user of Enterprise can run into. The number is the decision above.
 | Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
 | A cost per hour for all people at a work center | The Hourly Cost of each employee (44) | Give the employees that cost |
 | How many people an operation takes, in its planned cost | Not there: the cost of a bill of materials is without people | Put it in the cost per hour of the work center |
+| Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 
 ## Rules

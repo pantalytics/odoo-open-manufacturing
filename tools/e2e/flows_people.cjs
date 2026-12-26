@@ -27,7 +27,10 @@ module.exports = async ({f, shot}) => {
     };
     const assigned = (id) => s.get("mrp.workorder", id, "pan_assigned_employee_ids");
     const mine = await f.order(f.table, 3);
-    const other = await f.order(f.shelf, 2);
+    // A product of its own: the list has shelves of the other checks.
+    const stool = await f.product("Stool");
+    await f.bom(stool, [[f.wood, 1]], ["Cutting"]);
+    const other = await f.order(stool, 2);
 
     await check("F27", "a planner assigns from the work order, its list and the order", async () => {
         await desk.go(`odoo/action-mrp.mrp_workorder_todo/${mine.workorders[0]}`);
@@ -46,7 +49,7 @@ module.exports = async ({f, shot}) => {
         }
         await shot(page, "assign-order");
         await desk.go("odoo/action-mrp.mrp_workorder_todo");
-        const row = page.locator(".o_data_row", {hasText: `Shelf ${RUN}`}).first();
+        const row = page.locator(".o_data_row", {hasText: `Stool ${RUN}`}).first();
         // Odoo edits the lines that are ticked, one or many at once. A line that is edited has no text any more.
         await row.locator(".o_list_record_selector input").click();
         await row.locator(`td${ASSIGNED}`).click();
