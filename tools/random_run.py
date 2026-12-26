@@ -446,6 +446,8 @@ class Run(Factory):
                         self.office()
                     if all(order.closed for order in self.orders):
                         break
+                    if self.now - BEGIN > timedelta(hours=20):
+                        break  # who signed in has to do it again after a day
                     tablet = self.dice.choice(self.tablets)
                     op = self.make(tablet)
                     if op:

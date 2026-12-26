@@ -245,6 +245,22 @@ class TestFinish(ShopFloorCommon):
                 )
                 bom.active = False
 
+    def test_byproduct_of_no_operation_goes_with_the_last(self):
+        """4 counted at the first and 5 at the last: 5 were made, and so is what comes with them."""
+        dust = self.env["product.product"].create({"name": "Dust", "is_storable": True})
+        self._bom(
+            self.table,
+            sequence=-1,
+            byproduct_ids=[(0, 0, {"product_id": dust.id, "product_qty": 3})],
+        )
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=4, seen=0)
+        self.ok(paint, "done", qty=5, seen=0, yes=["more"])
+        self.ok(paint, "close", yes=["consumption"])
+        self.assertEqual(order.qty_produced, 5)
+        self.assertEqual(self.quant._get_available_quantity(dust, self.stock), 15)
+
     def test_a_backorder_of_nothing(self):
         """Yes was said to a question that is not asked any more."""
         order = self._order()

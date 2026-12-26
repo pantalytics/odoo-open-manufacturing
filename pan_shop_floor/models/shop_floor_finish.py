@@ -186,7 +186,7 @@ class PanShopFloor(models.AbstractModel):
         )
         if production.product_tracking != "serial" and last.qty_produced:
             # What came out of the last one is there, also when an earlier one counted less: Odoo takes the least.
-            production.qty_producing = last.qty_produced
+            self._set_total(production, last.qty_produced)
         yes = self._yes(op)
         scanned = []
         if self._halfway_moves(production):
@@ -217,6 +217,27 @@ class PanShopFloor(models.AbstractModel):
             self._ask_for(production, answer)
             raise Refused("error", self.env._("%s is not closed.", production.name))
         self._put_along(production.production_group_id.production_ids - others, scanned)
+
+    @api.model
+    def _set_total(self, production, qty):
+        """How many were made. A by-product of no operation in particular goes with it, unless somebody put it right."""
+        before = production.qty_producing
+        if production.product_uom_id.compare(before, qty) == 0:
+            return
+        moves = production.move_byproduct_ids.filtered(
+            lambda m: (
+                not m.operation_id
+                and not m.picked
+                and m.state not in ("done", "cancel")
+                and m.product_uom.compare(
+                    m.quantity, m.product_uom.round(before * m.unit_factor)
+                )
+                == 0
+            )
+        )
+        production.qty_producing = qty
+        for move in moves:
+            move._set_quantity_done(move.product_uom.round(qty * move.unit_factor))
 
     @api.model
     def _done_here(self, workorders):
