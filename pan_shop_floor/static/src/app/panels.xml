@@ -16,11 +16,10 @@
         <div class="o_pan_floor_numpad">
             <output class="o_pan_floor_number"><span t-esc="shown or '&#160;'" /> <small t-esc="props.unit or ''" /></output>
             <div class="o_pan_floor_keys">
-                <t t-foreach="keys" t-as="key" t-key="key_index">
-                    <button t-if="key" class="btn btn-light border" t-att-data-key="key" t-on-click="() => this.press(key)" t-esc="key === '.' ? point : key" />
-                    <span t-else="" />
-                </t>
-                <button class="btn btn-light border o_pan_floor_erase" data-key="Backspace" t-on-click="() => this.press('Backspace')" aria-label="Erase"><i class="fa fa-long-arrow-left" /></button>
+                <button t-foreach="props.minus ? [...keys, 'Backspace'] : keys" t-as="key" t-key="key" class="btn btn-light border" t-att-class="{ 'o_pan_floor_erase': key_index === 12 }" t-att-data-key="key" t-on-click="() => this.press(key)">
+                    <i t-if="key === 'Backspace'" class="fa fa-long-arrow-left" title="Erase" />
+                    <t t-else="" t-esc="key === '.' ? point : key" />
+                </button>
             </div>
         </div>
     </t>

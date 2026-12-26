@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem id="menu_root" name="Engineering Changes" sequence="155" groups="group_user" web_icon="pan_plm,static/description/icon.png">
+        <menuitem id="menu_change" action="action_change" name="Changes" sequence="10" />
+        <menuitem id="menu_config" name="Configuration" sequence="30" groups="group_manager">
+            <menuitem id="menu_stage" action="action_stage" sequence="10" />
+            <menuitem id="menu_type" action="action_type" sequence="20" />
+            <menuitem id="menu_tag" action="action_tag" sequence="30" />
+        </menuitem>
+    </menuitem>
+</odoo>

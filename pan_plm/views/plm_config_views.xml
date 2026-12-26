@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_type_list" model="ir.ui.view">
+        <field name="model">pan.plm.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="change_count" />
+                <field name="color" widget="color_picker" />
+                <button name="action_changes" type="object" string="Changes" icon="fa-list" />
+            </list>
+        </field>
+    </record>
+    <record id="action_type" model="ir.actions.act_window">
+        <field name="name">Change Types</field>
+        <field name="res_model">pan.plm.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_stage_list" model="ir.ui.view">
+        <field name="model">pan.plm.stage</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="type_ids" widget="many2many_tags" placeholder="All" />
+                <field name="role_ids" widget="many2many_tags" />
+                <field name="allow_apply" />
+                <field name="is_final" />
+            </list>
+        </field>
+    </record>
+    <record id="view_stage_form" model="ir.ui.view">
+        <field name="model">pan.plm.stage</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="type_ids" widget="many2many_tags" placeholder="All" />
+                        </group>
+                        <group>
+                            <field name="allow_apply" invisible="is_final" />
+                            <field name="is_final" invisible="allow_apply" />
+                            <field name="fold" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Approvals" name="approvals" invisible="is_final">
+                            <field name="role_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" placeholder="e.g. Production" />
+                                    <field name="user_ids" widget="many2many_tags_avatar" />
+                                    <field name="is_required" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_stage" model="ir.actions.act_window">
+        <field name="name">Change Stages</field>
+        <field name="res_model">pan.plm.stage</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_tag_list" model="ir.ui.view">
+        <field name="model">pan.plm.tag</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" />
+                <field name="color" widget="color_picker" />
+            </list>
+        </field>
+    </record>
+    <record id="action_tag" model="ir.actions.act_window">
+        <field name="name">Change Tags</field>
+        <field name="res_model">pan.plm.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

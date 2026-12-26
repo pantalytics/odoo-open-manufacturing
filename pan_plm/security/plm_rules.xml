@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="rule_change_company" model="ir.rule">
+        <field name="name">Engineering Changes: companies of the user</field>
+        <field name="model_id" ref="model_pan_plm_change" />
+        <field name="domain_force">[("company_id", "in", company_ids)]</field>
+    </record>
+    <record id="rule_line_company" model="ir.rule">
+        <field name="name">Engineering Change Lines: companies of the user</field>
+        <field name="model_id" ref="model_pan_plm_change_line" />
+        <field name="domain_force">[("change_id.company_id", "in", company_ids)]</field>
+    </record>
+    <record id="rule_approval_company" model="ir.rule">
+        <field name="name">Engineering Change Approvals: companies of the user</field>
+        <field name="model_id" ref="model_pan_plm_approval" />
+        <field name="domain_force">[("change_id.company_id", "in", company_ids)]</field>
+    </record>
+
+    <!-- An engineer without the rights of a manufacturing manager writes the new version of a change that is open, and no other. -->
+    <record id="rule_bom_user" model="ir.rule">
+        <field name="name">Bills of Materials: version of an open change</field>
+        <field name="model_id" ref="mrp.model_mrp_bom" />
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[("pan_change_id.state", "=", "progress"), ("active", "=", False)]</field>
+    </record>
+    <record id="rule_bom_manager" model="ir.rule">
+        <field name="name">Bills of Materials: all for manufacturing managers</field>
+        <field name="model_id" ref="mrp.model_mrp_bom" />
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_manager'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_bom_line_user" model="ir.rule">
+        <field name="name">Components: version of an open change</field>
+        <field name="model_id" ref="mrp.model_mrp_bom_line" />
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[("bom_id.pan_change_id.state", "=", "progress"), ("bom_id.active", "=", False)]</field>
+    </record>
+    <record id="rule_bom_line_manager" model="ir.rule">
+        <field name="name">Components: all for manufacturing managers</field>
+        <field name="model_id" ref="mrp.model_mrp_bom_line" />
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_manager'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_byproduct_user" model="ir.rule">
+        <field name="name">By-products: version of an open change</field>
+        <field name="model_id" ref="mrp.model_mrp_bom_byproduct" />
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[("bom_id.pan_change_id.state", "=", "progress"), ("bom_id.active", "=", False)]</field>
+    </record>
+    <record id="rule_byproduct_manager" model="ir.rule">
+        <field name="name">By-products: all for manufacturing managers</field>
+        <field name="model_id" ref="mrp.model_mrp_bom_byproduct" />
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_manager'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+    <record id="rule_operation_user" model="ir.rule">
+        <field name="name">Operations: version of an open change</field>
+        <field name="model_id" ref="mrp.model_mrp_routing_workcenter" />
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[("bom_id.pan_change_id.state", "=", "progress"), ("bom_id.active", "=", False)]</field>
+    </record>
+    <record id="rule_operation_manager" model="ir.rule">
+        <field name="name">Operations: all for manufacturing managers</field>
+        <field name="model_id" ref="mrp.model_mrp_routing_workcenter" />
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_manager'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="domain_force">[(1, "=", 1)]</field>
+    </record>
+</odoo>

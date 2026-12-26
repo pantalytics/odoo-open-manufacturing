@@ -1,0 +1,131 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+
+from .common import PlmCommon
+
+
+@tagged("post_install", "-at_install")
+class TestApproval(PlmCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.role = cls._role(cls.review, cls.approver)
+
+    def test_not_further_without(self):
+        change = self._change()
+        change.stage_id = self.review
+        self.assertEqual(change.approval_ids.state, "open")
+        for stage in (self.ready, self.final):
+            with self.assertRaises(UserError):
+                change.stage_id = stage
+        with self.assertRaisesRegex(UserError, "plm-approver"):
+            change.write({"stage_id": self.ready.id})
+        self._answer(change, self.approver)
+        change.stage_id = self.ready
+        self.assertEqual(change.stage_id, self.ready)
+
+    def test_not_over_a_stage(self):
+        """From New to Ready at once: Review has an approver."""
+        change = self._change()
+        with self.assertRaisesRegex(UserError, "approval of"):
+            change.stage_id = self.ready
+
+    def test_not_created_further(self):
+        with self.assertRaises(UserError):
+            self._change(start=False, stage_id=self.ready.id)
+
+    def test_changed_after_the_approval(self):
+        change = self._change()
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        change.stage_id = self.ready
+        line = self._line(change.new_bom_id, self.wood).with_user(self.engineer)
+        line.product_qty = 6
+        self.assertEqual(change.approval_ids.state, "outdated")
+        with self.assertRaisesRegex(UserError, "approval of"):
+            change.action_apply()
+        line.product_qty = 4
+        self.assertEqual(change.approval_ids.state, "approved", "that was approved")
+        line.product_qty = 6
+        self._answer(change, self.approver)
+        change.action_apply()
+        self.assertEqual(change.state, "done")
+
+    def test_old_screen(self):
+        change = self._change()
+        change.stage_id = self.review
+        screen = change.with_user(self.approver).with_context(
+            pan_seen=change.fingerprint
+        )
+        self._line(change.new_bom_id, self.wood).product_qty = 6
+        with self.assertRaisesRegex(UserError, "changed since"):
+            screen.action_approve()
+        with self.assertRaises(UserError):
+            screen.with_context(pan_seen=None).action_approve()
+        self.assertEqual(change.approval_ids.state, "open")
+
+    def test_reject(self):
+        change = self._change()
+        change.stage_id = self.review
+        self._answer(change, self.approver, "reject")
+        self.assertEqual(change.approval_ids.state, "rejected")
+        with self.assertRaises(UserError):
+            change.stage_id = self.ready
+        self._answer(change, self.approver)
+        change.stage_id = self.ready
+
+    def test_optional(self):
+        self.role.is_required = False
+        change = self._change()
+        change.stage_id = self.review
+        change.stage_id = self.ready
+
+    def test_somebody_else(self):
+        change = self._change()
+        change.stage_id = self.review
+        with self.assertRaisesRegex(UserError, "not an approver"):
+            self._answer(change, self.engineer)
+
+    def test_not_over_rpc(self):
+        change = self._change()
+        change.stage_id = self.review
+        for vals in (
+            {"state": "done"},
+            {"fingerprint": "x"},
+            {"approval_ids": [(5, 0, 0)]},
+            {"new_bom_id": self.bom.id},
+            {"line_ids": [(5, 0, 0)]},
+            {"base": {}},
+        ):
+            with self.assertRaises(UserError):
+                change.write(vals)
+        with self.assertRaises(UserError):
+            change.approval_ids.write({"answer": "approved"})
+        with self.assertRaises(UserError):
+            self.role.with_user(self.engineer).user_ids = self.engineer
+        with self.assertRaises(UserError):
+            change.action_apply()
+
+    def test_approver_is_told(self):
+        change = self._change()
+        change.stage_id = self.review
+        self.assertEqual(change.activity_ids.user_id, self.approver)
+        self._answer(change, self.approver)
+        self.assertFalse(change.activity_ids)
+        self._line(change.new_bom_id, self.wood).product_qty = 6
+        self.env["pan.plm.change"]._cron_apply()
+        self.assertEqual(change.activity_ids.user_id, self.approver, "asked again")
+        change.action_cancel()
+        self.assertFalse(change.activity_ids)
+
+    def test_role_added_later(self):
+        change = self._change()
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        self._role(self.review, self.engineer, name="Quality")
+        with self.assertRaisesRegex(UserError, "Quality"):
+            change.stage_id = self.ready
+        self._answer(change, self.engineer)
+        change.stage_id = self.ready

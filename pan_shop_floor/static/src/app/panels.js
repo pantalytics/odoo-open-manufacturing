@@ -37,7 +37,7 @@ export class Numpad extends Component {
         const { value } = this.props;
         this.state = useState({ text: typeof value === "number" ? String(value) : "", fresh: true });
         this.point = localization.decimalPoint || ".";
-        this.keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", this.props.minus ? "-" : "", "0", "."];
+        this.keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", this.props.minus ? "-" : "Backspace", "0", "."];
         const key = (ev) => {
             if (ev.target.closest?.("input, textarea")) {
                 return;
@@ -219,6 +219,7 @@ export class OperatorPanel extends Component {
     }
 
     press(key) {
+        this.state.message = "";
         this.state.pin = key ? (this.state.pin + key).slice(0, 20) : this.state.pin.slice(0, -1);
     }
 

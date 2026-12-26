@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="sequence_change" model="ir.sequence">
+        <field name="name">Engineering Change</field>
+        <field name="code">pan.plm.change</field>
+        <field name="prefix">EC</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False" />
+    </record>
+    <record id="activity_approve" model="mail.activity.type">
+        <field name="name">Approve Engineering Change</field>
+        <field name="res_model">pan.plm.change</field>
+        <field name="icon">fa-check-square-o</field>
+        <field name="delay_count">0</field>
+    </record>
+    <record id="type_change" model="pan.plm.type">
+        <field name="name">Product Improvement</field>
+    </record>
+    <record id="stage_new" model="pan.plm.stage">
+        <field name="name">New</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="stage_progress" model="pan.plm.stage">
+        <field name="name">In Progress</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="stage_validated" model="pan.plm.stage">
+        <field name="name">Validated</field>
+        <field name="sequence">30</field>
+        <field name="allow_apply" eval="True" />
+    </record>
+    <record id="stage_effective" model="pan.plm.stage">
+        <field name="name">Effective</field>
+        <field name="sequence">40</field>
+        <field name="is_final" eval="True" />
+        <field name="fold" eval="True" />
+    </record>
+    <record id="cron_apply" model="ir.cron">
+        <field name="name">Engineering Changes: apply on their date</field>
+        <field name="model_id" ref="model_pan_plm_change" />
+        <field name="state">code</field>
+        <field name="code">model._cron_apply()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>
