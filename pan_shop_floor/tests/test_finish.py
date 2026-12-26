@@ -353,3 +353,17 @@ class TestHalfway(ShopFloorCommon):
         self.ok(paint, "close")
         self.assertEqual(self._in_stock(self.table), 5)
         self.assertEqual(self._in_stock(self.wood), 1000 - 14)
+
+    def test_one_sawn_extra(self):
+        """6 sawn for 5, one of them failed at painting: nothing to saw again."""
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=6, seen=0, yes=["more"])
+        self.ok(paint, "done", qty=3, failed=1, seen=0)
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(self._in_stock(self.wood), 1000 - 8)
+        rest, saw, paint = self._rest(order)
+        self.assertEqual((rest.product_qty, saw.state), (2, "cancel"))
+        self.ok(paint, "done", qty=2, seen=0)
+        self.ok(paint, "close")
+        self.assertEqual(self._in_stock(self.wood), 1000 - 12)

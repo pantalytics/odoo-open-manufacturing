@@ -31,7 +31,7 @@ class MrpProduction(models.Model):
                 failed = sum(
                     order[order.ids.index(old.id) + 1 :].mapped("pan_qty_failed")
                 )
-                todo = max(asked[production] - old._pan_qty_out(), 0) + failed
+                todo = max(asked[production] - old._pan_qty_out() + failed, 0)
                 there = max(rest.product_qty - todo, 0)
                 if there != new.qty_reported_from_previous_wo:
                     new.qty_reported_from_previous_wo = there
