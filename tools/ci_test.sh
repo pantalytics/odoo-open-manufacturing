@@ -110,6 +110,10 @@ odoo() {
   fi
 }
 
+# An uninstall first deletes the stages and types that came with a module, one by one. Those in use refuse, and Odoo logs that
+# and goes on: their whole table is dropped after it. ci_uninstall.py looks whether it is.
+in_use='odoo.sql_db: bad query: b.DELETE FROM "pan_(plm_stage|plm_type|quality_alert_stage)" WHERE id IN'
+
 # run NAME MODULES [ARGS]: install, test and uninstall in a database of its own.
 run() {
   local name="$1" ours="$2" db="manufacturing_ci_$1_$$" log="$work/$1.log" code=0 summary bad module ran
@@ -137,7 +141,7 @@ run() {
     fi
   done
   odoo "$db" shell --no-http --log-level=info <"$here/tools/ci_uninstall.py" >"$log" 2>&1 || { tail -40 "$log"; fail "uninstall stopped."; }
-  bad="$(grep -E " (WARNING|ERROR|CRITICAL) |LEFT BEHIND|NOT CLEAN|Traceback|Error:" "$log" | grep -v "odoo.tools.config" || true)"
+  bad="$(grep -E " (WARNING|ERROR|CRITICAL) |LEFT BEHIND|NOT CLEAN|Traceback|Error:" "$log" | grep -vE "odoo.tools.config|$in_use" || true)"
   { [[ -z "$bad" ]] && grep -q "UNINSTALLED" "$log"; } || { echo "$bad"; tail -20 "$log"; fail "the uninstall was not clean."; }
   echo "uninstall $name: clean"
 }
