@@ -48,7 +48,6 @@ class PanShopFloor(models.AbstractModel):
     def home(self, operator=None):
         """The work centers, and how much there is to do at each."""
         self._check_user()
-        employee = self._employee(operator, strict=False)
         centers = self.env["mrp.workcenter"].search(
             [("company_id", "in", self.env.companies.ids)]
         )
@@ -63,14 +62,22 @@ class PanShopFloor(models.AbstractModel):
             ["__count"],
         ):
             counts[center.id, state] = count
+
+        def is_allowed(center):
+            floor = self.with_company(center.company_id)
+            employee = floor._employee(operator, strict=False)
+            return floor._is_allowed(center, employee)
+
         return {
-            **self._who(employee),
+            **self._who(operator),
+            "sign_in": bool(self._companies_with_sign_in()),
+            "can_create": self.env["mrp.workcenter"].has_access("create"),
             "workcenters": [
                 {
                     "id": center.id,
                     "name": center.name,
                     "blocked": center.working_state == "blocked",
-                    "allowed": self._is_allowed(center, employee),
+                    "allowed": is_allowed(center),
                     "progress": counts.get((center.id, "progress"), 0),
                     "ready": counts.get((center.id, "ready"), 0),
                     "waiting": counts.get((center.id, "blocked"), 0),
@@ -80,45 +87,68 @@ class PanShopFloor(models.AbstractModel):
         }
 
     @api.model
-    def _who(self, employee):
+    def _who(self, operator):
+        """Who stands here, for the company that is active."""
+        employee = self._employee(operator, strict=False)
         return {
             "sign_in": self.env.company.pan_shop_floor_sign_in,
+            # The tablet forgets a pass that is over.
+            "signed_out": bool(operator) and not self._holder(operator),
             "operator": {"id": employee.id, "name": employee.name}
             if employee
             else False,
         }
 
     @api.model
-    def orders(self, workcenter_id, operator=None):
-        """The work orders of a work center, what is running first."""
+    def orders(self, workcenter_id, operator=None, search=None):
+        """The work orders of a work center, what is running first. What runs and what has a star is always there."""
         self._check_user()
         center = self._readable("mrp.workcenter", workcenter_id)
         if not center:
             return {"gone": True}
+        self = self.with_company(center.company_id)
         Workorder = self.env["mrp.workorder"]
-        domain = [("workcenter_id", "=", center.id)]
-        open_states = ("confirmed", "progress", "to_close")
-        found = Workorder.search(
+        domain = [
+            ("workcenter_id", "=", center.id),
+            ("production_state", "in", ("confirmed", "progress", "to_close")),
+            *self._search_domain(search),
+        ]
+        records = Workorder.search(
             [
                 *domain,
-                ("state", "in", ("ready", "progress", "blocked")),
-                ("production_state", "in", open_states),
-            ],
-            order="date_start, sequence, id",
-            limit=LIMIT + 1,
+                "|",
+                ("state", "=", "progress"),
+                "&",
+                ("state", "in", ("ready", "blocked")),
+                ("production_id.priority", "=", "1"),
+            ]
         )
+        more = False
+        for state in ("ready", "blocked"):
+            # In the order of the manufacturing orders: what is cut off is what comes last.
+            found = Workorder.search(
+                [*domain, ("state", "=", state), ("id", "not in", records.ids)],
+                order="production_id, sequence, id",
+                limit=max(LIMIT - len(records), 0) + 1,
+            )
+            room = max(LIMIT - len(records), 0)
+            more = more or len(found) > room
+            records |= found[:room]
         # Everything is made, but the order still has to be closed: here, at its last work center.
-        to_close = Workorder.search(
+        records |= Workorder.search(
             [
                 *domain,
                 ("state", "=", "done"),
-                ("production_state", "in", open_states),
-            ],
-            limit=LIMIT,
+                (
+                    "production_id.workorder_ids",
+                    "not any",
+                    [("state", "not in", ("done", "cancel"))],
+                ),
+            ]
         ).filtered(self._is_to_close)
         rank = {"progress": 0, "done": 1, "ready": 2, "blocked": 3}
         far = fields.Datetime.to_datetime("9999-01-01")
-        records = (found[:LIMIT] | to_close).sorted(
+        records = records.sorted(
             lambda w: (
                 rank[w.state],
                 -int(w.production_id.priority or 0),
@@ -130,11 +160,29 @@ class PanShopFloor(models.AbstractModel):
         )
         employee = self._employee(operator, strict=False)
         return {
-            **self._who(employee),
+            **self._who(operator),
             "workcenter": self._center(center, employee),
             "orders": [self._card(workorder) for workorder in records],
-            "more": len(found) > LIMIT,
+            "more": more,
         }
+
+    @api.model
+    def _search_domain(self, search):
+        """What somebody typed or scanned: the order, the work order or the product."""
+        search = str(search or "").strip()
+        if not search:
+            return []
+        return [
+            "|",
+            "|",
+            "|",
+            "|",
+            ("name", "ilike", search),
+            ("barcode", "=", search),
+            ("production_id.name", "ilike", search),
+            ("production_id.product_id", "ilike", search),
+            ("production_id.product_id.barcode", "=", search),
+        ]
 
     @api.model
     def _center(self, center, employee):
@@ -207,6 +255,8 @@ class PanShopFloor(models.AbstractModel):
                 "name": time.pan_employee_id.sudo().name or time.user_id.name,
                 "employee": time.pan_employee_id.id,
                 "user": time.user_id.id,
+                "minutes": (fields.Datetime.now() - time.date_start).total_seconds()
+                / 60,
             }
             for time in self._open_times(workorder)
         ]

@@ -1,10 +1,18 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import models
+from odoo import fields, models
 
 
 class MrpWorkorder(models.Model):
     _inherit = "mrp.workorder"
+
+    pan_qty_failed = fields.Float(
+        "Failed",
+        digits="Product Unit",
+        copy=False,
+        readonly=True,
+        help="Made here and not good: the components are used, the next work order does not get them.",
+    )
 
     def _prepare_timeline_vals(self, duration, date_start, date_end=False):
         vals = super()._prepare_timeline_vals(duration, date_start, date_end)

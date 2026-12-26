@@ -21,14 +21,19 @@
 
                     <div t-if="isOpen" class="o_pan_floor_time d-flex align-items-center gap-3 my-3">
                         <button t-if="order.mine" class="btn btn-lg btn-secondary flex-grow-1" name="pause" t-att-disabled="order.waiting.done" t-on-click="() => this.tap('pause', {}, 'Pause')"><i class="fa fa-pause me-2" />Pause</button>
-                        <button t-else="" class="btn btn-lg btn-primary flex-grow-1" name="start" t-att-disabled="order.workcenter.blocked or !order.workcenter.allowed or order.waiting.done" t-on-click="() => this.tap('start', {}, 'Start')"><i class="fa fa-play me-2" />Start</button>
+                        <button t-else="" class="btn btn-lg btn-primary flex-grow-1" name="start" t-att-disabled="order.workcenter.blocked or !order.workcenter.allowed or order.waiting.done" t-on-click="() => this.start()"><i class="fa fa-play me-2" />Start</button>
                         <div class="text-end">
                             <div class="fs-3 font-monospace" t-att-class="{ 'text-danger': order.expected and minutes > order.expected }" t-esc="clock(minutes)" />
                             <div class="text-muted" t-esc="clock(order.expected)" />
                         </div>
                         <span t-if="order.waiting.start or order.waiting.pause" class="badge text-bg-warning">Waiting</span>
                     </div>
-                    <div t-if="order.running.length" class="mb-2"><i class="fa fa-user me-2" /><t t-esc="order.running.map((one) => one.name).join(', ')" /></div>
+                    <button t-if="isOpen and canUndo" class="btn btn-light border mb-2" name="undo_start" t-on-click="() => this.tap('undo_start', {}, 'Undo')"><i class="fa fa-undo me-2" />Undo Start</button>
+                    <div t-foreach="others" t-as="one" t-key="one_index" class="o_pan_floor_colleague d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span><i class="fa fa-user me-2" /><t t-esc="one.name" /> <i class="fa fa-clock-o ms-2 me-1" /><t t-esc="clock(one.minutes + Math.max(0, state.now - order.read) / 60000)" /></span>
+                        <button class="btn btn-secondary" name="pause_other" t-att-disabled="order.waiting.pause" t-on-click="() => this.tap('pause', { whose: { user: one.user, employee: one.employee } }, one.name)"><i class="fa fa-pause me-2" />Pause</button>
+                    </div>
+                    <div t-foreach="order.elsewhere" t-as="one" t-key="one.id" class="text-muted mb-2"><i class="fa fa-clock-o me-2" />Your time runs on <t t-esc="one.order" /> · <t t-esc="one.name" /></div>
 
                     <div class="o_pan_floor_more">
                     <t t-if="order.tracking !== 'none'">
@@ -45,11 +50,12 @@
 
                     <t t-if="order.components.length">
                         <h3 class="o_pan_floor_head">Components</h3>
-                        <button t-foreach="order.components" t-as="one" t-key="one.id" class="o_pan_floor_line o_pan_floor_component btn w-100 text-start d-flex align-items-center gap-2" t-att-disabled="!isOpen or one.done or order.waiting.done" t-on-click="() => this.open('component', one)">
-                            <i class="fa fa-fw" t-att-class="one.waiting ? 'fa-clock-o text-warning' : one.done or one.picked ? 'fa-check text-success' : 'fa-circle-o'" />
+                        <button t-foreach="order.components" t-as="one" t-key="one.id" class="o_pan_floor_line o_pan_floor_component btn w-100 text-start d-flex align-items-center gap-2" t-att-disabled="!order.is_open or one.done or order.waiting.done or order.waiting.close" t-on-click="() => this.open('component', one)">
+                            <i class="fa fa-fw" t-att-class="one.waiting ? 'fa-clock-o text-warning' : one.done or (one.picked and one.used >= one.needed) ? 'fa-check text-success' : 'fa-circle-o'" />
                             <span class="flex-grow-1">
                                 <t t-esc="one.product" />
                                 <small t-if="one.tracking !== 'none'" class="d-block text-muted"><t t-if="one.lots.some((lot) => lot.picked)" t-esc="one.lots.filter((lot) => lot.picked).map((lot) => lot.name).join(', ')" /><t t-else="">Choose the lot</t></small>
+                                <small t-if="one.scrapped" class="d-block text-danger"><i class="fa fa-trash me-1" /><t t-esc="amount(one.scrapped)" /> <t t-esc="one.unit" /></small>
                             </span>
                             <span class="text-nowrap fs-5" t-att-class="{ 'fw-bold': one.used !== one.needed }"><t t-esc="amount(one.used)" /> <t t-if="one.used !== one.needed">/ <t t-esc="amount(one.needed)" /></t> <t t-esc="one.unit" /></span>
                         </button>
@@ -58,7 +64,7 @@
                     <div t-if="isOpen" class="d-flex flex-wrap gap-2 mt-3">
                         <button t-if="order.has_alerts" class="btn btn-secondary" name="alert" t-on-click="() => this.open('alert')"><i class="fa fa-exclamation-triangle me-2" />Alert</button>
                         <button t-if="order.components.length" class="btn btn-secondary" name="scrap" t-on-click="() => this.open('scrap')"><i class="fa fa-trash me-2" />Scrap</button>
-                        <button t-if="!order.workcenter.blocked" class="btn btn-secondary" name="block" t-on-click="() => this.block()"><i class="fa fa-ban me-2" />Block</button>
+                        <button t-if="!order.workcenter.blocked" class="btn btn-secondary" name="block" t-on-click="() => this.block()"><i class="fa fa-ban me-2" />Block Work Center</button>
                     </div>
                     </div>
                 </section>
@@ -87,14 +93,14 @@
 
             <t t-if="state.panel">
                 <t t-set="record" t-value="state.panel.record" />
-                <AmountPanel t-if="state.panel.type === 'done'" title.translate="How many made?" value="doneAmount" unit="order.unit" digits="order.digits" button.translate="Done" onDone="(qty) => this.tap('done', { qty, seen: order.made }, 'Done')" close.bind="close" />
+                <DonePanel t-if="state.panel.type === 'done'" asked="order.qty" value="doneAmount" unit="order.unit" digits="order.digits" lots="order.is_last and order.tracking === 'serial' ? order.lots : []" alerts="order.has_alerts" onDone="(values) => this.tap('done', { ...values, seen: order.made }, 'Done')" close.bind="close" />
                 <LotPanel t-elif="state.panel.type === 'lot'" title.translate="Lot/Serial Number" onDone="({ name }) => this.setLot(name)" generate="order.lots.length and order.tracking === 'lot' ? undefined : () => this.tap('lot', { generate: true }, 'Generate')" close.bind="close" />
                 <AmountPanel t-elif="state.panel.type === 'component' and record.tracking === 'none'" title="record.product" value="record.used" unit="record.unit" digits="order.digits" button.translate="Confirm" onDone="(value) => this.setComponent(record, { value })" close.bind="close" />
                 <LotPanel t-elif="state.panel.type === 'component'" title="record.product" lots="record.lots" value="left(record)" serial="record.tracking === 'serial'" unit="record.unit" digits="order.digits" onDone="(given) => this.setComponent(record, given)" close.bind="close" />
-                <ChoicePanel t-elif="state.panel.type === 'block'" title.translate="Block" choices="state.reasons" onChoose="(reason) => this.tap('block', { reason: reason.id }, reason.name)" close.bind="close" />
+                <ChoicePanel t-elif="state.panel.type === 'block'" title="order.workcenter.name" choices="state.reasons" onChoose="(reason) => this.tap('block', { reason: reason.id }, reason.name)" close.bind="close" />
                 <ChoicePanel t-elif="state.panel.type === 'scrap'" title.translate="Scrap" choices="order.components.map((one) => ({ ...one, name: one.product }))" onChoose="(one) => this.open('scrap_amount', one)" close.bind="close" />
                 <AmountPanel t-elif="state.panel.type === 'scrap_amount' and record.tracking === 'none'" title="record.product" value="1" unit="record.unit" digits="order.digits" button.translate="Scrap" onDone="(value) => this.scrap(record, value)" close.bind="close" />
-                <LotPanel t-elif="state.panel.type === 'scrap_amount'" title="record.product" lots="record.lots" value="1" unit="record.unit" digits="order.digits" onDone="({ name, value }) => this.scrap(record, value, name)" close.bind="close" />
+                <LotPanel t-elif="state.panel.type === 'scrap_amount'" title="record.product" lots="record.lots" value="1" serial="record.tracking === 'serial'" unit="record.unit" digits="order.digits" onDone="({ name, value }) => this.scrap(record, record.tracking === 'serial' ? 1 : value, name)" close.bind="close" />
                 <AlertPanel t-elif="state.panel.type === 'alert'" onDone="(values) => this.tap('alert', { ...values, step: step?.id }, values.title)" close.bind="close" />
             </t>
         </div>

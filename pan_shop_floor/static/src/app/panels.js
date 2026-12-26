@@ -10,15 +10,71 @@ export function amount(value, digits = 6) {
     return formatFloat(value || 0, { digits: [16, digits], trailingZeros: false });
 }
 
+// A second tap of the finger that opened a panel is not a tap next to it.
+const SETTLE = 500;
+
 /** What a panel is on: dark behind it, a title, a way out. */
 export class Panel extends Component {
     static template = "pan_shop_floor.Panel";
     static props = { title: String, close: Function, slots: Object, danger: { type: Boolean, optional: true } };
 
     setup() {
+        this.opened = Date.now();
         const key = (ev) => ev.key === "Escape" && this.props.close();
         onMounted(() => document.addEventListener("keydown", key));
         onWillUnmount(() => document.removeEventListener("keydown", key));
+    }
+
+    beside() {
+        if (Date.now() - this.opened > SETTLE) {
+            this.props.close();
+        }
+    }
+}
+
+/** How much was made and how much failed, and what happens with what failed. */
+export class DonePanel extends Component {
+    static template = "pan_shop_floor.DonePanel";
+    static components = { Panel, Numpad };
+    static props = {
+        asked: Number,
+        value: Number,
+        unit: String,
+        digits: Number,
+        lots: Array,
+        alerts: Boolean,
+        onDone: Function,
+        close: Function,
+    };
+
+    setup() {
+        this.amount = amount;
+        this.state = useState({ on: "made", made: this.props.value, failed: 0, to: "scrap", lots: [], touched: false });
+    }
+
+    set(value) {
+        this.state[this.state.on] = value;
+        if (this.state.on === "made") {
+            this.state.touched = true;
+        } else if (!this.state.touched) {
+            const { digits, value: all } = this.props;
+            this.state.made = Number(Math.max(all - (value || 0), 0).toFixed(digits));
+        }
+    }
+
+    toggle(name) {
+        const { lots } = this.state;
+        this.state.lots = lots.includes(name) ? lots.filter((one) => one !== name) : [...lots, name];
+    }
+
+    get ready() {
+        const { made, failed, lots } = this.state;
+        return made !== null && (!failed || !this.props.lots.length || lots.length === failed);
+    }
+
+    done() {
+        const { made, failed, to, lots } = this.state;
+        this.props.onDone(failed ? { qty: made, failed, failed_to: to, failed_lots: lots } : { qty: made });
     }
 }
 
@@ -184,7 +240,7 @@ export class OperatorPanel extends Component {
     setup() {
         this.shopFloor = useService("pan_shop_floor");
         this.signedIn = useState(this.shopFloor.state);
-        this.state = useState({ people: null, chosen: null, pin: "", message: "", busy: false, search: "" });
+        this.state = useState({ people: null, chosen: null, pin: "", message: "", busy: false, search: "", leaving: null, manager: false });
         const scanned = (ev) => this.signIn({ badge: ev.detail.barcode });
         const key = (ev) => {
             if (this.state.chosen && /^\d$/.test(ev.key)) {
@@ -197,7 +253,10 @@ export class OperatorPanel extends Component {
             this.shopFloor.barcode.addEventListener("barcode_scanned", scanned);
             document.addEventListener("keydown", key);
             try {
-                this.state.people = await this.shopFloor.call("operators", [this.props.workcenterId || null]);
+                [this.state.people, this.state.manager] = await Promise.all([
+                    this.shopFloor.call("operators", [this.props.workcenterId || null]),
+                    this.shopFloor.call("can_set_pin"),
+                ]);
             } catch {
                 this.state.people = [];
                 this.state.message = _t("No network");
@@ -226,6 +285,44 @@ export class OperatorPanel extends Component {
     switchTo(person) {
         this.shopFloor.choose(person.id);
         this.props.close();
+    }
+
+    async leave(person) {
+        const clocks = await this.shopFloor.clocks(person);
+        if (clocks.length) {
+            this.state.leaving = { person, clocks };
+        } else {
+            this.shopFloor.signOut(person.id);
+        }
+    }
+
+    signOut(pause) {
+        const { person, clocks } = this.state.leaving;
+        if (pause) {
+            this.shopFloor.pauseFor(person, clocks);
+        }
+        this.state.leaving = null;
+        this.shopFloor.signOut(person.id);
+    }
+
+    /** Sign in; or, for a manager at somebody without one, give a first PIN. */
+    async confirm() {
+        const { chosen, pin } = this.state;
+        if (chosen.pin) {
+            return this.signIn({ id: chosen.id, pin });
+        }
+        this.state.busy = true;
+        try {
+            const answer = await this.shopFloor.call("set_pin", [chosen.id, pin]);
+            Object.assign(this.state, { message: answer.message || "", pin: "" });
+            if (answer.ok) {
+                chosen.pin = true;
+                this.state.chosen = null;
+            }
+        } catch (error) {
+            this.state.message = error.data?.message || _t("No network");
+        }
+        this.state.busy = false;
     }
 
     async signIn({ badge = null, id = null, pin = null }) {

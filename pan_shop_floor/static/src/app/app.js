@@ -1,4 +1,4 @@
-import { Component, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, useState, useSubEnv } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
@@ -33,6 +33,7 @@ export class ShopFloorApp extends Component {
         const timer = setInterval(() => this.load(), EVERY);
         const back = () => document.visibilityState === "visible" && this.load();
         document.addEventListener("visibilitychange", back);
+        useSubEnv({ signInFirst: () => (this.state.operators = true) });
         useBus(this.shopFloor.barcode, "barcode_scanned", (ev) => this.scanned(ev.detail.barcode));
         onWillUnmount(() => {
             clearInterval(timer);
@@ -90,7 +91,13 @@ export class ShopFloorApp extends Component {
     }
 
     async scanned(code) {
-        if (this.state.operators || !this.data?.sign_in) {
+        if (this.state.operators || !this.data) {
+            return;
+        }
+        if (this.state.screen === "center" && (await this.find(code))) {
+            return;
+        }
+        if (!this.data.sign_in) {
             return;
         }
         // Not something of this order: then it can be a badge.
@@ -106,8 +113,24 @@ export class ShopFloorApp extends Component {
         }
     }
 
+    /** The order on a paper, scanned at the work center: open it. */
+    async find(code) {
+        const answer = await this.shopFloor.call("orders", [this.state.id, this.shopFloor.pass, code]).catch(() => null);
+        if (answer?.orders?.length !== 1) {
+            return false;
+        }
+        this.open("order", answer.orders[0].id);
+        return true;
+    }
+
     closeOperators() {
         this.state.operators = false;
+        if (this.shopFloor.operator) {
+            // "Sign in first" is done now.
+            this.shopFloor.queue.problems
+                .filter((entry) => entry.problem.code === "operator")
+                .forEach((entry) => this.shopFloor.queue.dismiss(entry));
+        }
         this.load();
     }
 }

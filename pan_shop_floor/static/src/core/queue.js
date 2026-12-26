@@ -13,10 +13,16 @@ export function makeUid(now = Date.now()) {
     return `${last.toString(36)}-${noise.map((byte) => byte.toString(36).padStart(2, "0")).join("")}`;
 }
 
-/** What a second tap on the same button would be. */
-function target(entry) {
-    const { step, move, lot, name } = entry.values;
-    return JSON.stringify([entry.workorder, entry.kind, step, move, lot, name]);
+// Two of these are two things that happened; only a finger that hits twice within this time is one.
+const ADDS = ["scrap", "alert"];
+const TWICE = 2000;
+
+/** Whether this tap is the one before it again: nothing else happened to the work order in between. */
+function isSame(last, entry) {
+    const what = ({ kind, operator, values }) => JSON.stringify([kind, operator, values]);
+    return (
+        Boolean(last) && what(last) === what(entry) && (!ADDS.includes(entry.kind) || entry.at - last.at < TWICE)
+    );
 }
 
 /**
@@ -94,11 +100,11 @@ export class TapQueue {
         return this.entries.filter((entry) => entry.workorder === workorder);
     }
 
-    /** One tap. A second one on the same button, while the first waits, is the same tap. */
+    /** One tap. The same tap again, right after it and while it waits, is one tap: a finger that hit twice. */
     push(kind, workorder, values = {}, { label = "", operator = null, at = Date.now() } = {}) {
         const uid = makeUid();
         const entry = { uid, kind, workorder, values, label, operator, at, user: this.userName };
-        if (this.entries.some((other) => target(other) === target(entry))) {
+        if (isSame(this.of(workorder).at(-1), entry)) {
             return Promise.resolve(false);
         }
         this.keep(entry);

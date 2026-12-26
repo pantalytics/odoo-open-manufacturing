@@ -134,3 +134,36 @@ class TestFinish(ShopFloorCommon):
         )
         self.ok(paint, "close", yes=["consumption", "backorder"])
         self.assertEqual(order.state, "done")
+
+    def test_two_of_ten_failed(self):
+        order = self._order(quantity=10)
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=8, failed=2, seen=0)
+        self.assertEqual((saw.qty_produced, saw.pan_qty_failed), (8, 2))
+        self.assertIn("2 Units failed at Sawing", order.message_ids[0].body)
+        self.assertEqual(order.move_raw_ids.quantity, 20, "made of ten")
+        self.assertEqual(self.floor().workorder(paint.id)["qty"], 8)
+        self.ok(paint, "done", qty=8, seen=0)
+        ask = self.tap(paint, "close")
+        self.assertEqual(ask["options"][0]["key"], "backorder", "not the components")
+        self.ok(paint, "close", yes=["no_backorder"])
+        for product, left in ((self.table, 8), (self.wood, 980)):
+            quants = self.quant._gather(product, self.stock)
+            self.assertEqual(sum(quants.mapped("quantity")), left)
+
+    def test_serial_numbers_of_what_failed(self):
+        self.table.tracking = "serial"
+        order = self._order(quantity=3)
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=3, seen=0)
+        self.ok(paint, "lot", generate=True)
+        bad = order.lot_producing_ids[1]
+        tap = {"qty": 2, "seen": 0, "failed": 1}
+        self.refused("lot", paint, "done", **tap)
+        self.assertEqual(self.tap(paint, "done", **tap | {"failed": 2})["code"], "ask")
+        self.ok(paint, "done", **tap, failed_lots=[bad.name])
+        self.assertEqual(len(order.lot_producing_ids), 2)
+        self.assertNotIn(bad, order.lot_producing_ids)
+        self.assertIn(bad.name, order.message_ids[0].body)
+        self.ok(paint, "close", yes=["no_backorder"])
+        self.assertEqual(self.quant._get_available_quantity(self.table, self.stock), 2)

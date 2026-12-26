@@ -36,12 +36,12 @@ class MrpWorkcenterProductivity(models.Model):
     def _check_open_time_ids(self):
         """One open time per operator, where Odoo says per user: at a tablet several operators share one."""
         for workorder in self.workorder_id:
-            twice = self._read_group(
-                [("workorder_id", "=", workorder.id), ("date_end", "=", False)],
-                ["user_id", "pan_employee_id"],
-                having=[("__count", ">", 1)],
+            open_times = self.search(
+                [("workorder_id", "=", workorder.id), ("date_end", "=", False)]
             )
-            if twice:
+            # An employee is one person at every tablet; without one it is the user.
+            people = [time.pan_employee_id or time.user_id for time in open_times]
+            if len(people) != len(set(people)):
                 raise ValidationError(
                     self.env._(
                         "%s cannot be started twice by the same operator.",

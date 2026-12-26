@@ -1,6 +1,7 @@
 import { reactive } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { ConnectionAbortedError, rpc } from "@web/core/network/rpc";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { session } from "@web/session";
@@ -72,6 +73,29 @@ export const shopFloorService = {
             state.tick++;
         }
 
+        /** The server says that this pass is over: another PIN, signed out elsewhere, or a day later. */
+        function forget({ signed_out }, pass) {
+            if (signed_out) {
+                state.operators = state.operators.filter((one) => one.pass !== pass);
+                service.choose(state.operatorId);
+            }
+        }
+
+        /** Tell the server which passes are over; without network the next time. */
+        async function endPasses() {
+            for (const pass of read("ended", [])) {
+                try {
+                    await callServer("sign_out", [pass]);
+                } catch {
+                    return;
+                }
+                write(
+                    "ended",
+                    read("ended", []).filter((one) => one !== pass)
+                );
+            }
+        }
+
         const service = {
             state,
             queue,
@@ -91,21 +115,27 @@ export const shopFloorService = {
             /** An answer that was on its way while a tap was booked is older than that tap: ask again. */
             async loadOrder(id) {
                 const before = answers;
-                const order = await callServer("workorder", [id, service.pass]);
+                const pass = service.pass;
+                const order = await callServer("workorder", [id, pass]);
                 if (before !== answers) {
                     return service.loadOrder(id);
                 }
+                forget(order, pass);
                 remember(order);
                 return order;
             },
-            async loadList(id) {
-                const list = await callServer("orders", [id, service.pass]);
+            async loadList(id, search = "") {
+                const pass = service.pass;
+                const list = await callServer("orders", [id, pass, search]);
+                forget(list, pass);
                 lists.set(id, list);
                 state.tick++;
                 return list;
             },
             async loadHome() {
-                const home = await callServer("home", [service.pass]);
+                const pass = service.pass;
+                const home = await callServer("home", [pass]);
+                forget(home, pass);
                 lists.set("home", home);
                 state.tick++;
                 return home;
@@ -126,14 +156,44 @@ export const shopFloorService = {
                 write("operators", state.operators);
                 write("operator", id);
             },
-            signOut(id) {
+            /** The orders on which somebody's time runs, also when there is no network. */
+            async clocks(person) {
+                try {
+                    await queue.flush();
+                    return await callServer("clocks", [person.pass]);
+                } catch {
+                    return [...orders.keys()]
+                        .map((one) => service.order(one))
+                        .filter((one) => one && !one.gone && one.mine && one.operator?.id === person.id)
+                        .map((one) => ({ id: one.id, name: one.name, order: one.order }));
+                }
+            },
+            pauseFor(person, clocks) {
+                for (const one of clocks) {
+                    const label = [one.order, one.name, _t("Pause")].join(" · ");
+                    queue.push("pause", one.id, {}, { label, operator: person.pass });
+                }
+            },
+            async signOut(id) {
+                const pass = state.operators.find((one) => one.id === id)?.pass;
+                if (pass) {
+                    write("ended", [...read("ended", []), pass]);
+                }
                 state.operators = state.operators.filter((one) => one.id !== id);
                 service.choose(state.operatorId === id ? null : state.operatorId);
+                await queue.flush();
+                await endPasses();
             },
             read,
             write,
         };
-        browser.addEventListener("online", () => queue.entries.length && queue.flush());
+        browser.addEventListener("online", async () => {
+            await queue.flush();
+            await endPasses();
+        });
+        if (read("ended", []).length) {
+            endPasses();
+        }
         if (queue.entries.length) {
             queue.flush();
         }

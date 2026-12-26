@@ -1,6 +1,8 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import api, models
+from odoo import api, fields, models
+
+from .shop_floor_run import UNDO
 
 
 class PanShopFloor(models.AbstractModel):
@@ -13,10 +15,13 @@ class PanShopFloor(models.AbstractModel):
         workorder = self._readable("mrp.workorder", workorder_id)
         if not workorder:
             return {"id": workorder_id, "gone": True}
-        return self._payload(workorder, self._employee(operator, strict=False))
+        return self._payload(workorder, operator)
 
     @api.model
-    def _payload(self, workorder, employee):
+    def _payload(self, workorder, operator):
+        self = self.with_company(workorder.company_id)
+        workorder = workorder.with_company(workorder.company_id)
+        employee = self._employee(operator, strict=False)
         production = workorder.production_id
         siblings = production.workorder_ids.filtered(lambda w: w.state != "cancel")
         place = siblings.ids.index(workorder.id) + 1 if workorder in siblings else 0
@@ -27,7 +32,7 @@ class PanShopFloor(models.AbstractModel):
         )
         return {
             **self._card(workorder),
-            **self._who(employee),
+            **self._who(operator),
             "workcenter": self._center(workorder.workcenter_id, employee),
             "production_state": production.state,
             "place": self.env._(
@@ -44,7 +49,14 @@ class PanShopFloor(models.AbstractModel):
             else False,
             "minutes": workorder.get_duration(),
             "expected": workorder.duration_expected,
+            "failed": workorder.pan_qty_failed,
+            "running": [
+                {**entry, "mine": self._is_own(entry, employee)} for entry in running
+            ],
             "mine": any(self._is_own(entry, employee) for entry in running),
+            "undo": self._undo_until(workorder, employee),
+            "elsewhere": self._clocks_of(self._elsewhere(workorder, employee)),
+            "is_open": self._is_order_open(workorder),
             "tracking": production.product_tracking,
             "lots": production.lot_producing_ids.mapped("name"),
             "steps": self._steps(workorder),
@@ -57,16 +69,39 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _is_own(self, entry, employee):
-        """Whether this open time is of who stands here."""
-        return entry["user"] == self.env.uid and (
-            not self.env.company.pan_shop_floor_sign_in
-            or entry["employee"] == employee.id
-        )
+        """Whether this time is of who stands here. With Operators Sign In an employee is the same person at every
+        tablet, whatever its user."""
+        if self.env.company.pan_shop_floor_sign_in:
+            return bool(employee) and entry["employee"] == employee.id
+        return entry["user"] == self.env.uid
+
+    @api.model
+    def _is_order_open(self, workorder):
+        return workorder.production_state in ("confirmed", "progress", "to_close")
+
+    @api.model
+    def _undo_until(self, workorder, employee):
+        """How many seconds this start can still be undone."""
+        starts = self._own_times(workorder, employee).mapped("date_start")
+        if not starts:
+            return 0
+        left = max(starts) + UNDO - fields.Datetime.now()
+        return max(int(left.total_seconds()), 0)
 
     @api.model
     def _components(self, workorder):
-        return workorder.move_raw_ids.filtered(
+        """What this work order consumes. What says no operation, or one that is not made, is at the last one."""
+        production = workorder.production_id
+        active = production.workorder_ids.filtered(lambda w: w.state != "cancel")
+        moves = production.move_raw_ids.filtered(
             lambda m: m.state != "cancel" and not m.scrap_id
+        )
+        is_last = workorder == active[-1:]
+        return moves.filtered(
+            lambda m: (
+                m.workorder_id == workorder
+                or (is_last and m.workorder_id not in active)
+            )
         )
 
     @api.model
@@ -86,10 +121,25 @@ class PanShopFloor(models.AbstractModel):
     def _needed(self, move):
         """For what is made now, not for the whole order."""
         production = move.raw_material_production_id
-        qty = production.qty_producing or production.product_qty
+        qty = production.product_qty
+        if production.qty_producing:
+            # What failed took its components too.
+            qty = max(
+                production.qty_producing,
+                min(production.qty_producing + self._failed_with(move), qty),
+            )
         return move.product_uom.round(
             (qty - production.qty_produced) * move.unit_factor
         )
+
+    @api.model
+    def _failed_with(self, move):
+        """How many failed with this component in them: where it is consumed, and after that."""
+        orders = move.raw_material_production_id.workorder_ids
+        active = orders.filtered(lambda w: w.state != "cancel")
+        place = move.workorder_id if move.workorder_id in active else active[-1:]
+        after = active[active.ids.index(place.id) :] if place else active
+        return sum(after.mapped("pan_qty_failed"))
 
     @api.model
     def _component(self, move):
@@ -105,6 +155,7 @@ class PanShopFloor(models.AbstractModel):
             "picked": move.picked,
             "tracking": move.has_tracking,
             "done": move.state == "done",
+            "scrapped": self._scrapped(move),
             "lots": [
                 {
                     "name": line.lot_id.name,
@@ -116,6 +167,16 @@ class PanShopFloor(models.AbstractModel):
                 for line in lines
             ],
         }
+
+    @api.model
+    def _scrapped(self, move):
+        scraps = move.raw_material_production_id.scrap_ids.filtered(
+            lambda s: s.product_id == move.product_id and s.state == "done"
+        )
+        return sum(
+            scrap.product_uom_id._compute_quantity(scrap.scrap_qty, move.product_uom)
+            for scrap in scraps
+        )
 
     @api.model
     def reasons(self):

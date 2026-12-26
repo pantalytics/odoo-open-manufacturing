@@ -25,7 +25,9 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _op_component(self, workorder, op, employee, age):
         """How much of a component is used, of one lot when it has lots."""
-        self._check_open(workorder)
+        if not (workorder.state == "done" and self._is_order_open(workorder)):
+            # What was used can be put right until the order is closed, also when the work is done.
+            self._check_open(workorder)
         move = self._move(workorder, op)
         qty = move.product_uom.round(self._number(op, "qty"))
         name = move.product_id.display_name
@@ -44,13 +46,51 @@ class PanShopFloor(models.AbstractModel):
             self._check_stock(move, lot, qty, op)
             self._use_lot(move, lot, lines, qty)
         # By hand from now on: a later amount of the order does not change it any more.
-        move.write(
-            {
-                "manual_consumption": True,
-                "picked": bool(move.move_line_ids.filtered("picked"))
-                or move.has_tracking == "none",
-            }
+        move.manual_consumption = True
+        if move.has_tracking == "none":
+            # Not with lots: writing it on the move says that every lot Odoo had set aside was used.
+            move.picked = True
+
+    @api.model
+    def _scanned(self, move):
+        """How much was scanned, in the unit of the move."""
+        return sum(
+            line.product_uom_id._compute_quantity(line.quantity, move.product_uom)
+            for line in move.move_line_ids
+            if line.picked and line.lot_id
         )
+
+    @api.model
+    def _check_scanned(self, moves, op):
+        """What has lots was scanned, or somebody says that less was used. Only then it leaves the stock."""
+        moves = moves.filtered(
+            lambda m: m.has_tracking != "none" and m.state not in ("done", "cancel")
+        )
+        for move in moves:
+            if move.move_line_ids.filtered(lambda x: x.picked and not x.lot_id):
+                raise Refused(
+                    "component",
+                    self.env._("Choose the lot of %s.", move.product_id.display_name),
+                )
+        less = moves.filtered(
+            lambda m: m.product_uom.compare(self._scanned(m), self._needed(m)) < 0
+        )
+        if less and "less" not in self._yes(op):
+            raise Ask(
+                "\n".join(
+                    self.env._(
+                        "%(product)s: %(scanned)s of %(needed)s scanned.",
+                        product=move.product_id.display_name,
+                        scanned=f"{self._scanned(move):g}",
+                        needed=f"{self._needed(move):g} {move.product_uom.name}",
+                    )
+                    for move in less
+                ),
+                [{"key": "less", "label": self.env._("Less Was Used")}],
+            )
+        for move in moves:
+            move.move_line_ids.filtered(lambda x: not x.picked).unlink()
+            move.picked = True
 
     @api.model
     def _component_lot(self, move, op):
@@ -218,6 +258,8 @@ class PanShopFloor(models.AbstractModel):
             )
             if not lot:
                 raise Refused("lot", self.env._("Enter the lot or serial number."))
+            if product.tracking == "serial" and uom.compare(qty, 1):
+                raise Refused("number", self.env._("A serial number is one piece."))
         scrap = self.env["stock.scrap"].create(
             {
                 "product_id": product.id,
@@ -230,13 +272,40 @@ class PanShopFloor(models.AbstractModel):
                 "company_id": production.company_id.id,
             }
         )
-        if not scrap.check_available_qty() and "stock" not in self._yes(op):
-            raise Ask(
+        if product.is_storable and not scrap.check_available_qty():
+            raise Refused(
+                "stock",
                 self.env._(
                     "Not enough %(product)s in %(location)s.",
-                    product=product.display_name,
+                    product=" ".join(filter(None, [product.display_name, lot.name])),
                     location=scrap.location_id.display_name,
                 ),
-                [{"key": "stock", "label": self.env._("Scrap Anyway")}],
             )
+        if lot:
+            self._take_out(moves, lot, scrap)
         scrap.do_scrap()
+
+    @api.model
+    def _take_out(self, moves, lot, scrap):
+        """What is scrapped of a lot is not in the product: it was scanned for this order, and is not used now."""
+        there = scrap.with_context(
+            location=scrap.location_id.id, lot_id=lot.id, strict=True
+        ).product_id.qty_available
+        left = there - scrap.product_uom_id._compute_quantity(
+            scrap.scrap_qty, scrap.product_id.uom_id
+        )
+        for line in moves.move_line_ids.filtered(
+            lambda x: x.lot_id == lot and x.picked and x.state != "done"
+        ):
+            used = line.product_uom_id._compute_quantity(
+                line.quantity, scrap.product_id.uom_id
+            )
+            if scrap.product_id.uom_id.compare(used, left) <= 0:
+                left -= used
+            elif scrap.product_id.uom_id.compare(left, 0) > 0:
+                line.quantity = scrap.product_id.uom_id._compute_quantity(
+                    left, line.product_uom_id
+                )
+                left = 0
+            else:
+                line.unlink()

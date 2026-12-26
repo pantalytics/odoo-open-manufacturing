@@ -2,7 +2,7 @@ import { Component, markup, onWillUnmount, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { missing, nextStep } from "../core/overlay";
-import { AlertPanel, amount, AmountPanel, ChoicePanel, LotPanel, Numpad, PictureButton } from "./panels";
+import { AlertPanel, amount, AmountPanel, ChoicePanel, DonePanel, LotPanel, Numpad, PictureButton } from "./panels";
 
 const two = (number) => String(Math.floor(number)).padStart(2, "0");
 
@@ -55,13 +55,14 @@ export class Step extends Component {
 
 export class Order extends Component {
     static template = "pan_shop_floor.Order";
-    static components = { AlertPanel, AmountPanel, ChoicePanel, LotPanel, Step };
+    static components = { AlertPanel, AmountPanel, ChoicePanel, DonePanel, LotPanel, Step };
     static props = { id: Number, back: Function };
 
     setup() {
         this.shopFloor = useService("pan_shop_floor");
         this.live = useState(this.shopFloor.state);
         this.state = useState({ step: null, panel: null, now: Date.now() });
+        this.asked = new Set(); // for which component Done opened its lots already
         this.amount = amount;
         this.clock = clock;
         useBus(this.shopFloor.barcode, "barcode_scanned", (ev) => this.scanned(ev.detail.barcode));
@@ -81,6 +82,24 @@ export class Order extends Component {
     get minutes() {
         const { minutes, running, read } = this.order;
         return minutes + (running.length ? Math.max(0, this.state.now - read) / 60000 : 0);
+    }
+
+    /** Whose time runs here besides my own. */
+    get others() {
+        return this.order.running.filter((one) => !one.mine);
+    }
+
+    get canUndo() {
+        const { mine, undo, read, waiting } = this.order;
+        return mine && !waiting.start && undo * 1000 > this.state.now - read;
+    }
+
+    start() {
+        if (this.order.sign_in && !this.shopFloor.operator) {
+            this.env.signInFirst();
+            return;
+        }
+        this.tap("start", {}, _t("Start"));
     }
 
     get step() {
@@ -120,7 +139,7 @@ export class Order extends Component {
     }
 
     scanned(code) {
-        if (this.state.panel || !this.isOpen) {
+        if (this.state.panel || !this.order.is_open) {
             return;
         }
         const component = this.order.components.find((one) => one.barcode === code && !one.done);
@@ -130,11 +149,16 @@ export class Order extends Component {
     }
 
     pressDone() {
-        const first = missing(this.order);
+        if (this.order.sign_in && !this.shopFloor.operator) {
+            this.env.signInFirst();
+            return;
+        }
+        const first = missing(this.order, this.asked);
         if (first?.what === "step") {
             this.state.step = first.step.id;
             document.querySelector(".o_pan_floor_step")?.scrollIntoView({ block: "nearest" });
         } else if (first) {
+            this.asked.add(first.component?.id);
             this.open(first.what, first.component);
         } else {
             this.open("done");

@@ -14,8 +14,11 @@ export function withWaiting(order, entries) {
         view.waiting[kind] = true;
         const step = view.steps.find((one) => one.id === values.step);
         const component = view.components.find((one) => one.id === values.move);
-        if (kind === "start" || kind === "pause") {
+        if (kind === "pause" && values.whose) {
+            continue;
+        } else if (["start", "pause", "undo_start"].includes(kind)) {
             view.mine = kind === "start";
+            view.undo = 0;
         } else if (kind === "amount" || kind === "done") {
             view.made = values.qty;
         } else if (step && ["step", "again", "location"].includes(kind)) {
@@ -47,13 +50,17 @@ export function nextStep(view) {
 }
 
 /** What is still needed before Done, in the order the operator does it. */
-export function missing(view) {
+export function missing(view, asked = new Set()) {
     const step = nextStep(view);
     if (step) {
         return { what: "step", step };
     }
     const component = view.components.find(
-        (one) => one.tracking !== "none" && one.needed > 0 && !one.done && !one.lots.some((lot) => lot.picked)
+        (one) =>
+            one.tracking !== "none" &&
+            one.needed > one.used &&
+            !one.done &&
+            !asked.has(one.id) // the second time the server asks whether less was used
     );
     if (component) {
         return { what: "component", component };

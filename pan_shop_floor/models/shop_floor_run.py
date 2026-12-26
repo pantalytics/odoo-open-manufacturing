@@ -15,6 +15,8 @@ _logger = logging.getLogger(__name__)
 
 ATONCE = 50
 DAY = 24 * 3600
+LATE = 60
+UNDO = timedelta(minutes=2)
 
 
 class PanShopFloor(models.AbstractModel):
@@ -34,11 +36,10 @@ class PanShopFloor(models.AbstractModel):
             results.append(self._take(workorder, op))
             workorders |= workorder
             operator = op.get("operator")
-        employee = self._employee(operator, strict=False)
         return {
             "results": results,
             "workorders": [
-                self._payload(workorder, employee) for workorder in workorders.exists()
+                self._payload(workorder, operator) for workorder in workorders.exists()
             ],
         }
 
@@ -93,12 +94,13 @@ class PanShopFloor(models.AbstractModel):
         handler = getattr(self, f"_op_{kind}", None)
         if not kind.isidentifier() or handler is None:
             raise Refused("unknown", self.env._("Unknown action."))
+        self = self.with_company(workorder.company_id)
         age = self._age(op)
         employee = self._employee(op.get("operator"), age)
         workorder = workorder.with_company(workorder.company_id)
         if not self._is_allowed(workorder.workcenter_id, employee):
             raise Refused(
-                "operator",
+                "not_allowed",
                 self.env._(
                     "%(name)s cannot work at %(workcenter)s.",
                     name=employee.name or self.env.user.name,
@@ -108,6 +110,7 @@ class PanShopFloor(models.AbstractModel):
         taken.write({"employee_id": employee.id, "workorder_id": workorder.id})
         workorder.check_access("write")
         self._lock(workorder.production_id)
+        self._by_hand(workorder.production_id)
         handler(workorder.with_context(pan_employee_id=employee.id), op, employee, age)
 
     @api.model
@@ -119,6 +122,17 @@ class PanShopFloor(models.AbstractModel):
             "UPDATE mrp_production SET write_date = write_date WHERE id = %s",
             [production.id],
         )
+
+    @api.model
+    def _by_hand(self, production):
+        """What has lots is consumed by the lots that were scanned here. Odoo would take those it had set aside."""
+        production.move_raw_ids.filtered(
+            lambda m: (
+                m.has_tracking != "none"
+                and m.state not in ("done", "cancel")
+                and not m.manual_consumption
+            )
+        ).manual_consumption = True
 
     @api.model
     def _age(self, op):
@@ -199,9 +213,23 @@ class PanShopFloor(models.AbstractModel):
     def _own_times(self, workorder, employee):
         """The open time of who stands here."""
         return self._open_times(workorder).filtered(
-            lambda t: self._is_own(
-                {"user": t.user_id.id, "employee": t.pan_employee_id.id}, employee
-            )
+            lambda t: self._is_own(self._person(t), employee)
+        )
+
+    @api.model
+    def _elsewhere(self, workorder, employee):
+        """The open times of who stands here on other work orders."""
+        own = (
+            [("pan_employee_id", "=", employee.id)]
+            if self.env.company.pan_shop_floor_sign_in
+            else [("user_id", "=", self.env.uid)]
+        )
+        return self.env["mrp.workcenter.productivity"].search(
+            [
+                ("date_end", "=", False),
+                ("workorder_id", "not in", [False, workorder.id]),
+                *own,
+            ]
         )
 
     @api.model
@@ -209,6 +237,25 @@ class PanShopFloor(models.AbstractModel):
         self._check_open(workorder)
         if self._own_times(workorder, employee):
             return  # it runs: what the operator wants
+        others = self._elsewhere(workorder, employee)
+        yes = self._yes(op)
+        # Nobody stands at the tablet any more to answer for a tap of a while ago: no time is lost then.
+        if others and not yes & {"pause_other", "both"} and age < LATE:
+            raise Ask(
+                self.env._(
+                    "Your time runs on %s.",
+                    ", ".join(others.workorder_id.mapped("display_name")),
+                ),
+                [
+                    {"key": "pause_other", "label": self.env._("Pause That One")},
+                    {"key": "both", "label": self.env._("Work on Both")},
+                ],
+            )
+        if "pause_other" in yes:
+            for other in others.workorder_id:
+                self._close_times(
+                    others.filtered(lambda t: t.workorder_id == other), employee, age
+                )
         before = workorder.time_ids
         if self._open_times(workorder).filtered(lambda t: t.user_id == self.env.user):
             # Odoo has one time per user; here somebody else at the same tablet has it.
@@ -230,38 +277,99 @@ class PanShopFloor(models.AbstractModel):
         ends = [
             t.date_end
             for t in workorder.time_ids
-            if t.date_end
-            and t.user_id == self.env.user
-            and t.pan_employee_id == employee
+            if t.date_end and self._is_own(self._person(t), employee)
         ]
         return max([at, *(end for end in ends if end <= now)])
 
     @api.model
-    def _op_pause(self, workorder, op, employee, age):
+    def _op_undo_start(self, workorder, op, employee, age):
+        """Started by mistake: as if it was not."""
         self._check_open(workorder, blocked=False)
         times = self._own_times(workorder, employee)
-        if times:
-            self._close_times(times, age)
+        if not times:
+            return
+        at = fields.Datetime.now() - timedelta(seconds=round(age))
+        if any(time.date_start < at - UNDO for time in times):
+            raise Refused(
+                "late", self.env._("It runs longer than 2 minutes. Pause it instead.")
+            )
+        times.unlink()
+        if (
+            workorder.state == "progress"
+            and not workorder.time_ids
+            and not workorder.qty_produced
+        ):
+            workorder.state = "ready"
+            workorder._compute_state()
 
     @api.model
-    def _close_times(self, times, age):
+    def _op_pause(self, workorder, op, employee, age):
+        """Of who stands here, or of a colleague whose time still runs."""
+        whose = op.get("whose")
+        if isinstance(whose, dict):
+            person = {"user": whose.get("user"), "employee": whose.get("employee")}
+            times = self._open_times(workorder).filtered(
+                lambda t: self._person(t) == person
+            )
+        else:
+            times = self._own_times(workorder, employee)
+        if times:
+            self._check_open(workorder, blocked=False)
+            self._close_times(times, employee, age)
+        elif age >= 1 and not whose and workorder.production_state != "done":
+            # A colleague's Done, or a blocked work center, came first and ended this time later than it did.
+            self._stop_earlier(workorder, employee, age)
+        elif not whose:
+            self._check_open(workorder, blocked=False)
+
+    @api.model
+    def _stop_earlier(self, workorder, employee, age):
+        at = fields.Datetime.now() - timedelta(seconds=round(age))
+        end = None
+        for time in workorder.time_ids.sorted(lambda t: (t.date_start, t.id)):
+            if not time.date_end or not self._is_own(self._person(time), employee):
+                continue
+            if time.date_start < at < time.date_end:
+                end = time.date_end
+                time.date_end = at
+            elif end and time.date_start == end:
+                end = time.date_end  # what Odoo split off above the expected duration
+                time.unlink()
+
+    @api.model
+    def _person(self, time):
+        return {"user": time.user_id.id, "employee": time.pan_employee_id.id}
+
+    @api.model
+    def _close_times(self, times, employee, age):
         workorder = times.workorder_id
         before = workorder.time_ids - times
         times._close()
-        self._cut_times(workorder.time_ids - before, age)
+        self._cut_times(workorder.time_ids - before, employee, age)
 
     @api.model
-    def _cut_times(self, times, age):
-        """Odoo closed these now; the operator stopped `age` seconds ago."""
+    def _cut_times(self, times, employee, age):
+        """Odoo closed these now, and split off what is above the expected duration; it was over `age` seconds ago.
+        Per person: who started after that has worked, and keeps the time."""
         if age < 1:
             return
         at = fields.Datetime.now() - timedelta(seconds=round(age))
-        for time in times.sorted("date_start", reverse=True):
-            if time.date_end and time.date_end > at:
-                if time.date_start < at or time == times.sorted("date_start")[:1]:
-                    time.date_end = max(at, time.date_start)
-                else:
-                    time.unlink()
+        people = {}
+        for time in times.sorted(lambda t: (t.date_start, t.id)):
+            people.setdefault(tuple(self._person(time).items()), []).append(time)
+        for person, rows in people.items():
+            if rows[0].date_start >= at:
+                # Of who tapped it is a start in the same second, not one after it.
+                if self._is_own(dict(person), employee):
+                    rows[0].date_end = rows[0].date_start
+                    for row in rows[1:]:
+                        row.unlink()
+                continue
+            for row in rows:
+                if row.date_start >= at:
+                    row.unlink()
+                elif row.date_end and row.date_end > at:
+                    row.date_end = at
 
     # -- the work center -----------------------------------------------------------------------
 
@@ -282,9 +390,10 @@ class PanShopFloor(models.AbstractModel):
                 "pan_employee_id": employee.id,
             }
         )
-        times = center.order_ids.time_ids.filtered(lambda t: not t.date_end)
+        orders = center.order_ids
+        before = orders.time_ids.filtered("date_end")
         block.button_block()
-        self._cut_times(times, age)
+        self._cut_times(orders.time_ids - before, employee, age)
         if age >= 1:
             block.date_start -= timedelta(seconds=round(age))
 

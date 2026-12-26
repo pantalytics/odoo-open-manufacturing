@@ -63,7 +63,9 @@ class TestGoods(ShopFloorCommon):
         move = order.move_raw_ids
         lots = self._payload(saw)["components"][0]["lots"]
         self.assertEqual([lot["picked"] for lot in lots], [False], "only reserved")
-        self.refused("component", saw, "done", qty=5, seen=0)
+        ask = self.tap(saw, "done", qty=5, seen=0)
+        self.assertEqual(ask["options"][0]["key"], "less")
+        self.assertIn("0 of 5", ask["message"])
         self.refused("lot", saw, "component", move=move.id, qty=5, seen=0, lot="NO")
         self.ok(saw, "component", move=move.id, qty=2, seen=0, lot="G1")
         self.ok(saw, "component", move=move.id, qty=3, seen=0, lot="G2")
@@ -119,9 +121,89 @@ class TestGoods(ShopFloorCommon):
             ),
             997,
         )
-        ask = self.tap(saw, "scrap", product=self.wood.id, qty=5000)
-        self.assertEqual(ask["options"][0]["key"], "stock")
+        self.refused("stock", saw, "scrap", product=self.wood.id, qty=5000)
         self.assertEqual(len(saw.scrap_ids), 1)
         self.refused("gone", saw, "scrap", product=self.table.id, qty=1)
         self.refused("number", saw, "scrap", product=self.wood.id, qty=0)
         self.assertEqual(len(self._payload(saw)["components"]), 1)
+
+    def _left(self, product, lot=None):
+        quants = self.quant._gather(product, self.stock, lot_id=lot)
+        return sum(
+            quants.filtered(lambda q: not lot or q.lot_id == lot).mapped("quantity")
+        )
+
+    def test_only_what_was_scanned(self):
+        """Odoo set four serial numbers aside, one was scanned: that one is used and no other."""
+        serials = self.env["stock.lot"].create(
+            [{"name": f"P{i}", "product_id": self.pump.id} for i in range(4)]
+        )
+        for lot in serials:
+            self.quant._update_available_quantity(self.pump, self.stock, 1, lot_id=lot)
+        self._bom(self.chair, [(self.pump, 4)], sequence=-1)
+        order = self._order(self.chair, 1)
+        saw, paint = order.workorder_ids
+        move = order.move_raw_ids
+        self.assertEqual(len(move.move_line_ids), 4, "all reserved")
+        self.ok(saw, "component", move=move.id, qty=1, seen=0, lot="P2")
+        component = self._payload(saw)["components"][0]
+        self.assertEqual(component["used"], 1)
+        ask = self.tap(saw, "done", qty=1, seen=0)
+        self.assertIn("1 of 4", ask["message"])
+        self.ok(saw, "done", qty=1, seen=0, yes=["less"])
+        self.ok(paint, "done", qty=1, seen=0)
+        # Until the order is closed another one can be scanned, also when the work is done.
+        self.ok(saw, "component", move=move.id, qty=1, seen=0, lot="P3")
+        self.assertEqual(self.tap(paint, "close")["options"][0]["key"], "less")
+        self.ok(paint, "close", yes=["less", "consumption"])
+        self.assertEqual(order.state, "done")
+        self.assertEqual(sorted(move.move_line_ids.lot_id.mapped("name")), ["P2", "P3"])
+        self.assertEqual([self._left(self.pump, lot) for lot in serials], [1, 1, 0, 0])
+
+    def test_a_component_without_its_lot(self):
+        order = self._order(self.chair)
+        saw = order.workorder_ids[0]
+        order.move_raw_ids.move_line_ids.write({"lot_id": False, "picked": True})
+        self.refused("component", saw, "done", qty=5, seen=0, yes=["less"])
+
+    def test_components_without_operation(self):
+        """The default of a bill of materials: they are at the last work order, and nowhere else."""
+        order = self._order(self.shelf)
+        saw, paint = order.workorder_ids
+        self.assertFalse(order.move_raw_ids.workorder_id)
+        self.assertFalse(self._payload(saw)["components"])
+        wood, glue = order.move_raw_ids.sorted(lambda m: m.has_tracking != "none")
+        shown = self._payload(paint)["components"]
+        self.assertEqual([one["id"] for one in shown], (wood | glue).ids)
+        self.ok(saw, "done", qty=4, seen=0)
+        self.ok(paint, "component", move=wood.id, qty=9, seen=10)
+        self.assertEqual(self.tap(paint, "done", qty=4, seen=0)["code"], "ask")
+        self.ok(paint, "component", move=glue.id, qty=4, seen=0, lot="G2")
+        self.ok(paint, "done", qty=4, seen=0)
+        self.ok(paint, "close", yes=["consumption", "no_backorder"])
+        self.assertEqual(order.state, "done")
+        self.assertEqual(self._left(self.wood), 991)
+        self.assertEqual([self._left(self.glue, lot) for lot in self.lots], [10, 6])
+
+    def test_components_of_a_cancelled_work_order(self):
+        order = self._order()
+        saw, paint = order.workorder_ids
+        saw.action_cancel()
+        self.assertEqual(len(self._payload(paint)["components"]), 1)
+
+    def test_scrap_of_a_serial_number(self):
+        lot = self.env["stock.lot"].create({"name": "S7", "product_id": self.pump.id})
+        self.quant._update_available_quantity(self.pump, self.stock, 1, lot_id=lot)
+        self._bom(self.chair, [(self.pump, 1)], sequence=-1)
+        order = self._order(self.chair, 1)
+        saw = order.workorder_ids[0]
+        self.ok(saw, "component", move=order.move_raw_ids.id, qty=1, seen=0, lot="S7")
+        serial = {"product": self.pump.id, "lot": "S7"}
+        self.refused("number", saw, "scrap", qty=2, **serial)
+        self.ok(saw, "scrap", qty=1, **serial)
+        component = self.last["workorders"][0]["components"][0]
+        self.assertEqual((component["scrapped"], component["used"]), (1, 0))
+        self.refused("stock", saw, "scrap", qty=1, **serial)
+        self.assertEqual(self._left(self.pump, lot), 0)
+        ask = self.tap(saw, "done", qty=1, seen=0)
+        self.assertEqual(ask["options"][0]["key"], "less", "it is not in the product")

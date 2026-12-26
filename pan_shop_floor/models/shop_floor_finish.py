@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import api, models
+from odoo import Command, api, models
 
 from .shop_floor import Ask, Refused
 
@@ -19,17 +19,18 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _set_made(self, workorder, op):
         qty = self._number(op, "qty")
+        failed = self._number(op, "failed") if op.get("failed") else 0
         uom = workorder.product_uom_id
         self._check_seen(
             uom, op.get("seen"), workorder.qty_produced, self.env._("The amount")
         )
         asked = self._asked(workorder)
         yes = self._yes(op)
-        if uom.compare(qty, asked) > 0 and "more" not in yes:
+        if uom.compare(qty + failed, asked) > 0 and "more" not in yes:
             raise Ask(
                 self.env._(
                     "%(made)s instead of %(asked)s?",
-                    made=f"{qty:g}",
+                    made=f"{qty + failed:g}",
                     asked=f"{asked:g} {uom.name}",
                 ),
                 [{"key": "more", "label": self.env._("Yes")}],
@@ -46,26 +47,24 @@ class PanShopFloor(models.AbstractModel):
         self._check_open(workorder)
         if self._steps_todo(workorder):
             raise Refused("steps", self.env._("There are steps to do."))
-        for move in self._components(workorder):
-            if (
-                move.has_tracking != "none"
-                and move.product_uom.compare(self._needed(move), 0) > 0
-                and not move.move_line_ids.filtered(lambda x: x.picked and x.lot_id)
-                and not (move.manual_consumption and move.picked)
-            ):
-                raise Refused(
-                    "component",
-                    self.env._("Choose the lot of %s.", move.product_id.display_name),
-                )
+        # Before the amount: Odoo counts the serial numbers when that changes.
+        failed_lots = self._take_failed_lots(workorder, op)
         self._set_made(workorder, op)
         if workorder.product_uom_id.is_zero(workorder.qty_produced):
             raise Refused("number", self.env._("Enter an amount."))
+        if op.get("failed"):
+            workorder.pan_qty_failed = workorder.product_uom_id.round(op["failed"])
+            self._after_failed(workorder, op, failed_lots)
         self._check_lots(workorder)
+        self._check_scanned(self._components(workorder), op)
         for move in self._components(workorder):
             if move.has_tracking == "none" and move.state != "done" and not move.picked:
                 # What was not corrected goes with what is made here, not with what was planned.
                 move._set_quantity_done(
-                    move.product_uom.round(workorder.qty_produced * move.unit_factor)
+                    move.product_uom.round(
+                        (workorder.qty_produced + workorder.pan_qty_failed)
+                        * move.unit_factor
+                    )
                 )
                 move.picked = True
         times = self._open_times(workorder)
@@ -73,7 +72,37 @@ class PanShopFloor(models.AbstractModel):
         workorder.button_finish()
         if workorder.state != "done":
             raise Refused("error", self.env._("The work order is not done."))
-        self._cut_times(workorder.time_ids - before, age)
+        self._cut_times(workorder.time_ids - before, employee, age)
+
+    @api.model
+    def _take_failed_lots(self, workorder, op):
+        """The serial numbers of what was made and is not good: they do not go on either."""
+        production = workorder.production_id
+        names = op.get("failed_lots")
+        if production.product_tracking != "serial" or not isinstance(names, list):
+            return self.env["stock.lot"]
+        names = {str(name) for name in names}
+        lots = production.lot_producing_ids.filtered(lambda lot: lot.name in names)
+        if lots and len(lots) != self._number(op, "failed"):
+            raise Refused("lot", self.env._("Choose the serial numbers that failed."))
+        production.lot_producing_ids = [Command.unlink(lot.id) for lot in lots]
+        return lots
+
+    @api.model
+    def _failed_text(self, workorder, lots):
+        text = self.env._(
+            "%(failed)s failed at %(workorder)s",
+            failed=f"{workorder.pan_qty_failed:g} {workorder.product_uom_id.name}",
+            workorder=workorder.name,
+        )
+        return f"{text}: {', '.join(lots.mapped('name'))}" if lots else text
+
+    @api.model
+    def _after_failed(self, workorder, op, lots):
+        """Scrapped: it never came into stock, so there is nothing to take out of it."""
+        workorder.production_id.message_post(
+            body=self.env._("%s. Scrapped.", self._failed_text(workorder, lots))
+        )
 
     @api.model
     def _check_lots(self, workorder):
@@ -123,7 +152,10 @@ class PanShopFloor(models.AbstractModel):
             )
         if self._steps_todo(workorder):
             raise Refused("steps", self.env._("There are steps to do."))
+        self._check_scanned(production.move_raw_ids, op)
         yes = self._yes(op)
+        if production.consumption != "strict" and self._only_failed(production):
+            yes.add("consumption")
         context = {"skip_redirection": True}
         if "consumption" in yes:
             self._check_may_differ(production)
@@ -137,6 +169,26 @@ class PanShopFloor(models.AbstractModel):
         if production.state != "done":
             self._ask_for(production, answer)
             raise Refused("error", self.env._("%s is not closed.", production.name))
+
+    @api.model
+    def _only_failed(self, production):
+        """Whether more was used only because some failed, which was said at Done."""
+        issues = production._get_consumption_issues()
+        if not issues or not any(production.workorder_ids.mapped("pan_qty_failed")):
+            return False
+        for _order, product, used, _expected in issues:
+            moves = production.move_raw_ids.filtered(
+                lambda m: m.product_id == product and m.state != "cancel"
+            )
+            right = sum(
+                move.product_uom._compute_quantity(
+                    self._needed(move), product.uom_id, round=False
+                )
+                for move in moves
+            )
+            if product.uom_id.compare(used, right):
+                return False
+        return True
 
     @api.model
     def _check_may_differ(self, production):

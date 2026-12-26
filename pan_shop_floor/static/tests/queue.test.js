@@ -114,6 +114,29 @@ test("ten taps on one button are one", async () => {
     clearTimeout(queue.timer);
 });
 
+/** What waits after these taps without network: [kind, values, at, operator]. */
+async function waiting(...taps) {
+    const { queue, server } = setup();
+    server.mode = "away";
+    for (const [kind, values = {}, at = 1000, operator = null] of taps) {
+        queue.push(kind, 1, values, { at, operator });
+    }
+    await queue.flush();
+    clearTimeout(queue.timer);
+    return queue.entries.map((entry) => entry.kind);
+}
+
+test("only the same tap right after it is the same tap", async () => {
+    expect(await waiting(["start"], ["pause"], ["start"])).toEqual(["start", "pause", "start"]);
+    expect(await waiting(["amount", { qty: 2 }], ["amount", { qty: 3 }])).toEqual(["amount", "amount"]);
+    expect(await waiting(["start", {}, 1, "ann"], ["start", {}, 1, "bob"])).toEqual(["start", "start"]);
+    expect(await waiting(["start"], ["start", {}, 9000])).toEqual(["start"]);
+    // Twice the same scrap: a finger that hit twice, or half a minute later another piece.
+    const scrap = { product: 1, qty: 1 };
+    expect(await waiting(["scrap", scrap, 1000], ["scrap", scrap, 1300])).toEqual(["scrap"]);
+    expect(await waiting(["scrap", scrap, 1000], ["scrap", scrap, 31000])).toEqual(["scrap", "scrap"]);
+});
+
 test("a refused tap stays until it is read, and does not hold up the next", async () => {
     const { queue, server, storage } = setup();
     server.mode = "refuse";
@@ -193,5 +216,8 @@ test("Done says what is still missing, one after another", () => {
     expect(missing(withWaiting(order, [step])).what).toBe("component");
     const lot = tap("component", { move: 5, lot: "A", qty: 2 });
     expect(missing(withWaiting(order, [step, lot]))).toBe(null);
+    const half = tap("component", { move: 5, lot: "A", qty: 1 });
+    expect(missing(withWaiting(order, [step, half])).what).toBe("component");
+    expect(missing(withWaiting(order, [step, half]), new Set([5]))).toBe(null); // the server asks
     expect(missing(withWaiting({ ...order, tracking: "lot" }, [step, lot])).what).toBe("lot");
 });

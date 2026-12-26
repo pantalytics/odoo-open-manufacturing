@@ -23,9 +23,9 @@ class PanShopFloor(models.AbstractModel):
         )
 
     @api.model
-    def _payload(self, workorder, employee):
+    def _payload(self, workorder, operator):
         workorder.production_id._pan_sync_checks()
-        return {**super()._payload(workorder, employee), "has_alerts": True}
+        return {**super()._payload(workorder, operator), "has_alerts": True}
 
     @api.model
     def _steps_todo(self, workorder):
@@ -124,16 +124,29 @@ class PanShopFloor(models.AbstractModel):
         self._check_of(workorder, op)._set_failure_location(location)
 
     @api.model
+    def _after_failed(self, workorder, op, lots):
+        if op.get("failed_to") != "alert":
+            return super()._after_failed(workorder, op, lots)
+        text = self._failed_text(workorder, lots)
+        workorder.production_id.message_post(body=text)
+        return self._make_alert(workorder, text)
+
+    @api.model
     def _op_alert(self, workorder, op, employee, age):
         """Something is wrong, also when no step asks about it."""
         title = str(op.get("title") or "").strip()[:200]
         if not title:
             raise Refused("title", self.env._("Say what is wrong."))
-        production = workorder.production_id
         check = self._checks(workorder).filtered(lambda c: c.id == op.get("step"))
         picture = op.get("picture")
         if picture:
             self.env["pan.quality.check"]._check_picture(picture)
+        self._make_alert(workorder, title, check, picture)
+
+    @api.model
+    def _make_alert(self, workorder, title, check=None, picture=None):
+        check = check or self.env["pan.quality.check"].sudo()
+        production = workorder.production_id
         self.env["pan.quality.alert"].create(
             {
                 "title": title,

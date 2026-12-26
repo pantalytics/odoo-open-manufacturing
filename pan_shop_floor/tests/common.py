@@ -40,6 +40,10 @@ class ShopFloorCommon(TransactionCase):
         for lot in cls.lots:
             cls.quant._update_available_quantity(cls.glue, cls.stock, 10, lot_id=lot)
         cls._bom(cls.table)
+        # As Odoo makes one: nobody says at which operation a component is consumed.
+        cls.shelf = Product({"name": "Shelf", "is_storable": True})
+        bom = cls._bom(cls.shelf, [(cls.wood, 2), (cls.glue, 1)])
+        bom.bom_line_ids.operation_id = False
 
     @classmethod
     def _bom(cls, product, components=None, **vals):
