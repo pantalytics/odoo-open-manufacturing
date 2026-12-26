@@ -18,9 +18,10 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name |
 | `test_type_id` | `test_type`: instructions, pass_fail, measure, picture. Register production, consumed or by-products, print label: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet and worksheet: instructions, with the file attached |
 | `measure_on` | `measure_on`: operation, product, move_line is per lot or line |
-| `measure_frequency_type` | `frequency` |
+| `measure_frequency_type` | `frequency`; `nth` (every so many units) is a kind of ours |
 | `measure_frequency_value` | `frequency_percentage` |
 | `measure_frequency_unit_value` `measure_frequency_unit` | `frequency_count` `frequency_unit` |
+| none | `frequency_nth` `frequency_uom_id`: with `nth`, how many and of what unit |
 | `testing_percentage_within_lot` | `sample_percentage` |
 | `operation_id` | `operation_id` (with Manufacturing) |
 | `component_id` | Not kept: which component a step registers. Components are on the shop floor's own list |
@@ -38,7 +39,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `test_type_id` `measure_on` | As on the control point; `measure_on` is not kept on the check, its product and line say it |
 | `measure_success` | `state`; for a measure the server judges again only when it is answered again |
 | `lot_ids` `lot_line_id` | `lot_name`: one lot per check. More lots on one check: all names, with a comma |
-| `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); passed and failed go in `additional_note` when both are there |
+| `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); `qty_passed` of a failed check is `good_qty`, which goes on when the rest is processed; `qty_failed` goes in `additional_note` when both are there |
 | `production_id` `workorder_id` | The same name (with Manufacturing) |
 | `employee_id` | `employee_id` (with the shop floor) |
 | `component_id` `move_id` `finished_product_sequence` | Not kept: how the tablet of Enterprise split a registration. What was consumed and made is in Odoo's stock moves |
@@ -84,6 +85,8 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `mrp.workorder` `employee_ids` | Who is working now: the open time lines |
 | `mrp.workorder` `employee_assigned_ids` | Not kept: planning a person on a work order is not built |
 | `mrp.workorder` `employee_costs_hour` | Not kept, as above |
+| none | `mrp.workorder` `pan_qty_failed`: how many failed at Done. Starts at 0 |
+| none | `pan.shop.floor.op` `pan.shop.floor.pass` `pan.shop.floor.try`: taps, who is signed in, wrong PINs. Start empty |
 | `mrp.workorder` `check_ids` `quality_alert_ids` | `pan_check_ids`, and `workorder_id` of the alert |
 | `mrp.workorder` `quality_point_ids` | The control points of its operation |
 | `mrp.workorder` `current_quality_check_id` `allow_producing_quantity_change` `worksheet_page` | What a tablet had open, no data |
@@ -128,6 +131,8 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `mrp.eco.routing.change` `eco_id` `change_type` `operation_id` `workcenter_id` `upd_time_cycle_manual` `upd_time_mode` `upd_time_mode_batch` | The same |
 | `mrp.eco.stage` `name` `sequence` `description` `type_ids`; `folded`; `allow_apply_change`; `final_stage`; `approval_template_ids` | `pan.plm.stage`: the same; `fold`; `allow_apply`; `is_final`; `role_ids` |
 | `mrp.eco.stage` `approval_roles` `is_blocking` | Worked out from the roles |
+| none | `pan.plm.stage` `allow_own_approval`: comes in on, the default |
+| none | `pan.plm.change` `base`: what the new version was copied from, as text for comparing. Not written by hand: the method that starts a change makes it, with the bill's `code` and `subcontractor_ids` in it |
 | `mrp.eco.stage` `legend_blocked` `legend_done` `legend_normal` | Not kept, as `kanban_state` |
 | `mrp.eco.tag` `name` `color`; `mrp.eco.type` `name` `sequence` `color` `stage_ids` | `pan.plm.tag`; `pan.plm.type` |
 | `mrp.eco.type` `alias_id` | Not kept: no mail alias. Said in the report of the migration when it had an address |

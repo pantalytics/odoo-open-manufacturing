@@ -3,7 +3,7 @@
 {
     "name": "Open Quality",
     "summary": "Control points, checks and alerts on receipts, deliveries and transfers",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Supply Chain/Quality",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",

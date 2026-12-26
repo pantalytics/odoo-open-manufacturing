@@ -59,48 +59,63 @@ test. Here that is several control points, shown one after the other.
 3. **A failed check stays failed.** Check Again makes a new check that points to the old one. What blocks is the last one.
 4. **Must Pass** is on for a new control point. A failed check that must pass blocks until it is checked again with a good result, a quality manager
    accepts it with a reason, or the goods go to a failure location. Off: a result is needed, a good one is not. That is what Enterprise does, so its points come in with it off.
+   The dialog of a failed check names the checks and who can accept them, makes the alert, and processes the rest of the transfer; what failed is on the backorder with a new check.
 5. **Checks follow the goods.** They are made when a transfer or order is confirmed and looked at again before it is booked: for a product that was added the check is
    there, for one that went to the backorder it goes along. A random check does not change its mind: the draw is fixed per document.
-6. **A control point is changed** and its open checks follow. Given results keep the limits they were judged with.
+6. **A control point is changed** and its open checks follow. Given results keep the limits they were judged with. A check that names a control point takes its
+   question from there, whatever was sent with it; a check made by hand never answers for the plan of a control point. Of a done transfer the product, lot and amount of a line
+   with a check cannot be changed.
 7. Without network the shop floor keeps each tap on the device with a number of its own, sends them in order, and the server takes a number once. A tap that waits is
    amber and says Waiting. **Green is only what the server booked.** A refused tap stays on the screen until somebody read it.
+   Only the same tap again, with nothing in between, is one tap; scrap and an alert only within 2 seconds. Taps go out while a page of Odoo is open: every screen of Odoo says how many wait.
 8. A tap says what the operator saw (the amount, the result). When it is different by now, the server refuses and says who changed it.
-9. Time counts from the tap, not from when the network came back, to at most a day.
+9. Time counts from the tap, not from when the network came back, to at most a day. A late Done or block ends a colleague's time only when that started before it.
 
 **Shop floor**
 10. Odoo's own work order, time, stock move and scrap records, through Odoo's own methods. Amount made is Odoo's Quantity Done of the work order.
 11. **Operators.** Without setting anything the user of Odoo is the operator. With Operators Sign In on, a tablet has one user and operators sign in with the badge or PIN of
-    Employees; time is in their name. The server checks the badge or PIN once and gives the tablet a signed pass, valid for a day. A PIN is a few digits: it tells people apart, it is no
-    password. After 5 wrong ones the tablet waits a minute.
-12. An operator can be allowed on some work centers only (on the work center; empty is everybody). Checked at start, not only on the list.
-13. **Done asks the amount**, with what is left filled in. More than asked needs a yes. Less is fine: at Close Production Odoo's question about the backorder follows.
-14. Components: what Odoo consumes by itself is shown with its amount and can be corrected. A component with lots needs its lots before Done.
-15. The list and the open order are read again every 15 seconds and after every tap. No websocket: a proxy in a factory often breaks those.
+    Employees; time is in their name, and is the same person's at every tablet. The server checks the badge or PIN once and gives the tablet a signed pass, valid for a day, and over when
+    the operator signs out, gets another PIN or badge, or leaves. A PIN is a few digits: it tells people apart, it is no password. Wrong ones are counted per employee (5) and per tablet
+    (10): then a minute, and twice as long every time, to an hour. A right one clears the count of that employee only. A manager gives a first PIN on the tablet.
+    Signing out while time runs asks: pause, or keep running.
+12. An operator can be allowed on some work centers only (on the work center; empty is everybody). Checked at every tap, not only on the list. Companies are those of the work order,
+    not the one that is chosen in Odoo.
+13. **Done asks the amount**, with what is left filled in, and how many failed: scrapped, or in a quality alert. What failed took its components and is not in stock. More than asked needs
+    a yes. Less is fine: at Close Production Odoo's question about the backorder follows. What comes into stock is what the last work order counted.
+14. Components: what Odoo consumes by itself is shown with its amount and can be corrected until the order is closed. **Of what has lots only the scanned lots are used**, never what Odoo had
+    reserved; less than needed is asked once, at Done. A component without an operation, which is Odoo's default, is at the last work order. Scrap is never more than there is.
+15. The list and the open order are read again every 15 seconds and after every tap. No websocket: a proxy in a factory often breaks those. What runs, has a star or can be closed is always in
+    the list; of the rest the first 100, and search or a scan of the paper finds the others.
 
 **Quality**
 16. One control point is one question. Types: Instructions, Pass or Fail, Measure, Picture. Per transfer, per product, or per line (lot).
 17. Whoever may process a transfer or order answers its checks. Control points and accepting a failed check are for quality managers.
-18. A periodical point looks at the last check of that point. On demand: only when somebody makes the check from the document.
+18. A periodical point looks at the last check of that point. Every so many units: counted from the last check, per product, over transfers or over what a work order made. On demand: only when
+    somebody makes the check from the document. What a subcontractor made is checked at its receipt: by the control points of the receipt, and by those of the manufacturing order behind it.
 
 **Engineering changes**
 19. A change copies the bill of materials to a next version that is archived until it is applied. Work goes on with the current one, also orders that were made with it.
-20. **An approval is for what was seen.** It holds the fingerprint of the new version. A later change to that version makes the approval count no more, and it says so.
+20. **An approval is for what was seen.** It holds the fingerprint of the new version, its code and its subcontractors too. A later change to that version makes the approval count no more: it
+    says so, and who has to approve is asked again. The new version takes the place of the old one between the other bills of materials of the product, so the default stays the default.
 21. A change moves forward one stage after the other when the approvals of each stage are in, also by dragging and over RPC. Approvals are per stage: a role with the people who can give it, required or optional.
-22. The current bill of materials changed in the meantime: the change cannot be applied before somebody has looked at what changed and pressed Up to Date. Nothing is merged by itself.
+22. The current bill of materials changed in the meantime: the change cannot be applied before somebody pressed Up to Date. When applying would undo what a colleague did, that asks per line
+    whose to use, or all of one side; what is undone is in the history by name.
 23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible.
 24. A change can also be for the product only, without a bill of materials.
-25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person; the stage decides who is named.
-26. What this version was copied from is kept per line. Up to Date does not merge: the new version still has its own values, and what changed shows them against the
-    current one again. So a change of somebody else can be undone by applying, but not unseen, and the approvals start again.
+25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person. A setting of the stage, on for a new one.
+26. What this version was copied from is kept per line. Up to Date merges nothing by itself: only what was chosen as the current version's is taken over, and the approvals start again.
 27. An engineer writes only the new version of a change in progress, with its lines, by-products, operations and quality steps. Manufacturing managers keep all their rights.
 28. The version of a bill of materials counts up by itself. The version of the product counts only the changes that are for the product only.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.
 30. The components follow the amount made. A difference with the bill of materials is asked at Close Production, before the backorder.
-31. A tablet with Operators Sign In needs a badge for an employee without a PIN. An employee who left, or whose pass ran out, signs in again.
+31. A tablet with Operators Sign In needs a badge for an employee without a PIN. An employee whose pass is over signs in again; taps made before that still count.
 32. The control points of an operation are managed by manufacturing managers too; all others only by quality managers.
 33. Deleting a work order does not delete its checks. They move to the manufacturing order.
+34. A second Start asks: pause the other order, or work on both. A start by mistake can be undone within 2 minutes.
+35. A bill of materials of a kit that open sales orders still have to deliver cannot be replaced: Odoo works out what was delivered from it. It is said at Start, and refused at Apply.
+36. Installing Shop Floor turns on Work Orders; uninstalling leaves it on.
 
 ## Not built
 

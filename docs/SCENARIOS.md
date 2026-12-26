@@ -6,6 +6,7 @@ leaves over it. The last column says how each was run:
 - `unit`: an Odoo test of what is booked
 - `js`: a unit test of the screen's code (Hoot)
 - `browser`: `tools/e2e/run.cjs`, a real browser, with the number of the check
+- `random`: `tools/random_run.py`, random taps against a small model of its own; a few seeds in `tools/ci_test.sh`, hundreds by hand
 - `hand`: run once on a lab database, not kept as a script
 - `✗`: does not do what is expected, or was not tried, with the reason
 
@@ -24,12 +25,17 @@ leaves over it. The last column says how each was run:
 | Q09 | Receiver | Adds a product after the checks were done | Its check is asked before it is booked | must | unit, with a control point made after the transfer. With a product added: the same code, not run apart |
 | Q10 | Receiver | Three lots, a check per line | Three checks, each with its lot | | unit |
 | Q11 | Quality manager | Checks 20 percent, or once a week | About one in five; one, and the next a week later. Opening the transfer again changes nothing | | unit, with the dates moved |
+| Q19 | Quality manager | Checks every 50th unit, over several receipts | One check at 50 and one at 100, never one per transfer | | unit |
 | Q12 | Warehouse | Validates a batch with an open check | Not booked, the check opens | must | unit |
 | Q13 | Attacker, or a script | Writes a result, a limit, another transfer on a check, deletes it, or validates over RPC | Refused | must | unit |
 | Q14 | Two receivers | Answer the same check | The second is told who was first; the first result stays | must | unit, two real transactions |
 | Q15 | Quality manager | Corrects a limit while checks are open | Open checks use the new limit, given results keep theirs | must | unit |
 | Q16 | Receiver | Receives something wrong | An alert with product, transfer and picture; stages and causes | must | unit, browser Q01 |
 | Q17 | User of company A | Looks at checks of company B | Not there | must | unit |
+| Q18 | Receiver | One of the products failed, or 2 of 10 | An alert with product, vendor and team; the good ones are received, the rest is on the backorder with a new check | must | unit, browser Q18 |
+| Q20 | Script | Makes a check over RPC with a control point's name and easier limits | Gets the limits of the control point; one made by hand does not count for the plan | must | unit |
+| Q21 | Warehouse | Changes the lot or amount of a done transfer that was checked | Refused | must | unit |
+| Q22 | Dutch receiver | Types 10,2 or 10.2 | Both are 10.2 | must | js |
 
 ## Quality in manufacturing
 
@@ -40,6 +46,7 @@ leaves over it. The last column says how each was run:
 | M03 | Production | Deletes or cancels the work order to get rid of the check | The check stays on the manufacturing order and blocks it | must | unit |
 | M04 | Production | Makes 6 of 10 with a backorder | The backorder has its own checks | must | unit |
 | M05 | Quality manager | Copies a bill of materials | The control points of its operations are copied too | must | unit |
+| M06 | Receiver | Receives what a subcontractor made, with a control point on the manufacturing order | Asked at the receipt; not booked without it | must | unit |
 
 ## The shop floor
 
@@ -51,13 +58,19 @@ leaves over it. The last column says how each was run:
 | F04 | Operator | Presses Done with a step open | Not done; the step opens | must | unit, browser F04 |
 | F05 | Operator | Makes 8 of 10, Done, Close Production | Asked for the backorder once; 8 in stock, 2 wait | must | unit, browser F05 |
 | F06 | Operator | Used more of a component | The amount is corrected and consumed | must | unit, browser F06 |
-| F07 | Operator | Component with lots, product with a lot or serial numbers | Lot chosen or scanned; Done refuses without | must | unit, browser F07 |
-| F08 | Operator | Scraps a component | Out of stock, on the order | must | unit, browser F08 |
+| F07 | Operator | Component with lots, product with a lot or serial numbers | Lot chosen or scanned; only what was scanned is used, less needs a yes | must | unit, random, browser F07 |
+| F08 | Operator | Scraps a component, or a lot that was scanned | Out of stock, on the order, not in the product; never more than there is | must | unit, random, browser F08 |
 | F09 | Operator | Machine breaks | Work center blocked with a reason, time stops for everybody; Unblock | must | unit, browser F08 |
 | F10 | Operator | Sees something wrong | Quality alert from the work order | | unit, browser F08 |
 | F11 | Two operators | Sign in on one tablet with badge and PIN, work on one order | Both have their own time | must | unit, browser F11 (badge typed, no scanner) |
-| F12 | Operator | Types a wrong PIN, again and again | Refused; waits a minute after 5 | must | unit |
+| F12 | Operator | Types a wrong PIN, again and again | Refused; waits a minute after 5, then twice as long. Another tablet or a good PIN in between does not help | must | unit |
 | F13 | Operator | Is not allowed on this work center | Cannot start there, also not over RPC | | unit, browser F13 |
+| F14 | Operator | Looks for an order, or scans the paper of it | It is there, also when it is not in the first 100 | must | unit, browser F14 |
+| F15 | Operator | Starts by mistake, or starts a second order | Undone within 2 minutes; asked to pause the other one or work on both | must | unit, random, browser F15 |
+| F16 | Operator | 2 of 10 failed | 8 go on, 2 are scrapped or in an alert, components of 10 are used | must | unit, random, browser F16 |
+| F17 | Operator | Signs out, time still runs | Asked: pause or keep running | must | unit, browser F17 |
+| F19 | Operator | Bill of materials that does not say at which operation a component is used | It is at the last work order | must | unit, random |
+| F20 | Owner | Installs it on an empty database and opens it | New Work Center on the empty screen, and work orders are on | must | unit, `tools/e2e/walk.cjs` |
 
 ## What goes wrong on the shop floor
 
@@ -74,6 +87,10 @@ leaves over it. The last column says how each was run:
 | N09 | Operator | Taps a button ten times | Booked once | must | unit, browser N09 |
 | N10 | Employee without Manufacturing, portal user | Calls the app over RPC | Refused | must | unit, browser N10 |
 | N11 | User of company A | Opens a work order of company B | Refused | must | unit |
+| N12 | Operator | Leaves the shop floor while taps wait | Every screen of Odoo says how many; they go out from there | must | browser N12 |
+| N13 | Operator | Changes 3 to 4 to 3 without network, or scraps twice | Every tap is booked; only a finger that hits twice is one | must | js |
+| N14 | Two operators | One works on after the Done or the block of the other, which arrives late | Each keeps their own minutes | must | unit, random |
+| N15 | Operator, user of two companies | Taps on a work order of the company that is not chosen | Sign in and rules are those of the company of the work order | must | unit |
 
 ## Engineering changes
 
@@ -82,13 +99,16 @@ leaves over it. The last column says how each was run:
 | E01 | Engineer | Starts a change on a bill of materials | Version 2, archived; production goes on with version 1 | must | unit, browser E01 |
 | E02 | Engineer | Changes a quantity, adds and removes a component, changes the time of an operation | Each is in what changed, old and new | must | unit, browser E01 |
 | E03 | Engineer | Moves it to the next stage without the approvals, by dragging or over RPC | Refused, says who still has to approve | must | unit, browser E03 (status bar; dragging writes the same field) |
-| E04 | Approver | Approves; the engineer changes a line after that | The approval counts no more | must | unit |
+| E04 | Approver | Approves; the engineer changes a line after that | The approval counts no more, that is said, and the approver is asked again | must | unit |
 | E05 | Approver | Approves on an old screen | Refused: changed since | must | unit, browser E04 |
 | E06 | Engineer | Applies it | Version 2 is used for new orders, version 1 is archived, running orders keep theirs; reordering rules follow | must | unit, browser E06 |
 | E07 | Engineer | Applies at a date | Nothing before that date; the planned action applies it | must | unit |
-| E08 | Two engineers | Two changes on the same bill of materials, the first is applied | The second cannot be applied before it was looked at | must | unit, two real transactions; browser E08 |
+| E08 | Two engineers | Two changes on the same bill of materials, the first is applied | The second cannot undo the first before somebody chose per line whose to use; the history names what is undone | must | unit, two real transactions; browser E08 |
 | E09 | Engineer without rights on bills of materials | Edits the current version | Refused; the new version of an open change can be edited | must | unit |
 | E10 | Engineer | Changes the instructions of an operation | In what changed | | unit |
+| E11 | Engineer | Applies a change on a bill of materials that is not the first of the product | It takes the same place: the default does not change | must | unit |
+| E12 | Engineer | Changes a kit that open sales orders still deliver | Said at Start, refused at Apply | must | unit |
+| E13 | Engineer named as approver | Approves an own change | Allowed; not when the stage says so | | unit |
 
 ## Installing and leaving
 
@@ -102,6 +122,6 @@ leaves over it. The last column says how each was run:
 
 - A real tablet with a real badge reader or lot scanner, and gloves. The browser checks type what a scanner would send.
 - iPad Safari. Only Chromium ran; the queue uses the browser's own storage, which Safari clears after 7 days without a visit.
-- A factory of real size. The list shows the first 100 work orders of a work center.
+- A factory of real size. The list shows what runs and the first 100 other work orders of a work center; search finds the rest.
 - Data that comes from Enterprise: nothing loads it yet ([COLUMNS.md](COLUMNS.md) says where it goes).
 - Accounting (`mrp_account`) next to the shop floor: the time is booked with Odoo's own records, the cost of it was not looked at.
