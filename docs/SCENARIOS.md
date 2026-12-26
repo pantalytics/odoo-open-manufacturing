@@ -125,7 +125,7 @@ leaves over it. The last column says how each was run:
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor and plm |
+| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm and cost |
 | S02 | Administrator | Uninstalls | Nothing of ours is left; transfers, orders and bills of materials stay as they were | must | `tools/ci_test.sh`, after making a transfer, an order and a change |
 | S03 | Dutch user | Uses it in Dutch | Every word is Dutch | must | hand: every term has a translation; Quality, a change and the shop floor looked at in Dutch. Not read by a Dutch factory |
 

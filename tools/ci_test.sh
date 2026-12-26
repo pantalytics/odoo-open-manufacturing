@@ -5,6 +5,7 @@
 #   quality   pan_quality alone, without Manufacturing
 #   floor     pan_shop_floor alone, without Quality
 #   plm       pan_plm alone, without Quality
+#   cost      pan_shop_floor_cost, without Quality
 #
 # A test that is skipped fails the run: Odoo skips the JavaScript tests in silence when there is no Chrome.
 #
@@ -156,8 +157,9 @@ run() {
 
 # What ours only meets when somebody has it: subcontracting, and kits in sales orders.
 with=",mrp_subcontracting,sale_mrp"
-runs=" ${RUNS:-all quality floor plm} "
+runs=" ${RUNS:-all quality floor plm cost} "
 [[ "$runs" != *" all "* ]] || run all "$list" "$with" --with-demo
 [[ "$runs" != *" quality "* ]] || run quality pan_quality ""
 [[ "$runs" != *" floor "* ]] || run floor pan_shop_floor ""
 [[ "$runs" != *" plm "* ]] || run plm pan_plm ""
+[[ "$runs" != *" cost "* ]] || run cost pan_shop_floor_cost ""
