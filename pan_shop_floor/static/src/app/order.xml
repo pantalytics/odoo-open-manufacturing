@@ -80,7 +80,7 @@
             <footer class="o_pan_floor_foot p-2 border-top">
                 <button t-if="order.waiting.done or order.waiting.close" class="btn btn-lg btn-warning w-100" disabled="1" name="waiting"><i class="fa fa-clock-o me-2" />Waiting</button>
                 <button t-elif="isOpen" class="btn btn-lg w-100" t-att-class="todo ? 'btn-secondary' : 'btn-primary'" name="done" t-att-disabled="order.workcenter.blocked" t-on-click="() => this.pressDone()">Done <t t-if="todo">· <t t-esc="todo" /> to do</t></button>
-                <button t-elif="order.state === 'close' and order.production_state !== 'done'" class="btn btn-lg btn-primary w-100" name="close" t-on-click="() => this.tap('close', {}, 'Close Production')">Close Production</button>
+                <button t-elif="order.state === 'close'" class="btn btn-lg btn-primary w-100" name="close" t-on-click="() => this.tap('close', {}, 'Close Production')">Close Production</button>
                 <div t-elif="order.state === 'cancel'" class="o_pan_floor_result alert alert-secondary m-0">Cancelled</div>
                 <div t-else="" class="o_pan_floor_result alert alert-success m-0"><i class="fa fa-check me-2" /><t t-if="order.production_state === 'done'">Production closed</t><t t-else="">Done</t></div>
             </footer>

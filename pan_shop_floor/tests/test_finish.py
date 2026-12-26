@@ -13,6 +13,9 @@ class TestFinish(ShopFloorCommon):
         self.ok(saw, "start")
         self.ok(saw, "done", qty=8, seen=0)
         self.assertEqual((saw.state, saw.qty_produced), ("done", 8))
+        self.assertEqual(self.floor().workorder(saw.id)["state"], "done")
+        self.assertEqual(self.floor().workorder(paint.id)["qty"], 8)
+        self.assertEqual(self.tap(paint, "done", qty=10, seen=0)["code"], "ask")
         self.ok(paint, "done", qty=8, seen=0)
         orders = self.floor().orders(self.paint_center.id)["orders"]
         card = next(o for o in orders if o["id"] == paint.id)
@@ -32,6 +35,14 @@ class TestFinish(ShopFloorCommon):
         self.assertEqual(backorder.product_qty, 2)
         self.assertEqual(backorder.workorder_ids[0].state, "ready")
         self.assertIn("closed already", self.refused("closed", paint, "close"))
+
+    def test_the_last_one_was_cancelled(self):
+        saw, paint = self._order().workorder_ids
+        paint.action_cancel()
+        self.ok(saw, "done", qty=5, seen=0)
+        self.assertEqual(self.floor().workorder(saw.id)["state"], "close")
+        self.ok(saw, "close")
+        self.assertEqual(self.floor().workorder(saw.id)["state"], "done")
 
     def test_no_backorder(self):
         order = self._order()

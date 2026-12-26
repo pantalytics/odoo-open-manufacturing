@@ -154,11 +154,12 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _is_to_close(self, workorder):
         """The last work order of an order that is made and not closed."""
-        others = workorder.production_id.workorder_ids
+        production = workorder.production_id
+        others = production.workorder_ids.filtered(lambda w: w.state != "cancel")
         return (
-            workorder.state == "done"
+            production.state in ("confirmed", "progress", "to_close")
             and workorder == others[-1:]
-            and all(other.state in ("done", "cancel") for other in others)
+            and all(other.state == "done" for other in others)
         )
 
     @api.model
@@ -170,7 +171,7 @@ class PanShopFloor(models.AbstractModel):
             "name": workorder.name,
             "order": production.name,
             "product": production.product_id.display_name,
-            "state": "close" if workorder.state == "done" else workorder.state,
+            "state": "close" if self._is_to_close(workorder) else workorder.state,
             "qty": self._asked(workorder),
             "made": workorder.qty_produced,
             "unit": workorder.product_uom_id.name,
@@ -185,9 +186,13 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _asked(self, workorder):
-        """How many this work order has to make."""
+        """How many this work order has to make: not more than came out of the ones before it."""
+        asked = workorder.qty_production - workorder.qty_reported_from_previous_wo
+        before = workorder.blocked_by_workorder_ids.filtered(
+            lambda w: w.state == "done"
+        )
         return workorder.product_uom_id.round(
-            workorder.qty_production - workorder.qty_reported_from_previous_wo
+            min([asked, *before.mapped("qty_produced")])
         )
 
     @api.model
