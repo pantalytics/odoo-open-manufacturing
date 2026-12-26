@@ -31,11 +31,20 @@ class MrpProduction(models.Model):
         )
         for point in points:
             plan += self._pan_plan_point(point, {"workorder_id": False})
-        for workorder in self.workorder_ids.filtered(lambda w: w.state != "cancel"):
+        for workorder in self.workorder_ids:
             for point in workorder.operation_id.sudo().pan_point_ids:
                 if point.frequency != "on_demand":
                     plan += self._pan_plan_point(point, {"workorder_id": workorder.id})
         return plan
+
+    def _pan_keeps(self, check):
+        """Deleting a work order does not get rid of its checks. A new one for the same operation does."""
+        operation = check.point_id.operation_id
+        return (
+            operation
+            and not check.workorder_id
+            and operation not in self.workorder_ids.operation_id
+        ) or super()._pan_keeps(check)
 
     def _pan_plan_point(self, point, extra):
         moves = self.move_finished_ids.filtered(lambda m: m.state != "cancel")

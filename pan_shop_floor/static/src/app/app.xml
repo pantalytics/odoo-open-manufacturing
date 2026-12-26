@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor.App">
+        <div class="o_pan_floor d-flex flex-column h-100 bg-view">
+            <header class="o_pan_floor_top d-flex align-items-center gap-2 p-2 border-bottom">
+                <button t-if="state.screen !== 'home'" class="btn btn-light" t-on-click="() => this.back()" aria-label="Back">
+                    <i class="fa fa-arrow-left" />
+                </button>
+                <button t-else="" class="btn btn-light" t-on-click="() => this.leave()" aria-label="Close">
+                    <i class="fa fa-times" />
+                </button>
+                <h1 class="h4 m-0 flex-grow-1 text-truncate" t-esc="title" />
+                <button t-if="data?.sign_in" class="btn text-truncate" t-att-class="shopFloor.operator ? 'btn-light' : 'btn-primary'" name="operator" t-on-click="() => (this.state.operators = true)">
+                    <i class="fa fa-user me-2" />
+                    <t t-if="shopFloor.operator" t-esc="shopFloor.operator.name" />
+                    <t t-else="">Sign In</t>
+                </button>
+            </header>
+            <Status />
+            <main class="o_pan_floor_main flex-grow-1">
+                <div t-if="!data" class="o_pan_floor_empty">
+                    <t t-if="state.failed">
+                        <p t-esc="state.failed" />
+                        <button class="btn btn-lg btn-primary" t-on-click="() => this.load()">Try Again</button>
+                    </t>
+                    <i t-else="" class="fa fa-spinner fa-spin fa-2x" />
+                </div>
+                <div t-elif="data.gone" class="o_pan_floor_empty">
+                    <p>Not here any more</p>
+                    <button class="btn btn-lg btn-primary" t-on-click="() => this.open('home')">Work Centers</button>
+                </div>
+                <Home t-elif="state.screen === 'home'" open.bind="open" />
+                <Center t-elif="state.screen === 'center'" t-key="state.id" id="state.id" open.bind="open" />
+                <Order t-else="" t-key="state.id" id="state.id" back.bind="back" />
+            </main>
+            <OperatorPanel t-if="state.operators" workcenterId="centerId" close.bind="closeOperators" />
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.Status">
+        <div class="o_pan_floor_status">
+            <div t-if="queue.others.length" class="alert alert-warning m-0 rounded-0 p-2">
+                <i class="fa fa-user me-2" />
+                <t t-esc="queue.others.length" /> not sent, of <t t-esc="queue.others[0].user" />
+            </div>
+            <div t-if="queue.expired" class="alert alert-warning m-0 rounded-0 p-2 d-flex align-items-center justify-content-between">
+                <span><i class="fa fa-lock me-2" />Session expired</span>
+                <button class="btn btn-warning" t-on-click="() => this.reload()">Log in</button>
+            </div>
+            <div t-if="queue.unsafe" class="alert alert-danger m-0 rounded-0 p-2">
+                <i class="fa fa-exclamation-triangle me-2" />Device is full: keep this page open
+            </div>
+            <button t-if="queue.entries.length" class="o_pan_floor_waiting btn btn-warning w-100 rounded-0 text-start" t-on-click="() => (this.state.open = true)">
+                <i class="fa fa-clock-o me-2" />
+                <t t-esc="queue.entries.length" /> waiting
+                <t t-if="queue.offline"> · No network</t>
+                <t t-elif="queue.error"> · <t t-esc="queue.error" /></t>
+            </button>
+            <div t-foreach="refused" t-as="entry" t-key="entry.uid" class="o_pan_floor_refused alert alert-danger m-0 rounded-0 p-2 d-flex align-items-center justify-content-between gap-2" role="alert">
+                <div>
+                    <div class="small" t-esc="entry.label" />
+                    <strong><t t-esc="entry.problem.message" /></strong>
+                </div>
+                <button class="btn btn-danger flex-shrink-0" t-on-click="() => queue.dismiss(entry)">OK</button>
+            </div>
+            <Panel t-if="question" title="question.label" close="() => queue.dismiss(question)">
+                <p class="o_pan_floor_question fs-3" t-esc="question.problem.message" />
+                <div class="d-grid gap-2">
+                    <button t-foreach="question.problem.options" t-as="option" t-key="option.key" class="btn btn-lg" t-att-class="option_first ? 'btn-primary' : 'btn-secondary'" t-att-name="option.key" t-on-click="() => queue.answer(question, option.key)" t-esc="option.label" />
+                </div>
+            </Panel>
+            <Panel t-if="state.open and queue.entries.length" title.translate="Waiting" close="() => (this.state.open = false)">
+                <div t-foreach="queue.entries" t-as="entry" t-key="entry.uid" class="o_pan_floor_line d-flex align-items-center gap-2">
+                    <span class="flex-grow-1" t-esc="entry.label" />
+                    <button class="btn btn-light" t-on-click="() => queue.dismiss(entry)" t-att-disabled="Boolean(queue.running)">Discard</button>
+                </div>
+                <button class="btn btn-lg btn-primary w-100 mt-2" t-on-click="() => queue.flush()">Try Again</button>
+            </Panel>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.Home">
+        <div class="p-2">
+            <p t-if="!home.workcenters.length" class="o_pan_floor_empty">No work centers</p>
+            <div class="o_pan_floor_cards">
+                <button t-foreach="home.workcenters" t-as="center" t-key="center.id" class="o_pan_floor_card btn btn-light border text-start" t-att-disabled="!center.allowed and !home.sign_in" t-on-click="() => props.open('center', center.id)">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong class="fs-3" t-esc="center.name" />
+                        <span t-if="center.blocked" class="badge text-bg-danger">Blocked</span>
+                        <i t-elif="!center.allowed" class="fa fa-lock text-muted" title="Not allowed" />
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 mt-2 fs-5">
+                        <span><b t-esc="center.progress" /> in progress</span>
+                        <span><b t-esc="center.ready" /> to do</span>
+                        <span t-if="center.waiting" class="text-muted"><b t-esc="center.waiting" /> blocked</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.Center">
+        <div class="p-2">
+            <div t-if="list.workcenter.blocked" class="alert alert-danger p-2 mb-2">
+                <i class="fa fa-ban me-2" />Blocked <t t-if="list.workcenter.blocked_by">· <t t-esc="list.workcenter.blocked_by" /></t>
+            </div>
+            <p t-if="!list.orders.length" class="o_pan_floor_empty fs-4">Nothing to do</p>
+            <div class="o_pan_floor_cards">
+                <button t-foreach="list.orders" t-as="card" t-key="card.id" class="o_pan_floor_card btn btn-light border text-start" t-attf-class="o_pan_floor_is_{{card.state}}" t-on-click="() => props.open('order', card.id)">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <span class="text-muted"><i t-if="card.priority" class="fa fa-star text-warning me-1" /><t t-esc="card.order" /></span>
+                        <span t-if="waits(card)" class="badge text-bg-warning">Waiting</span>
+                        <span t-elif="card.state === 'progress'" class="badge text-bg-primary">In Progress</span>
+                        <span t-elif="card.state === 'close'" class="badge text-bg-info">To Close</span>
+                        <span t-elif="card.state === 'blocked'" class="badge text-bg-secondary">Blocked</span>
+                        <span t-elif="card.late" class="badge text-bg-danger">Late</span>
+                    </div>
+                    <strong class="d-block fs-4" t-esc="card.product" />
+                    <div class="d-flex justify-content-between align-items-end gap-2">
+                        <span t-esc="card.name" />
+                        <span class="fs-4 text-nowrap"><t t-if="card.made"><t t-esc="amount(card.made)" /> / </t><t t-esc="amount(card.qty)" /> <t t-esc="card.unit" /></span>
+                    </div>
+                    <div t-if="card.running.length" class="mt-1">
+                        <i class="fa fa-user me-1" /><t t-esc="card.running.map((one) => one.name).join(', ')" />
+                    </div>
+                </button>
+            </div>
+            <p t-if="list.more" class="text-center text-muted mt-2">Only the first 100</p>
+        </div>
+    </t>
+</templates>

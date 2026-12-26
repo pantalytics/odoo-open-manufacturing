@@ -69,6 +69,17 @@ class TestQualityMrp(QualityMrpCommon):
         with self.assertRaisesRegex(UserError, "failed quality checks"):
             order.button_mark_done()
 
+    def test_no_way_around_an_open_step(self):
+        self._step()
+        for get_rid in ("action_cancel", "unlink"):
+            order = self._order(user=self.planner)
+            getattr(order.workorder_ids[0], get_rid)()
+            self.assertTrue(order.button_mark_done()["context"]["default_check_id"])
+            self.assertNotEqual(order.state, "done", get_rid)
+            order.pan_check_ids.action_pass()
+            order.button_mark_done()
+            self.assertEqual(order.state, "done", get_rid)
+
     def test_backorder_gets_its_own(self):
         self._step()
         self._point(product_ids=self.table.ids, picking_type_ids=self.make.ids)

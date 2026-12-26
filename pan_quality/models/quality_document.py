@@ -115,8 +115,17 @@ class PanQualityDocument(models.AbstractModel):
                     checks |= made
                     needed |= made
             (checks - needed).filtered(
-                lambda c: c.state == "none" and c.point_id and not c.is_manual
+                lambda c, document=document: (
+                    c.state == "none"
+                    and c.point_id
+                    and not c.is_manual
+                    and not document._pan_keeps(c)
+                )
             ).unlink()
+
+    def _pan_keeps(self, check):
+        """Whether an open check stays although the plan does not ask for it."""
+        return False
 
     def _pan_check_link(self):
         """The values that link a check to this document."""

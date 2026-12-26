@@ -25,7 +25,7 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _payload(self, workorder, employee):
         workorder.production_id._pan_sync_checks()
-        return super()._payload(workorder, employee)
+        return {**super()._payload(workorder, employee), "has_alerts": True}
 
     @api.model
     def _steps_todo(self, workorder):

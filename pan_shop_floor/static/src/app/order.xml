@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor.Order">
+        <div class="o_pan_floor_order">
+            <div class="o_pan_floor_columns">
+                <section class="o_pan_floor_side p-2">
+                    <div class="d-flex gap-2">
+                        <img t-if="order.image" class="o_pan_floor_image" t-att-src="order.image" alt="" />
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="text-muted"><t t-esc="order.order" /> · <t t-esc="order.name" /> <t t-if="order.place">· <t t-esc="order.place" /></t></div>
+                            <h2 class="h3 m-0" t-esc="order.product" />
+                            <div class="fs-3"><t t-if="order.made"><t t-esc="amount(order.made)" /> / </t><t t-esc="amount(order.qty)" /> <t t-esc="order.unit" /></div>
+                        </div>
+                    </div>
+
+                    <div t-if="order.workcenter.blocked" class="alert alert-danger p-2 mt-2 mb-0 d-flex align-items-center justify-content-between gap-2">
+                        <span><i class="fa fa-ban me-2" />Blocked <t t-if="order.workcenter.blocked_by">· <t t-esc="order.workcenter.blocked_by" /></t></span>
+                        <button class="btn btn-danger" name="unblock" t-att-disabled="order.waiting.unblock" t-on-click="() => this.tap('unblock')">Unblock</button>
+                    </div>
+                    <div t-if="order.waits_for" class="alert alert-warning p-2 mt-2 mb-0"><i class="fa fa-hourglass-half me-2" /><t t-esc="order.waits_for" /></div>
+
+                    <div t-if="isOpen" class="o_pan_floor_time d-flex align-items-center gap-3 my-3">
+                        <button t-if="order.mine" class="btn btn-lg btn-secondary flex-grow-1" name="pause" t-att-disabled="order.waiting.done" t-on-click="() => this.tap('pause', {}, 'Pause')"><i class="fa fa-pause me-2" />Pause</button>
+                        <button t-else="" class="btn btn-lg btn-primary flex-grow-1" name="start" t-att-disabled="order.workcenter.blocked or !order.workcenter.allowed or order.waiting.done" t-on-click="() => this.tap('start', {}, 'Start')"><i class="fa fa-play me-2" />Start</button>
+                        <div class="text-end">
+                            <div class="fs-3 font-monospace" t-att-class="{ 'text-danger': order.expected and minutes > order.expected }" t-esc="clock(minutes)" />
+                            <div class="text-muted" t-esc="clock(order.expected)" />
+                        </div>
+                        <span t-if="order.waiting.start or order.waiting.pause" class="badge text-bg-warning">Waiting</span>
+                    </div>
+                    <div t-if="order.running.length" class="mb-2"><i class="fa fa-user me-2" /><t t-esc="order.running.map((one) => one.name).join(', ')" /></div>
+
+                    <div class="o_pan_floor_more">
+                    <t t-if="order.tracking !== 'none'">
+                        <h3 class="o_pan_floor_head">Lot/Serial Number</h3>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span t-foreach="order.lots" t-as="name" t-key="name" class="o_pan_floor_lot border rounded">
+                                <t t-esc="name" />
+                                <button t-if="isOpen and order.tracking === 'serial'" class="btn btn-link" t-on-click="() => this.tap('lot', { name, remove: true }, name)" aria-label="Remove"><i class="fa fa-times" /></button>
+                            </span>
+                            <span t-if="order.waiting.lot" class="badge text-bg-warning">Waiting</span>
+                            <button t-if="isOpen and (order.tracking === 'lot' or order.lots.length lt order.qty)" class="btn btn-secondary" name="lot" t-on-click="() => this.open('lot')"><t t-if="order.tracking === 'lot' and order.lots.length">Change</t><t t-else="">Add</t></button>
+                        </div>
+                    </t>
+
+                    <t t-if="order.components.length">
+                        <h3 class="o_pan_floor_head">Components</h3>
+                        <button t-foreach="order.components" t-as="one" t-key="one.id" class="o_pan_floor_line o_pan_floor_component btn w-100 text-start d-flex align-items-center gap-2" t-att-disabled="!isOpen or one.done or order.waiting.done" t-on-click="() => this.open('component', one)">
+                            <i class="fa fa-fw" t-att-class="one.waiting ? 'fa-clock-o text-warning' : one.done or one.picked ? 'fa-check text-success' : 'fa-circle-o'" />
+                            <span class="flex-grow-1">
+                                <t t-esc="one.product" />
+                                <small t-if="one.tracking !== 'none'" class="d-block text-muted"><t t-if="one.lots.some((lot) => lot.picked)" t-esc="one.lots.filter((lot) => lot.picked).map((lot) => lot.name).join(', ')" /><t t-else="">Choose the lot</t></small>
+                            </span>
+                            <span class="text-nowrap fs-5" t-att-class="{ 'fw-bold': one.used !== one.needed }"><t t-esc="amount(one.used)" /> <t t-if="one.used !== one.needed">/ <t t-esc="amount(one.needed)" /></t> <t t-esc="one.unit" /></span>
+                        </button>
+                    </t>
+
+                    <div t-if="isOpen" class="d-flex flex-wrap gap-2 mt-3">
+                        <button t-if="order.has_alerts" class="btn btn-secondary" name="alert" t-on-click="() => this.open('alert')"><i class="fa fa-exclamation-triangle me-2" />Alert</button>
+                        <button t-if="order.components.length" class="btn btn-secondary" name="scrap" t-on-click="() => this.open('scrap')"><i class="fa fa-trash me-2" />Scrap</button>
+                        <button t-if="!order.workcenter.blocked" class="btn btn-secondary" name="block" t-on-click="() => this.block()"><i class="fa fa-ban me-2" />Block</button>
+                    </div>
+                    </div>
+                </section>
+
+                <section t-if="order.steps.length" class="o_pan_floor_work p-2">
+                    <div class="o_pan_floor_steps d-flex gap-2">
+                        <button t-foreach="order.steps" t-as="one" t-key="one.id" class="btn border" t-att-class="{ 'o_pan_floor_current': step and step.id === one.id }" t-on-click="() => (this.state.step = one.id)">
+                            <i class="fa me-1" t-att-class="stepIcon(one)" /><t t-esc="one.title" />
+                        </button>
+                    </div>
+                    <Step t-if="step" t-key="step.id + step.state" step="step" tap.bind="tap" />
+                    <div t-else="" class="o_pan_floor_empty">
+                        <i class="fa fa-3x" t-att-class="order.steps.some((one) => one.waiting) ? 'fa-clock-o text-warning' : 'fa-check-circle text-success'" />
+                        <p class="fs-4 mt-2"><t t-if="order.steps.some((one) => one.waiting)">Waiting</t><t t-else="">Steps done</t></p>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="o_pan_floor_foot p-2 border-top">
+                <button t-if="order.waiting.done or order.waiting.close" class="btn btn-lg btn-warning w-100" disabled="1" name="waiting"><i class="fa fa-clock-o me-2" />Waiting</button>
+                <button t-elif="isOpen" class="btn btn-lg w-100" t-att-class="todo ? 'btn-secondary' : 'btn-primary'" name="done" t-att-disabled="order.workcenter.blocked" t-on-click="() => this.pressDone()">Done <t t-if="todo">· <t t-esc="todo" /> to do</t></button>
+                <button t-elif="order.state === 'close' and order.production_state !== 'done'" class="btn btn-lg btn-primary w-100" name="close" t-on-click="() => this.tap('close', {}, 'Close Production')">Close Production</button>
+                <div t-elif="order.state === 'cancel'" class="o_pan_floor_result alert alert-secondary m-0">Cancelled</div>
+                <div t-else="" class="o_pan_floor_result alert alert-success m-0"><i class="fa fa-check me-2" /><t t-if="order.production_state === 'done'">Production closed</t><t t-else="">Done</t></div>
+            </footer>
+
+            <t t-if="state.panel">
+                <t t-set="record" t-value="state.panel.record" />
+                <AmountPanel t-if="state.panel.type === 'done'" title.translate="How many made?" value="doneAmount" unit="order.unit" digits="order.digits" button.translate="Done" onDone="(qty) => this.tap('done', { qty, seen: order.made }, 'Done')" close.bind="close" />
+                <LotPanel t-elif="state.panel.type === 'lot'" title.translate="Lot/Serial Number" onDone="({ name }) => this.setLot(name)" generate="order.lots.length and order.tracking === 'lot' ? undefined : () => this.tap('lot', { generate: true }, 'Generate')" close.bind="close" />
+                <AmountPanel t-elif="state.panel.type === 'component' and record.tracking === 'none'" title="record.product" value="record.used" unit="record.unit" digits="order.digits" button.translate="Confirm" onDone="(value) => this.setComponent(record, { value })" close.bind="close" />
+                <LotPanel t-elif="state.panel.type === 'component'" title="record.product" lots="record.lots" value="left(record)" serial="record.tracking === 'serial'" unit="record.unit" digits="order.digits" onDone="(given) => this.setComponent(record, given)" close.bind="close" />
+                <ChoicePanel t-elif="state.panel.type === 'block'" title.translate="Block" choices="state.reasons" onChoose="(reason) => this.tap('block', { reason: reason.id }, reason.name)" close.bind="close" />
+                <ChoicePanel t-elif="state.panel.type === 'scrap'" title.translate="Scrap" choices="order.components.map((one) => ({ ...one, name: one.product }))" onChoose="(one) => this.open('scrap_amount', one)" close.bind="close" />
+                <AmountPanel t-elif="state.panel.type === 'scrap_amount' and record.tracking === 'none'" title="record.product" value="1" unit="record.unit" digits="order.digits" button.translate="Scrap" onDone="(value) => this.scrap(record, value)" close.bind="close" />
+                <LotPanel t-elif="state.panel.type === 'scrap_amount'" title="record.product" lots="record.lots" value="1" unit="record.unit" digits="order.digits" onDone="({ name, value }) => this.scrap(record, value, name)" close.bind="close" />
+                <AlertPanel t-elif="state.panel.type === 'alert'" onDone="(values) => this.tap('alert', { ...values, step: step?.id }, values.title)" close.bind="close" />
+            </t>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.Step">
+        <article class="o_pan_floor_step border rounded p-3" t-attf-class="o_pan_floor_step_{{props.step.waiting ? 'waiting' : props.step.state}}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h2 class="h3" t-esc="props.step.title" />
+                <span t-if="props.step.waiting" class="badge text-bg-warning">Waiting</span>
+                <span t-elif="props.step.state === 'pass'" class="badge text-bg-success">Passed</span>
+                <span t-elif="props.step.state === 'fail'" class="badge text-bg-danger">Failed</span>
+            </div>
+            <div t-if="props.step.lot or props.step.sample" class="fs-5 text-muted"><t t-esc="props.step.lot" /> <t t-esc="props.step.sample" /></div>
+            <div t-if="props.step.note" class="o_pan_floor_note fs-5 my-2" t-out="note" />
+            <div t-if="props.step.limits" class="fs-4 my-2" t-esc="props.step.limits" />
+
+            <t t-if="props.step.waiting" />
+            <t t-elif="props.step.state === 'none'">
+                <Numpad t-if="props.step.type === 'measure'" unit="props.step.unit" minus="true" onChange="(value) => (this.state.value = value)" />
+                <div t-if="props.step.type === 'picture' or state.noting" class="my-2">
+                    <PictureButton picture="state.picture" primary="props.step.type === 'picture'" onPicture="(picture) => (this.state.picture = picture)" />
+                </div>
+                <textarea t-if="state.noting" class="form-control form-control-lg my-2" rows="2" placeholder="Note" t-model="state.note" />
+                <div class="d-flex gap-2 mt-3">
+                    <t t-if="props.step.type === 'pass_fail'">
+                        <button class="btn btn-lg btn-success flex-grow-1" name="pass" t-on-click="() => this.give('pass')">Pass</button>
+                        <button class="btn btn-lg btn-danger flex-grow-1" name="fail" t-on-click="() => this.give('fail')">Fail</button>
+                    </t>
+                    <button t-else="" class="btn btn-lg btn-primary flex-grow-1" name="confirm" t-att-disabled="!canConfirm" t-on-click="() => this.give()"><t t-if="props.step.type === 'instructions'">Next</t><t t-else="">Confirm</t></button>
+                    <button t-if="props.step.type !== 'instructions' and !state.noting" class="btn btn-lg btn-light border" t-on-click="() => (this.state.noting = true)" aria-label="Note"><i class="fa fa-pencil" /></button>
+                </div>
+            </t>
+            <t t-else="">
+                <div t-if="props.step.measure !== null" class="fs-2"><t t-esc="amount(props.step.measure)" /> <t t-esc="props.step.unit" /></div>
+                <img t-if="props.step.picture" class="o_pan_floor_photo" t-att-src="props.step.picture" alt="Picture" />
+                <p t-if="props.step.remark" t-esc="props.step.remark" />
+                <div t-if="props.step.failure_message" class="alert alert-danger p-2 my-2" t-out="failureMessage" />
+                <div class="text-muted"><i class="fa fa-user me-1" /><t t-esc="props.step.by" /></div>
+                <div t-if="props.step.accepted" class="text-muted">Accepted by <t t-esc="props.step.accepted" /></div>
+                <div t-if="props.step.location" class="fs-5"><i class="fa fa-arrow-right me-1" /><t t-esc="props.step.location" /></div>
+                <div t-if="props.step.state === 'fail'" class="d-grid gap-2 mt-3">
+                    <button class="btn btn-lg btn-primary" name="again" t-on-click="() => props.tap('again', { step: props.step.id }, props.step.title)">Check Again</button>
+                    <t t-if="!props.step.location">
+                        <button t-foreach="props.step.locations" t-as="location" t-key="location.id" class="btn btn-lg btn-secondary" name="location" t-on-click="() => props.tap('location', { step: props.step.id, location: location.id }, location.name)">Move to <t t-esc="location.name" /></button>
+                    </t>
+                </div>
+            </t>
+        </article>
+    </t>
+</templates>

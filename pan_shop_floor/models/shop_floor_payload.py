@@ -48,6 +48,7 @@ class PanShopFloor(models.AbstractModel):
             "tracking": production.product_tracking,
             "lots": production.lot_producing_ids.mapped("name"),
             "steps": self._steps(workorder),
+            "has_alerts": False,
             "components": [
                 self._component(move) for move in self._components(workorder)
             ],
