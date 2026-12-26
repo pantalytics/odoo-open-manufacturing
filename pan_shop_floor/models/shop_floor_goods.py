@@ -61,8 +61,9 @@ class PanShopFloor(models.AbstractModel):
         )
 
     @api.model
-    def _check_scanned(self, moves, op):
-        """What has lots was scanned, or somebody says that less was used. Only then it leaves the stock."""
+    def _check_scanned(self, moves, op, answered=None):
+        """What has lots was scanned, or somebody says that less was used. Only then it leaves the stock.
+        `answered`: the work orders where Done asked this already."""
         moves = moves.filtered(
             lambda m: m.has_tracking != "none" and m.state not in ("done", "cancel")
         )
@@ -75,6 +76,8 @@ class PanShopFloor(models.AbstractModel):
         less = moves.filtered(
             lambda m: m.product_uom.compare(self._scanned(m), self._needed(m)) < 0
         )
+        for workorder in answered or ():
+            less -= self._components(workorder)
         if less and "less" not in self._yes(op):
             raise Ask(
                 "\n".join(

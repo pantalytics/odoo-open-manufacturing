@@ -96,7 +96,7 @@
     </t>
 
     <t t-name="pan_shop_floor.OperatorPanel">
-        <Panel title="state.chosen ? state.chosen.name : ''" close="props.close">
+        <Panel title="(state.chosen or state.leaving?.person)?.name or ''" close="props.close">
             <p t-if="state.message" class="alert alert-danger p-2" role="alert" t-esc="state.message" />
             <t t-if="state.chosen">
                 <output class="o_pan_floor_number" t-esc="'•'.repeat(state.pin.length) or 'PIN'" />

@@ -152,7 +152,9 @@ class PanShopFloor(models.AbstractModel):
             )
         if self._steps_todo(workorder):
             raise Refused("steps", self.env._("There are steps to do."))
-        self._check_scanned(production.move_raw_ids, op)
+        self._check_scanned(
+            production.move_raw_ids, op, self._done_here(production.workorder_ids)
+        )
         yes = self._yes(op)
         if production.consumption != "strict" and self._only_failed(production):
             yes.add("consumption")
@@ -169,6 +171,16 @@ class PanShopFloor(models.AbstractModel):
         if production.state != "done":
             self._ask_for(production, answer)
             raise Refused("error", self.env._("%s is not closed.", production.name))
+
+    @api.model
+    def _done_here(self, workorders):
+        """Those that were finished on the shop floor, and not in the office."""
+        taps = self.env["pan.shop.floor.op"].sudo()
+        return (
+            taps.search([("workorder_id", "in", workorders.ids), ("kind", "=", "done")])
+            .filtered(lambda tap: (tap.result or {}).get("ok"))
+            .workorder_id.with_env(self.env)
+        )
 
     @api.model
     def _only_failed(self, production):

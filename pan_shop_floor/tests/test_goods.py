@@ -154,8 +154,9 @@ class TestGoods(ShopFloorCommon):
         self.ok(paint, "done", qty=1, seen=0)
         # Until the order is closed another one can be scanned, also when the work is done.
         self.ok(saw, "component", move=move.id, qty=1, seen=0, lot="P3")
-        self.assertEqual(self.tap(paint, "close")["options"][0]["key"], "less")
-        self.ok(paint, "close", yes=["less", "consumption"])
+        ask = self.tap(paint, "close")
+        self.assertEqual(ask["options"][0]["key"], "consumption", "less was answered")
+        self.ok(paint, "close", yes=["consumption"])
         self.assertEqual(order.state, "done")
         self.assertEqual(sorted(move.move_line_ids.lot_id.mapped("name")), ["P2", "P3"])
         self.assertEqual([self._left(self.pump, lot) for lot in serials], [1, 1, 0, 0])
