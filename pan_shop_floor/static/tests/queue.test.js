@@ -64,7 +64,9 @@ function setup({ storage = new Store(), userId = 7 } = {}) {
 }
 
 test("numbers are unique and sort by moment", () => {
-    const uids = Array.from({ length: 500 }, () => makeUid(1000));
+    // All in one millisecond. A moment of today has as many digits as any until 2059.
+    const now = Date.now();
+    const uids = Array.from({ length: 500 }, () => makeUid(now));
     expect(new Set(uids).size).toBe(500);
     expect([...uids].sort()).toEqual(uids);
 });

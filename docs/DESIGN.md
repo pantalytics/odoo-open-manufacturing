@@ -93,7 +93,7 @@ test. Here that is several control points, shown one after the other.
 26. What this version was copied from is kept per line. Up to Date does not merge: the new version still has its own values, and what changed shows them against the
     current one again. So a change of somebody else can be undone by applying, but not unseen, and the approvals start again.
 27. An engineer writes only the new version of a change in progress, with its lines, by-products, operations and quality steps. Manufacturing managers keep all their rights.
-28. The version of a bill of materials counts up by itself. The version of the product goes up with it, and with a change for the product only.
+28. The version of a bill of materials counts up by itself. The version of the product counts only the changes that are for the product only.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.
