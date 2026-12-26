@@ -71,7 +71,9 @@ class TestPlmQuality(PlmCommon):
         change = self._change()
         self.length.tolerance_max = 12
         self.assertEqual(change.conflict_line_ids.mapped("new_value"), ["12"])
-        change.action_up_to_date()
+        action = change.action_up_to_date()
+        wizard = self.env["pan.plm.update.wizard"].browse(action["res_id"])
+        wizard.action_mine()
         self.assertFalse(change.has_conflict)
         self.assertEqual(
             change.line_ids.mapped(lambda x: (x.old_value, x.new_value)), [("12", "11")]
@@ -93,3 +95,24 @@ class TestPlmQuality(PlmCommon):
             self.length.with_user(self.engineer).tolerance_max = 99
         with self.assertRaises(AccessError):
             self._steps(change)[1].operation_id = self.cut
+
+    def test_a_step_of_a_colleague(self):
+        change = self._change()
+        self.length.tolerance_max = 12
+        self.env["pan.quality.point"].create(
+            {
+                "title": "Photo",
+                "operation_id": self.cut.id,
+                "test_type": "picture",
+            }
+        )
+        action = change.action_up_to_date()
+        wizard = self.env["pan.plm.update.wizard"].with_user(self.engineer)
+        wizard = wizard.browse(action["res_id"])
+        self.assertEqual(set(wizard.line_ids.mapped("name")), {"Length", "Photo"})
+        wizard.action_theirs()
+        self.assertFalse(change.has_conflict)
+        self.assertFalse(change.line_ids, "the same as the current version")
+        steps = self._steps(change)
+        self.assertEqual(steps.mapped("title"), ["Read", "Length", "Photo"])
+        self.assertEqual(steps.operation_id.bom_id, change.new_bom_id)

@@ -90,6 +90,8 @@
                         <button name="action_up_to_date" type="object" string="Up to Date" class="btn-warning" groups="pan_plm.group_user" />
                     </span>
                 </div>
+                <field name="held_by" class="bg-warning-subtle p-2 d-block" readonly="1" invisible="not held_by" />
+                <div class="alert alert-warning mb-0" role="alert" invisible="not has_lapsed">Changed after the approval. It is asked again.</div>
                 <sheet>
                     <widget name="web_ribbon" title="Applied" invisible="state != 'done'" />
                     <widget name="web_ribbon" title="Scheduled" bg_color="text-bg-info" invisible="state != 'scheduled'" />
@@ -112,6 +114,11 @@
                         </group>
                         <group name="who">
                             <field name="user_id" widget="many2one_avatar_user" />
+                            <label for="approval_ids" string="Approvals" invisible="not no_approvers or state in ('done', 'cancel')" />
+                            <div invisible="not no_approvers or state in ('done', 'cancel')">
+                                <span class="text-muted">No approvers</span>
+                                <button name="%(pan_plm.action_stage)d" type="action" string="Stages" class="btn-link py-0" groups="pan_plm.group_manager" />
+                            </div>
                             <field name="effectivity" widget="radio" options="{'horizontal': true}" readonly="state in ('done', 'cancel')" />
                             <field name="effectivity_date" invisible="effectivity != 'date'" required="effectivity == 'date'" readonly="state in ('done', 'cancel')" />
                             <field name="done_date" invisible="not done_date" />

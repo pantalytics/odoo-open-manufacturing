@@ -16,13 +16,15 @@ STEP = (
     "failure_location_ids",
     "frequency",
     "frequency_percentage",
+    "frequency_nth",
+    "frequency_uom_id",
     "frequency_count",
     "frequency_unit",
     "sample_percentage",
 )
 
 
-def watched(prefix):
+def watched_steps(prefix):
     points = f"{prefix}.operation_ids.pan_point_ids"
     names = [f"{points}.{name}" for name in (*STEP, "active", "pan_origin_ref")]
     return [points, *names]
@@ -31,6 +33,9 @@ def watched(prefix):
 class PanQualityPoint(models.Model):
     _name = "pan.quality.point"
     _inherit = ["pan.quality.point", "pan.plm.part"]
+
+    def _pan_bom(self):
+        return self.operation_id.bom_id
 
     def write(self, vals):
         result = super().write(vals)
@@ -65,9 +70,17 @@ class PanPlmSnapshot(models.AbstractModel):
 class PanPlmChange(models.Model):
     _inherit = "pan.plm.change"
 
-    @api.depends(*watched("bom_id"), *watched("new_bom_id"))
+    @api.depends(*watched_steps("bom_id"), *watched_steps("new_bom_id"))
     def _compute_difference(self):
         return super()._compute_difference()
+
+    @api.model
+    def _part_fields(self):
+        return {**super()._part_fields(), "step": "operation_ids"}
+
+    def _parts(self, bom, kind):
+        parts = super()._parts(bom, kind)
+        return parts.pan_point_ids if kind == "step" else parts
 
     def _match_parts(self, current, known):
         result = super()._match_parts(current, known)

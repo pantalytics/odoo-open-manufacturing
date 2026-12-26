@@ -8,6 +8,9 @@
                 <block title="Shop Floor" name="pan_shop_floor">
                     <setting id="pan_shop_floor_sign_in" help="Operators sign in with their badge or PIN at a tablet they share" company_dependent="1">
                         <field name="pan_shop_floor_sign_in" />
+                        <div class="mt8" invisible="not pan_shop_floor_sign_in">
+                            <button name="%(hr.open_view_employee_list_my)d" type="action" string="Badges and PINs" icon="oi-arrow-right" class="btn-link" />
+                        </div>
                     </setting>
                 </block>
             </xpath>

@@ -144,6 +144,7 @@ class PanPlmChange(models.Model):
     )
     is_approved = fields.Boolean("Approved", compute="_compute_is_approved")
     can_approve = fields.Boolean(compute="_compute_is_approved")
+    held_by = fields.Char(compute="_compute_held_by")
     can_apply = fields.Boolean(related="stage_id.allow_apply")
     is_late = fields.Boolean(compute="_compute_is_late")
 
@@ -170,13 +171,15 @@ class PanPlmChange(models.Model):
         return stages.search(["|", ("type_ids", "=", False), ("type_ids", "=", kind)])
 
     @api.depends(
-        "base",
-        "state",
-        "apply_on",
-        "note",
-        "bom_id.active",
-        *watched("bom_id"),
-        *watched("new_bom_id"),
+        lambda self: [
+            "base",
+            "state",
+            "apply_on",
+            "note",
+            "bom_id.active",
+            *watched("bom_id", self.env),
+            *watched("new_bom_id", self.env),
+        ]
     )
     def _compute_difference(self):
         Snapshot = self.env["pan.plm.snapshot"]
@@ -235,6 +238,12 @@ class PanPlmChange(models.Model):
             bom = newer.new_bom_id
             seen |= bom
         return bom
+
+    @api.depends("bom_id", "state")
+    def _compute_held_by(self):
+        for change in self:
+            waits = change.state in ("progress", "scheduled") and change.new_bom_id
+            change.held_by = change._held_by() if waits else ""
 
     @api.depends("effectivity_date", "state")
     def _compute_is_late(self):
@@ -326,6 +335,8 @@ class PanPlmChange(models.Model):
             self._check_move(self.env["pan.plm.stage"].browse(vals["stage_id"]))
         old = {change: change.stage_id for change in self}
         result = super().write(vals)
+        if "note" in vals:
+            self._ask_approvers()
         self.filtered(lambda c: c.stage_id != old[c])._enter_stage()
         if when:
             # It has to be planned again, for the new date.

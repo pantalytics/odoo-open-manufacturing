@@ -19,6 +19,7 @@
         "web.assets_backend": ["pan_shop_floor/static/src/**/*"],
         "web.assets_unit_tests": ["pan_shop_floor/static/tests/**/*"],
     },
+    "post_init_hook": "turn_on_work_orders",
     "application": True,
     "installable": True,
 }

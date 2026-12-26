@@ -944,7 +944,7 @@ msgstr "Gebruikers"
 #. module: pan_plm
 #: model:pan.plm.stage,name:pan_plm.stage_validated
 msgid "Validated"
-msgstr "Goedgekeurd"
+msgstr "Gevalideerd"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_version model:ir.model.fields,field_description:pan_plm.field_product_product__pan_version model:ir.model.fields,field_description:pan_plm.field_product_template__pan_version model_terms:ir.ui.view,arch_db:pan_plm.view_change_list

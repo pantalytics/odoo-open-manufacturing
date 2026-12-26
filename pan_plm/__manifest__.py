@@ -14,6 +14,7 @@
         "security/ir.model.access.csv",
         "security/plm_rules.xml",
         "data/plm_data.xml",
+        "wizard/plm_update_wizard_views.xml",
         "views/plm_config_views.xml",
         "views/plm_change_views.xml",
         "views/mrp_views.xml",

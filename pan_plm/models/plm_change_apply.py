@@ -75,6 +75,9 @@ class PanPlmChange(models.Model):
             else:
                 vals["version"] = change.product_tmpl_id.pan_version + 1
             change.sudo().write(vals)
+            held = change._held_by()
+            if held:
+                change.message_post(body=held)
         return self.action_open_version() if len(self) == 1 else True
 
     def action_open_version(self):
@@ -97,34 +100,6 @@ class PanPlmChange(models.Model):
             "res_id": self._current_bom().id,
             "views": [(False, "form")],
         }
-
-    def action_up_to_date(self):
-        """Somebody looked at what changed in the current version since. From here on this change is compared with that."""
-        self._take_row()
-        self._refuse_unless("progress", "scheduled")
-        for change in self.filtered("has_conflict"):
-            current = change._current_bom().sudo()
-            if not current.active:
-                raise UserError(
-                    self.env._("%s is archived.", current.display_name),
-                )
-            Snapshot = self.env["pan.plm.snapshot"].sudo()
-            change.sudo()._match_parts(current, change.base or {})
-            change.new_bom_id.sudo().write(
-                {
-                    "pan_version": current.pan_version + 1,
-                    "pan_previous_bom_id": current.id,
-                }
-            )
-            change.sudo().write(
-                {
-                    "bom_id": current.id,
-                    "base": Snapshot._take(current),
-                    "version": current.pan_version + 1,
-                    "state": "progress",
-                }
-            )
-        return True
 
     def _match_parts(self, current, known):
         """What this version was copied from is now what the current version has in its place."""
@@ -180,6 +155,26 @@ class PanPlmChange(models.Model):
                         self.bom_id.display_name,
                     )
                 )
+            held = self._held_by()
+            if held:
+                raise UserError(held)
+
+    def _held_by(self):
+        """Odoo keeps the version of a kit as long as it counts deliveries of open sales orders by it: with another one
+        those orders would order again, or show another delivered quantity."""
+        self.ensure_one()
+        bom = self.bom_id.sudo()
+        check = getattr(bom, "_ensure_bom_is_free", None)
+        if not check or not bom.active or bom.type != "phantom":
+            return ""
+        try:
+            check()
+        except UserError:
+            return self.env._(
+                "%s is a kit in open sales orders. The new version can be applied when those are delivered and invoiced.",
+                bom.display_name,
+            )
+        return ""
 
     def _apply(self):
         """Server side only, after _check_can_apply."""
@@ -192,6 +187,7 @@ class PanPlmChange(models.Model):
         self.write(vals)
         if self.new_bom_id:
             # Only the field: Odoo's archive takes the operations from the components, and orders still use this version.
+            self._take_place()
             self.bom_id.active = False
             self.new_bom_id.active = True
             self.env["stock.warehouse.orderpoint"].with_context(
@@ -211,6 +207,20 @@ class PanPlmChange(models.Model):
             self.product_tmpl_id.pan_version += 1
             self.version = self.product_tmpl_id.pan_version
         self._ask_approvers()
+
+    def _take_place(self):
+        """The new version stands where the old one stood. Odoo makes the first bill of materials of a product: a new
+        version of the second one may not become that."""
+        old, new = self.bom_id, self.new_bom_id
+        boms = old.product_tmpl_id.bom_ids.search(
+            [("product_tmpl_id", "=", old.product_tmpl_id.id)],
+            order="sequence, product_id, id",
+        )
+        if any(bom.sequence == old.sequence for bom in boms - old):
+            # Among equals the id decides, and the new one has the highest: number them as they stand.
+            for number, bom in enumerate(boms, start=1):
+                bom.sequence = number
+        new.sequence = old.sequence
 
     @api.model
     def _cron_apply(self):

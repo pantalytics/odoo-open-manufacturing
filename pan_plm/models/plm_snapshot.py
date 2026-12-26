@@ -7,6 +7,7 @@ from odoo import api, models
 from odoo.tools import html2plaintext
 
 HEAD = (
+    "code",
     "product_qty",
     "product_uom_id",
     "type",
@@ -51,9 +52,15 @@ MODELS = {
 }
 
 
-def watched(prefix):
+def head(env):
+    """With what another module adds to a bill of materials and an approver has to see."""
+    more = ("subcontractor_ids",)
+    return (*HEAD, *(name for name in more if name in env["mrp.bom"]._fields))
+
+
+def watched(prefix, env):
     """The fields a change follows, for @api.depends."""
-    names = [f"{prefix}.{name}" for name in HEAD]
+    names = [f"{prefix}.{name}" for name in head(env)]
     for field, fields in PARTS.values():
         names += [f"{prefix}.{field}", f"{prefix}.{field}.pan_origin_ref"]
         names += [f"{prefix}.{field}.{name}" for name in fields]
@@ -74,7 +81,7 @@ class PanPlmSnapshot(models.AbstractModel):
         if not bom:
             return {}
         keys = {}
-        result = {"bom": {"bom": self._one(bom, HEAD, keys)}}
+        result = {"bom": {"bom": self._one(bom, head(self.env), keys)}}
         for kind, (field, names) in PARTS.items():
             records = self._records(bom, field)
             for record in records:
@@ -132,6 +139,11 @@ class PanPlmSnapshot(models.AbstractModel):
     @api.model
     def _difference(self, old, new):
         """A list of what is different: one row per field that changed, one per part that came or went."""
+        return [row for _key, row in self._keyed_difference(old, new)]
+
+    @api.model
+    def _keyed_difference(self, old, new):
+        """The same, each with the key of its part."""
         rows = []
         for kind in dict.fromkeys([*old, *new]):
             before, after = old.get(kind, {}), new.get(kind, {})
@@ -139,29 +151,28 @@ class PanPlmSnapshot(models.AbstractModel):
                 one, two = before.get(key), after.get(key)
                 if one and two:
                     for name, value in two["values"].items():
-                        was = one["values"].get(name, [None, ""])
+                        # A change that was started before a field counted says nothing about it.
+                        was = one["values"].get(name, value)
                         if was[0] != value[0]:
-                            rows.append(
-                                {
-                                    "kind": kind,
-                                    "action": "update",
-                                    "name": self._label(kind, two),
-                                    "field_name": name,
-                                    "old_value": was[1],
-                                    "new_value": value[1],
-                                }
-                            )
+                            row = {
+                                "kind": kind,
+                                "action": "update",
+                                "name": self._label(kind, two),
+                                "field_name": name,
+                                "old_value": was[1],
+                                "new_value": value[1],
+                            }
+                            rows.append((key, row))
                     continue
-                rows.append(
-                    {
-                        "kind": kind,
-                        "action": "add" if two else "remove",
-                        "name": self._label(kind, one or two),
-                        "field_name": False,
-                        "old_value": self._amount(one),
-                        "new_value": self._amount(two),
-                    }
-                )
+                row = {
+                    "kind": kind,
+                    "action": "add" if two else "remove",
+                    "name": self._label(kind, one or two),
+                    "field_name": False,
+                    "old_value": self._amount(one),
+                    "new_value": self._amount(two),
+                }
+                rows.append((key, row))
         return rows
 
     @api.model

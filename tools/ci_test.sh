@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the modules of this repository in fresh databases, run their tests (the JavaScript unit tests included), and
 # take the modules off again. Runs:
-#   all       everything here, with demo data: all tests
+#   all       everything here, with demo data, beside Subcontracting and Sales: all tests
 #   quality   pan_quality alone, without Manufacturing
 #   floor     pan_shop_floor alone, without Quality
 #   plm       pan_plm alone, without Quality
@@ -114,13 +114,14 @@ odoo() {
 # and goes on: their whole table is dropped after it. ci_uninstall.py looks whether it is.
 in_use='odoo.sql_db: bad query: b.DELETE FROM "pan_(plm_stage|plm_type|quality_alert_stage)" WHERE id IN'
 
-# run NAME MODULES [ARGS]: install, test and uninstall in a database of its own.
+# run NAME MODULES MORE [ARGS]: MORE are modules of Odoo beside them, with a comma in front.
+# install, test and uninstall in a database of its own.
 run() {
-  local name="$1" ours="$2" db="manufacturing_ci_$1_$$" log="$work/$1.log" code=0 summary bad module ran
-  shift 2
+  local name="$1" ours="$2" more="$3" db="manufacturing_ci_$1_$$" log="$work/$1.log" code=0 summary bad module ran
+  shift 3
   made+=("$db")
   echo "== $name: $ours"
-  odoo "$db" -i "$ours" "$@" --test-enable --test-tags="/${ours//,/,/}" --stop-after-init --log-level=test \
+  odoo "$db" -i "$ours$more" "$@" --test-enable --test-tags="/${ours//,/,/}" --stop-after-init --log-level=test \
     </dev/null 2>&1 | tee "$log" || code=$?
   summary="$(grep -E "[0-9]+ failed, [0-9]+ error\(s\) of [0-9]+ tests" "$log" | tail -1 || true)"
   echo "summary $name: ${summary:-none}"
@@ -146,8 +147,10 @@ run() {
   echo "uninstall $name: clean"
 }
 
+# What ours only meets when somebody has it: subcontracting, and kits in sales orders.
+with=",mrp_subcontracting,sale_mrp"
 runs=" ${RUNS:-all quality floor plm} "
-[[ "$runs" != *" all "* ]] || run all "$list" --with-demo
-[[ "$runs" != *" quality "* ]] || run quality pan_quality
-[[ "$runs" != *" floor "* ]] || run floor pan_shop_floor
-[[ "$runs" != *" plm "* ]] || run plm pan_plm
+[[ "$runs" != *" all "* ]] || run all "$list" "$with" --with-demo
+[[ "$runs" != *" quality "* ]] || run quality pan_quality ""
+[[ "$runs" != *" floor "* ]] || run floor pan_shop_floor ""
+[[ "$runs" != *" plm "* ]] || run plm pan_plm ""

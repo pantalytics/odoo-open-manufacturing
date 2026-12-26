@@ -82,4 +82,5 @@
             </filter>
         </field>
     </record>
+    <menuitem id="menu_mrp_checks" name="Quality Checks" action="pan_quality.action_check_report" parent="mrp.menu_mrp_reporting" sequence="30" groups="mrp.group_mrp_manager" />
 </odoo>

@@ -59,15 +59,34 @@ class PanPlmApproval(models.Model):
 class PanPlmChange(models.Model):
     _inherit = "pan.plm.change"
 
+    has_lapsed = fields.Boolean(compute="_compute_approval_text")
+    no_approvers = fields.Boolean(compute="_compute_approval_text")
+
     @api.depends("approval_ids.state", "approval_ids.is_required", "stage_id")
     @api.depends_context("uid")
     def _compute_is_approved(self):
         for change in self:
             change.is_approved = not change._missing_roles()
-            change.can_approve = (
-                change.state in ("progress", "scheduled")
-                and self.env.user in change._roles().user_ids
+            change.can_approve = change.state in ("progress", "scheduled") and any(
+                self.env.user in change._approvers(r) for r in change._roles()
             )
+
+    @api.depends("state", "type_id", "approval_ids.state", "approval_ids.is_required")
+    def _compute_approval_text(self):
+        for change in self:
+            approvals = change.sudo().approval_ids.filtered("is_required")
+            change.has_lapsed = change.state in ("progress", "scheduled") and any(
+                approval.state == "outdated" for approval in approvals
+            )
+            stages = change.sudo()._stages()
+            change.no_approvers = not stages.role_ids.filtered("is_required")
+
+    def _approvers(self, role):
+        """Who can say yes for a role."""
+        users = role.sudo().user_ids
+        if role.sudo().stage_id.allow_own_approval:
+            return users
+        return users - self.user_id - self.create_uid
 
     def _roles(self):
         """Of the stage it is in and of those before it."""
@@ -96,7 +115,7 @@ class PanPlmChange(models.Model):
                     "%(change)s still needs the approval of: %(roles)s",
                     change=self.display_name,
                     roles=", ".join(
-                        f"{role.name} ({', '.join(role.user_ids.mapped('name'))})"
+                        f"{role.name} ({', '.join(self._approvers(role).mapped('name'))})"
                         for role in missing
                     ),
                 )
@@ -123,7 +142,7 @@ class PanPlmChange(models.Model):
             )
             if change.state not in ("progress", "scheduled"):
                 waits = waits.browse()
-            users = waits.role_id.user_ids
+            users = self.env["res.users"].union(*map(change._approvers, waits.role_id))
             there.filtered(lambda a, users=users: a.user_id not in users).unlink()
             for user in users - there.exists().user_id:
                 change.activity_schedule("pan_plm.activity_approve", user_id=user.id)
@@ -147,7 +166,7 @@ class PanPlmChange(models.Model):
         self._refuse_unless("progress", "scheduled")
         self._enter_stage()  # a role that was added since
         approvals = self.approval_ids.sudo().filtered(
-            lambda a: self.env.user in a.role_id.user_ids
+            lambda a: self.env.user in self._approvers(a.role_id)
         )
         if not approvals:
             raise UserError(self.env._("You are not an approver of this change."))

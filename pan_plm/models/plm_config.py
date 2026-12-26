@@ -54,6 +54,11 @@ class PanPlmStage(models.Model):
     is_final = fields.Boolean(
         "Applied Changes", help="Where a change goes when it is applied."
     )
+    allow_own_approval = fields.Boolean(
+        "Approve Own Changes",
+        default=True,
+        help="An approver can also approve a change of their own.",
+    )
     role_ids = fields.One2many("pan.plm.role", "stage_id", "Approvals", copy=True)
 
 

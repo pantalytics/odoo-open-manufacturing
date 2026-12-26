@@ -129,3 +129,43 @@ class TestApproval(PlmCommon):
             change.stage_id = self.ready
         self._answer(change, self.engineer)
         change.stage_id = self.ready
+
+    def test_own_change(self):
+        self.role.user_ids = self.engineer | self.approver
+        change = self._change()
+        change.stage_id = self.review
+        self.assertTrue(change.can_approve, "by default")
+        self.review.allow_own_approval = False
+        change.invalidate_recordset()
+        self.assertFalse(change.can_approve)
+        with self.assertRaisesRegex(UserError, "not an approver"):
+            self._answer(change, self.engineer)
+        change._ask_approvers()
+        self.assertEqual(change.activity_ids.user_id, self.approver)
+        with self.assertRaisesRegex(UserError, "approval of"):
+            change.stage_id = self.ready
+        self._answer(change, self.approver)
+        change.stage_id = self.ready
+
+    def test_asked_again_at_once(self):
+        change = self._change()
+        self.assertFalse(change.no_approvers)
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        self.assertFalse(change.activity_ids)
+        self.assertFalse(change.has_lapsed)
+        self._line(change.new_bom_id, self.wood).product_qty = 7
+        self.assertTrue(change.has_lapsed)
+        self.assertEqual(change.activity_ids.user_id, self.approver)
+
+    def test_the_name_of_the_version_is_approved_too(self):
+        change = self._change()
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        change.new_bom_id.code = "Other"
+        self.assertEqual(change.approval_ids.state, "outdated")
+        self.assertEqual(change.line_ids.field_name, "code")
+
+    def test_nobody_approves(self):
+        self.role.unlink()
+        self.assertTrue(self._change().no_approvers)

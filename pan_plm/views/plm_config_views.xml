@@ -44,6 +44,7 @@
                         <group>
                             <field name="allow_apply" invisible="is_final" />
                             <field name="is_final" invisible="allow_apply" />
+                            <field name="allow_own_approval" invisible="is_final" />
                             <field name="fold" />
                         </group>
                     </group>

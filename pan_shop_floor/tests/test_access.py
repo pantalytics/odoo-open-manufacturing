@@ -1,5 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.addons.pan_shop_floor import turn_on_work_orders
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
@@ -48,3 +49,14 @@ class TestAccess(ShopFloorCommon):
         self.refused("gone", workorder, "start")
         self.assertTrue(self.floor().orders(center.id)["gone"])
         self.assertFalse(workorder.sudo().time_ids)
+
+    def test_ready_to_use_after_the_install(self):
+        self.assertTrue(self.operator.has_group("mrp.group_mrp_routings"))
+        everybody = self.env.ref("base.group_user")
+        routings = self.env.ref("mrp.group_mrp_routings")
+        everybody._remove_group(routings)
+        self.assertNotIn(routings, everybody.implied_ids)
+        turn_on_work_orders(self.env)
+        self.assertIn(routings, everybody.implied_ids)
+        self.assertTrue(self.floor(self.boss).home()["can_create"])
+        self.assertFalse(self.floor().home()["can_create"])

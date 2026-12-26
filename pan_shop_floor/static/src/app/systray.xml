@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor.WaitingTaps">
+        <button t-if="count" class="o_pan_floor_systray btn btn-warning rounded-0 h-100" t-on-click="() => this.open()">
+            <i class="fa fa-clock-o me-2" /><t t-esc="count" /> waiting
+        </button>
+    </t>
+</templates>

@@ -79,7 +79,15 @@ class MrpBom(models.Model):
                                 bom.pan_change_id.name,
                             )
                         )
-        return super().write(vals)
+        result = super().write(vals)
+        self._pan_ask_again()
+        return result
+
+    def _pan_ask_again(self):
+        """What was approved is not what is there now: the approvers hear it at once."""
+        changes = self._is_not_applied().pan_change_id
+        if changes.approval_ids.filtered("answer"):
+            changes._ask_approvers()
 
     def action_pan_changes(self):
         self.ensure_one()
@@ -111,8 +119,24 @@ class PanPlmPart(models.AbstractModel):
                 vals["pan_origin_ref"] = record.id
         return result
 
+    def _pan_bom(self):
+        return self.bom_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records.sudo()._pan_bom()._pan_ask_again()
+        return records
+
+    def unlink(self):
+        boms = self.sudo()._pan_bom()
+        result = super().unlink()
+        boms.exists()._pan_ask_again()
+        return result
+
     def write(self, vals):
         result = super().write(vals)
+        self.sudo()._pan_bom()._pan_ask_again()
         if "bom_id" in vals:
             # Rules look at where a record comes from. This one goes into another bill of materials.
             self.check_access("write")
