@@ -308,13 +308,17 @@ class PanQualityCheck(models.Model):
     def _document_lines(self):
         return self.picking_id.move_line_ids
 
+    def _processed_with(self, document):
+        """What somebody has to be allowed to process, to answer a check of this document."""
+        return document
+
     def _check_may_answer(self):
         """The one who may process the transfer or order may answer its checks."""
         self.ensure_one()
         self.check_access("read")
         document = self._document()
         if document:
-            document.check_access("write")
+            self._processed_with(document).check_access("write")
             document._pan_touch()
             if document.sudo().state in ("done", "cancel"):
                 raise UserError(

@@ -80,6 +80,15 @@ class PanQualityCheck(models.Model):
     def _document(self):
         return self.production_id or super()._document()
 
+    def _processed_with(self, document):
+        """A subcontracted order is closed by who receives it, and that is somebody of the warehouse."""
+        if document == self.production_id:
+            order = document.sudo()
+            if order.bom_id.type == "subcontract":
+                receipt = order.move_finished_ids.move_dest_ids.picking_id
+                return receipt.sudo(self.env.su) or document
+        return super()._processed_with(document)
+
     def _document_lines(self):
         if self.production_id:
             return self.production_id.move_finished_ids.move_line_ids
