@@ -32,52 +32,6 @@ export class Panel extends Component {
     }
 }
 
-/** How much was made and how much failed, and what happens with what failed. */
-export class DonePanel extends Component {
-    static template = "pan_shop_floor.DonePanel";
-    static components = { Panel, Numpad };
-    static props = {
-        asked: Number,
-        value: Number,
-        unit: String,
-        digits: Number,
-        lots: Array,
-        alerts: Boolean,
-        onDone: Function,
-        close: Function,
-    };
-
-    setup() {
-        this.amount = amount;
-        this.state = useState({ on: "made", made: this.props.value, failed: 0, to: "scrap", lots: [], touched: false });
-    }
-
-    set(value) {
-        this.state[this.state.on] = value;
-        if (this.state.on === "made") {
-            this.state.touched = true;
-        } else if (!this.state.touched) {
-            const { digits, value: all } = this.props;
-            this.state.made = Number(Math.max(all - (value || 0), 0).toFixed(digits));
-        }
-    }
-
-    toggle(name) {
-        const { lots } = this.state;
-        this.state.lots = lots.includes(name) ? lots.filter((one) => one !== name) : [...lots, name];
-    }
-
-    get ready() {
-        const { made, failed, lots } = this.state;
-        return made !== null && (!failed || !this.props.lots.length || lots.length === failed);
-    }
-
-    done() {
-        const { made, failed, to, lots } = this.state;
-        this.props.onDone(failed ? { qty: made, failed, failed_to: to, failed_lots: lots } : { qty: made });
-    }
-}
-
 /** Large keys. The first key replaces what was filled in. */
 export class Numpad extends Component {
     static template = "pan_shop_floor.Numpad";
@@ -152,6 +106,52 @@ export class PictureButton extends Component {
             this.state.wrong = true;
         }
         this.state.busy = false;
+    }
+}
+
+/** How much was made and how much failed, and what happens with what failed. */
+export class DonePanel extends Component {
+    static template = "pan_shop_floor.DonePanel";
+    static components = { Panel, Numpad };
+    static props = {
+        asked: Number,
+        value: Number,
+        unit: String,
+        digits: Number,
+        lots: Array,
+        alerts: Boolean,
+        onDone: Function,
+        close: Function,
+    };
+
+    setup() {
+        this.amount = amount;
+        this.state = useState({ on: "made", made: this.props.value, failed: 0, to: "scrap", lots: [], touched: false });
+    }
+
+    set(value) {
+        this.state[this.state.on] = value;
+        if (this.state.on === "made") {
+            this.state.touched = true;
+        } else if (!this.state.touched) {
+            const { digits, value: all } = this.props;
+            this.state.made = Number(Math.max(all - (value || 0), 0).toFixed(digits));
+        }
+    }
+
+    toggle(name) {
+        const { lots } = this.state;
+        this.state.lots = lots.includes(name) ? lots.filter((one) => one !== name) : [...lots, name];
+    }
+
+    get ready() {
+        const { made, failed, lots } = this.state;
+        return made !== null && (!failed || !this.props.lots.length || lots.length === failed);
+    }
+
+    done() {
+        const { made, failed, to, lots } = this.state;
+        this.props.onDone(failed ? { qty: made, failed, failed_to: to, failed_lots: lots } : { qty: made });
     }
 }
 

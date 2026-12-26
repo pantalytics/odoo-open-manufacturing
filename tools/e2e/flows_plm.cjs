@@ -91,6 +91,9 @@ module.exports = async ({f, shot}) => {
         await page.click(".nav-link[name=meanwhile]");
         await shot(page, "meanwhile");
         await page.click("button[name=action_up_to_date]");
+        await page.waitForSelector(".modal button[name=action_mine]");
+        await shot(page, "whose");
+        await page.click(".modal button[name=action_mine]");
         await e.settle(500);
         if (await page.locator("button[name=action_apply]:visible").count()) {
             return "can be applied without a new approval";

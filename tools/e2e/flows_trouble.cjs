@@ -8,10 +8,20 @@ module.exports = async ({f, shot}) => {
     const s = f.admin;
     const u = await floor(f.operator.login);
     const {page} = u;
-    const shelf = () => f.order(f.shelf, 5);
+    // An operator whose time runs is asked about it at the next start: every check begins with nobody at work.
+    const stop = async () => {
+        const open = await s.call("mrp.workcenter.productivity", "search", [[["date_end", "=", false]]]);
+        const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+        await s.call("mrp.workcenter.productivity", "write", [open, {date_end: now}]);
+    };
+    const shelf = async () => {
+        await stop();
+        return f.order(f.shelf, 5);
+    };
     const lines = (workorder) => s.count("mrp.workcenter.productivity", [["workorder_id", "=", workorder]]);
 
     await check("N01", "no network: all of it waits, nothing is green, booked in order after", async () => {
+        await stop();
         const table = await f.order(f.table, 2);
         await u.order(table.workorders[0]);
         await u.away();
