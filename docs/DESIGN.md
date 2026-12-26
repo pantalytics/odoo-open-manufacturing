@@ -1,7 +1,103 @@
-# Open Manufacturing
+# Open Manufacturing: design
 
-Goal: a factory works on Odoo Community without missing Enterprise's Shop Floor, Quality and PLM, and can bring its Enterprise data along.
+Written by Rutger's AI agent (Pantalytics), not reviewed by a human.
 
-Done when: an operator does the day on a tablet (my work orders per work center, start, pause, done, amount made, components and lots, instructions, scrap, a problem reported, several operators with a badge or code); quality: control points on receipts, transfers, manufacturing orders and work orders, with pass or fail, a measure, a picture, instructions, how often; alerts with stages and causes; engineering changes: a new version of a bill of materials and its operations, what changed, approvals, applied at a date; barcode on manufacturing orders is a link module on Open Barcode; every column of Enterprise's apps has a place or a written reason.
+## Goal
 
-Separate modules, so that a company takes only what it needs. Our own code, LGPL-3. Quality: first weigh the OCA's `quality_control_oca` family (use it, extend it, or write our own) and write down why.
+A factory works on Odoo Community without missing Enterprise's Shop Floor, Quality and PLM, and can bring its Enterprise data along.
+
+**Done when:**
+1. An operator does the day on a tablet: my work orders per work center, start, pause, done, amount made, components and lots,
+   instructions, scrap, a problem reported, several operators with a badge or code.
+2. Quality: control points on receipts, transfers, manufacturing orders and work orders, with pass or fail, a measure, a
+   picture, instructions, how often; alerts with stages and causes.
+3. Engineering changes: a new version of a bill of materials and its operations, what changed, approvals, applied at a date.
+4. Barcode on manufacturing orders is a link module on Open Barcode.
+5. Every column of Enterprise's apps has a place or a written reason: [COLUMNS.md](COLUMNS.md).
+
+## Parts
+
+A company takes only what it needs. The modules marked "by itself" install when both sides are there.
+
+| Module | What | Needs |
+|---|---|---|
+| `pan_quality` | Control points, checks and alerts on receipts, deliveries and transfers | `stock` |
+| `pan_quality_mrp` | The same on manufacturing orders and work orders, by itself | `pan_quality`, `mrp` |
+| `pan_shop_floor` | The operator's screen | `mrp`, `hr`, `barcodes` |
+| `pan_shop_floor_quality` | Checks and instructions as steps on that screen, by itself | `pan_shop_floor`, `pan_quality_mrp` |
+| `pan_plm` | Engineering changes | `mrp` |
+| `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
+
+All our own code, LGPL-3.
+
+## The OCA's quality control: weighed, not used
+
+Read: `quality_control_oca` and `quality_control_stock_oca` on 19.0 and `quality_control_mrp_oca` on 18.0 (OCA/manufacture).
+
+| What a factory needs | What the OCA has |
+|---|---|
+| A transfer or order that waits for its check | Nothing waits. The inspection is made beside the transfer, and the transfer is validated with it open or failed |
+| A result that stays | `state` is a normal field: whoever may write an inspection writes Success |
+| On an operation type, also manufacturing and work orders | A trigger per product, product template or category. Work orders: none. Manufacturing orders: not on 19.0 |
+| How often: all, a share, once a period, on demand | Every time |
+| A picture, instructions as a step | None |
+| Alerts with stages and causes | None |
+| Data of Enterprise: one point, one check, one result | A test with several questions and an inspection with an answer per question. A point becomes three records, and nothing takes the frequency, the picture and the operation |
+| One licence | AGPL-3. The rest of this repository is LGPL-3, and the modules on top would have to be AGPL-3 too |
+
+Extending it would replace its trigger, its states and its screens, and keep the question list, which we do not need. So: **our own**, on its own
+model names (`pan.quality.*`), so that a database with the OCA's modules can have both. What is better there and is not in ours: several questions in one
+test. Here that is several control points, shown one after the other.
+
+## Decisions
+
+**The server decides**
+1. **A check blocks where the goods move, not on the screen.** The guard is in `stock.move._action_done` and in the write that finishes a work order or books
+   a manufacturing order. So it holds for the form, a batch, a barcode screen, an import and RPC. Validate asks for the checks first; the guard is behind it.
+2. **A result is only given through one method**, that takes the document's row first. Direct writes of a result, a limit or the
+   document of a check are refused, for managers too. An answer to a check somebody else answered is refused and says by whom.
+3. **A failed check stays failed.** Check Again makes a new check that points to the old one. What blocks is the last one.
+4. **Must Pass** is on for a new control point. A failed check that must pass blocks until it is checked again with a good result, a quality manager
+   accepts it with a reason, or the goods go to a failure location. Off: a result is needed, a good one is not. That is what Enterprise does, so its points come in with it off.
+5. **Checks follow the goods.** They are made when a transfer or order is confirmed and looked at again before it is booked: for a product that was added the check is
+   there, for one that went to the backorder it goes along. A random check does not change its mind: the draw is fixed per document.
+6. **A control point is changed** and its open checks follow. Given results keep the limits they were judged with.
+7. Without network the shop floor keeps each tap on the device with a number of its own, sends them in order, and the server takes a number once. A tap that waits is
+   amber and says Waiting. **Green is only what the server booked.** A refused tap stays on the screen until somebody read it.
+8. A tap says what the operator saw (the amount, the result). When it is different by now, the server refuses and says who changed it.
+9. Time counts from the tap, not from when the network came back, to at most a day.
+
+**Shop floor**
+10. Odoo's own work order, time, stock move and scrap records, through Odoo's own methods. Amount made is Odoo's Quantity Done of the work order.
+11. **Operators.** Without setting anything the user of Odoo is the operator. With Operators Sign In on, a tablet has one user and operators sign in with the badge or PIN of
+    Employees; time is in their name. The server checks the badge or PIN once and gives the tablet a signed pass, valid for a day. A PIN is a few digits: it tells people apart, it is no
+    password. After 5 wrong ones the tablet waits a minute.
+12. An operator can be allowed on some work centers only (on the work center; empty is everybody). Checked at start, not only on the list.
+13. **Done asks the amount**, with what is left filled in. More than asked needs a yes. Less is fine: at Close Production Odoo's question about the backorder follows.
+14. Components: what Odoo consumes by itself is shown with its amount and can be corrected. A component with lots needs its lots before Done.
+15. The list and the open order are read again every 15 seconds and after every tap. No websocket: a proxy in a factory often breaks those.
+
+**Quality**
+16. One control point is one question. Types: Instructions, Pass or Fail, Measure, Picture. Per transfer, per product, or per line (lot).
+17. Whoever may process a transfer or order answers its checks. Control points and accepting a failed check are for quality managers.
+18. A periodical point looks at the last check of that point. On demand: only when somebody makes the check from the document.
+
+**Engineering changes**
+19. A change copies the bill of materials to a next version that is archived until it is applied. Work goes on with the current one, also orders that were made with it.
+20. **An approval is for what was seen.** It holds the fingerprint of the new version. A later change to that version makes the approval count no more, and it says so.
+21. A change moves forward one stage after the other when the approvals of each stage are in, also by dragging and over RPC. Approvals are per stage: a role with the people who can give it, required or optional.
+22. The current bill of materials changed in the meantime: the change cannot be applied before somebody has looked at what changed and pressed Up to Date. Nothing is merged by itself.
+23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible.
+24. A change can also be for the product only, without a bill of materials.
+25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person; the stage decides who is named.
+
+## Not built
+
+Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, costs per employee, mail aliases for alerts and changes.
+
+## Rules
+
+Our fields on others' models carry `pan_`, our models `pan.`. Odoo Enterprise's code is never opened, copied or quoted, and neither is
+the code of other vendors' apps for the same job: work from this page, the public user documentation, Community's code and
+the OCA's (with its licence and credit). Public repository: no customer names. English, no em-dashes. A Python file stays under
+500 lines. Standard Odoo words and widgets, no explaining sentences on the screen.
