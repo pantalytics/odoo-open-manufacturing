@@ -5,7 +5,9 @@ from odoo.exceptions import ValidationError
 
 
 class MrpWorkcenter(models.Model):
-    _inherit = "mrp.workcenter"
+    # hr.mixin: Odoo's way to let somebody without rights on employees choose them.
+    _name = "mrp.workcenter"
+    _inherit = ["mrp.workcenter", "hr.mixin"]
 
     pan_employee_ids = fields.Many2many(
         "hr.employee",
@@ -14,6 +16,18 @@ class MrpWorkcenter(models.Model):
         help="Who can work here on the shop floor. Empty: everybody.",
         check_company=True,
     )
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "pan_employee_ids" in vals:
+            self.env["mrp.workorder"].sudo().search(
+                [
+                    ("workcenter_id", "in", self.ids),
+                    ("state", "not in", ("done", "cancel")),
+                    ("pan_assigned_employee_ids", "!=", False),
+                ]
+            )._pan_unassign_not_allowed()
+        return result
 
     def action_pan_shop_floor(self):
         self.ensure_one()

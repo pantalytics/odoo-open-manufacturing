@@ -71,6 +71,7 @@ export class ShopFloorApp extends Component {
     }
 
     open(screen, id = 0) {
+        this.cameFrom = this.state.screen;
         Object.assign(this.state, { screen, id, failed: false });
         const name = screen === "home" ? "" : `${screen}-${id}`;
         // The tablet comes back to its work center.
@@ -80,7 +81,7 @@ export class ShopFloorApp extends Component {
     }
 
     back() {
-        if (this.state.screen === "order" && this.data?.workcenter) {
+        if (this.state.screen === "order" && this.data?.workcenter && this.cameFrom !== "home") {
             return this.open("center", this.data.workcenter.id);
         }
         return this.open("home");

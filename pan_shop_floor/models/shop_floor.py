@@ -71,6 +71,7 @@ class PanShopFloor(models.AbstractModel):
         return {
             **self._who(operator),
             "sign_in": bool(self._companies_with_sign_in()),
+            "mine": self._my_work(operator),
             "can_create": self.env["mrp.workcenter"].has_access("create"),
             "workcenters": [
                 {
@@ -101,7 +102,8 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def orders(self, workcenter_id, operator=None, search=None):
-        """The work orders of a work center, what is running first. What runs and what has a star is always there."""
+        """The work orders of a work center, what is running first. What runs, what has a star and what is assigned to who
+        stands here is always there."""
         self._check_user()
         center = self._readable("mrp.workcenter", workcenter_id)
         if not center:
@@ -113,11 +115,16 @@ class PanShopFloor(models.AbstractModel):
             ("production_state", "in", ("confirmed", "progress", "to_close")),
             *self._search_domain(search),
         ]
+        employee = self._employee(operator, strict=False)
         records = Workorder.search(
             [
                 *domain,
                 "|",
+                "|",
                 ("state", "=", "progress"),
+                "&",
+                ("state", "in", ("ready", "blocked")),
+                *self._mine_domain(employee),
                 "&",
                 ("state", "in", ("ready", "blocked")),
                 ("production_id.priority", "=", "1"),
@@ -146,9 +153,22 @@ class PanShopFloor(models.AbstractModel):
                 ),
             ]
         ).filtered(self._is_to_close)
+        return {
+            **self._who(operator),
+            "workcenter": self._center(center, employee),
+            "orders": [
+                {**self._card(w), "mine": self._is_mine(w, employee)}
+                for w in self._in_order(records)
+            ],
+            "more": more,
+        }
+
+    @api.model
+    def _in_order(self, workorders):
+        """What runs, what has to be closed, what can start, what waits."""
         rank = {"progress": 0, "done": 1, "ready": 2, "blocked": 3}
         far = fields.Datetime.to_datetime("9999-01-01")
-        records = records.sorted(
+        return workorders.sorted(
             lambda w: (
                 rank[w.state],
                 -int(w.production_id.priority or 0),
@@ -158,13 +178,6 @@ class PanShopFloor(models.AbstractModel):
                 w.id,
             )
         )
-        employee = self._employee(operator, strict=False)
-        return {
-            **self._who(operator),
-            "workcenter": self._center(center, employee),
-            "orders": [self._card(workorder) for workorder in records],
-            "more": more,
-        }
 
     @api.model
     def _search_domain(self, search):
@@ -229,6 +242,7 @@ class PanShopFloor(models.AbstractModel):
             "late": bool(late and late < fields.Datetime.now()),
             "priority": production.priority == "1",
             "running": self._running(workorder),
+            "assigned": workorder.sudo().pan_assigned_employee_ids.mapped("name"),
             "todo": self._steps_todo(workorder),
         }
 

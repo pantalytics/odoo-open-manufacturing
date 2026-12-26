@@ -86,6 +86,13 @@
                 <p>No work centers</p>
                 <button t-if="home.can_create" class="btn btn-lg btn-primary" name="new_center" t-on-click="() => this.addCenter()">New Work Center</button>
             </div>
+            <t t-if="home.mine.length">
+                <h2 class="h5 mt-2">My Work</h2>
+                <div class="o_pan_floor_cards o_pan_floor_mine">
+                    <Card t-foreach="home.mine" t-as="card" t-key="card.id" card="card" open="props.open" />
+                </div>
+                <h2 class="h5 mt-3">Work Centers</h2>
+            </t>
             <div class="o_pan_floor_cards">
                 <button t-foreach="home.workcenters" t-as="center" t-key="center.id" class="o_pan_floor_card btn btn-light border text-start" t-att-disabled="!center.allowed and !home.sign_in" t-on-click="() => props.open('center', center.id)">
                     <div class="d-flex justify-content-between align-items-start gap-2">
@@ -103,6 +110,28 @@
         </div>
     </t>
 
+    <t t-name="pan_shop_floor.Card">
+        <button class="o_pan_floor_card btn btn-light border text-start" t-attf-class="o_pan_floor_is_{{props.card.state}}" t-on-click="() => props.open('order', props.card.id)">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <span class="text-muted"><i t-if="props.card.priority" class="fa fa-star text-warning me-1" /><t t-esc="props.card.order" /></span>
+                <span t-if="waits" class="badge text-bg-warning">Waiting</span>
+                <span t-elif="props.card.state === 'progress'" class="badge text-bg-primary">In Progress</span>
+                <span t-elif="props.card.state === 'close'" class="badge text-bg-info">To Close</span>
+                <span t-elif="props.card.state === 'blocked'" class="badge text-bg-secondary">Waits</span>
+                <span t-if="props.card.late" class="badge text-bg-danger">Late</span>
+            </div>
+            <strong class="d-block fs-4" t-esc="props.card.product" />
+            <div class="d-flex justify-content-between align-items-end gap-2">
+                <span><t t-esc="props.card.name" /><t t-if="props.card.workcenter"> · <t t-esc="props.card.workcenter" /></t></span>
+                <span class="fs-4 text-nowrap"><t t-if="props.card.made"><t t-esc="amount(props.card.made)" /> / </t><t t-esc="amount(props.card.qty)" /> <t t-esc="props.card.unit" /></span>
+            </div>
+            <div t-if="props.card.start and props.card.state !== 'close'" class="text-muted"><i class="fa fa-calendar me-1" /><t t-esc="when(props.card.start)" /></div>
+            <div t-if="people.length" class="mt-1" t-att-class="props.card.running.length ? '' : 'text-muted'">
+                <i class="fa me-1" t-att-class="props.card.running.length ? 'fa-user' : 'fa-user-o'" /><t t-esc="people.join(', ')" />
+            </div>
+        </button>
+    </t>
+
     <t t-name="pan_shop_floor.Center">
         <div class="p-2">
             <div t-if="list.workcenter.blocked" class="alert alert-danger p-2 mb-2">
@@ -111,27 +140,12 @@
             <p t-if="!list.orders.length" class="o_pan_floor_empty fs-4">Nothing to do</p>
             <input type="search" class="form-control form-control-lg mb-2" name="search" placeholder="Search..." autocomplete="off" t-model="state.search" t-on-input="() => this.look()" />
             <p t-if="state.found and !state.found.length" class="o_pan_floor_empty">Nothing found</p>
-            <div class="o_pan_floor_cards">
-                <button t-foreach="cards" t-as="card" t-key="card.id" class="o_pan_floor_card btn btn-light border text-start" t-attf-class="o_pan_floor_is_{{card.state}}" t-on-click="() => props.open('order', card.id)">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-                        <span class="text-muted"><i t-if="card.priority" class="fa fa-star text-warning me-1" /><t t-esc="card.order" /></span>
-                        <span t-if="waits(card)" class="badge text-bg-warning">Waiting</span>
-                        <span t-elif="card.state === 'progress'" class="badge text-bg-primary">In Progress</span>
-                        <span t-elif="card.state === 'close'" class="badge text-bg-info">To Close</span>
-                        <span t-elif="card.state === 'blocked'" class="badge text-bg-secondary">Waits</span>
-                        <span t-if="card.late" class="badge text-bg-danger">Late</span>
-                    </div>
-                    <strong class="d-block fs-4" t-esc="card.product" />
-                    <div class="d-flex justify-content-between align-items-end gap-2">
-                        <span t-esc="card.name" />
-                        <span class="fs-4 text-nowrap"><t t-if="card.made"><t t-esc="amount(card.made)" /> / </t><t t-esc="amount(card.qty)" /> <t t-esc="card.unit" /></span>
-                    </div>
-                    <div t-if="card.start and card.state !== 'close'" class="text-muted"><i class="fa fa-calendar me-1" /><t t-esc="when(card.start)" /></div>
-                    <div t-if="card.running.length" class="mt-1">
-                        <i class="fa fa-user me-1" /><t t-esc="card.running.map((one) => one.name).join(', ')" />
-                    </div>
-                </button>
-            </div>
+            <t t-foreach="parts" t-as="part" t-key="part_index">
+                <h2 t-if="part.title" class="h5 mt-2" t-esc="part.title" />
+                <div class="o_pan_floor_cards">
+                    <Card t-foreach="part.cards" t-as="card" t-key="card.id" card="card" open="props.open" />
+                </div>
+            </t>
             <p t-if="list.more" class="text-center text-muted mt-2">Only the first 100</p>
         </div>
     </t>

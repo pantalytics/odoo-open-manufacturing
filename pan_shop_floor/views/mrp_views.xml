@@ -22,9 +22,56 @@
         <field name="model">mrp.workorder</field>
         <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit" />
         <field name="arch" type="xml">
+            <field name="workcenter_id" position="after">
+                <field name="pan_assigned_employee_ids" widget="many2many_avatar_employee" options="{'no_create': True}" readonly="state in ['cancel', 'done']" />
+            </field>
             <xpath expr="//field[@name='time_ids']/list/field[@name='user_id']" position="after">
                 <field name="pan_employee_id" optional="show" />
             </xpath>
+        </field>
+    </record>
+    <!-- Also the list on the manufacturing order, which is made of this one. -->
+    <record id="view_workorder_list" model="ir.ui.view">
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view" />
+        <field name="arch" type="xml">
+            <field name="workcenter_id" position="after">
+                <field name="pan_assigned_employee_ids" widget="many2many_avatar_employee" options="{'no_create': True}" readonly="state in ['cancel', 'done']" optional="show" />
+            </field>
+        </field>
+    </record>
+    <record id="view_workorder_search" model="ir.ui.view">
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_workorder_form_view_filter" />
+        <field name="arch" type="xml">
+            <field name="workcenter_id" position="after">
+                <field name="pan_assigned_employee_ids" />
+            </field>
+            <filter name="progress" position="before">
+                <filter name="pan_mine" string="My Work Orders" domain="[('pan_assigned_employee_ids.user_id', '=', uid)]" />
+                <filter name="pan_unassigned" string="Unassigned" domain="[('pan_assigned_employee_ids', '=', False)]" />
+                <separator />
+            </filter>
+            <filter name="work_center" position="after">
+                <filter name="pan_assigned" string="Assigned" domain="[]" context="{'group_by': 'pan_assigned_employee_ids'}" />
+            </filter>
+        </field>
+    </record>
+    <record id="view_workorder_work_center_search" model="ir.ui.view">
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_work_order_search" />
+        <field name="arch" type="xml">
+            <field name="workcenter_id" position="after">
+                <field name="pan_assigned_employee_ids" />
+            </field>
+            <filter name="ready" position="before">
+                <filter name="pan_mine" string="My Work Orders" domain="[('pan_assigned_employee_ids.user_id', '=', uid)]" />
+                <filter name="pan_unassigned" string="Unassigned" domain="[('pan_assigned_employee_ids', '=', False)]" />
+                <separator />
+            </filter>
+            <filter name="workcenter" position="after">
+                <filter name="pan_assigned" string="Assigned" domain="[]" context="{'group_by': 'pan_assigned_employee_ids'}" />
+            </filter>
         </field>
     </record>
 </odoo>

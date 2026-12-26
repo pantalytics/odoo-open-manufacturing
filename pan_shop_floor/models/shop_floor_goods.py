@@ -302,7 +302,7 @@ class PanShopFloor(models.AbstractModel):
             raise Refused(
                 "stock",
                 self.env._(
-                    "Not enough %(product)s in %(location)s.",
+                    "Not enough %(product)s in %(location)s. Count it in Inventory first, then scrap it here.",
                     product=" ".join(filter(None, [product.display_name, lot.name])),
                     location=scrap.location_id.display_name,
                 ),

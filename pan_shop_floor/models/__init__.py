@@ -2,9 +2,11 @@ from . import shop_floor_op
 from . import shop_floor
 from . import shop_floor_sign_in
 from . import shop_floor_payload
+from . import shop_floor_mine
 from . import shop_floor_run
 from . import shop_floor_finish
 from . import shop_floor_goods
+from . import mrp_production
 from . import mrp_workcenter
 from . import mrp_workorder
 from . import res_company

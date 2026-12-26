@@ -121,7 +121,8 @@ class TestGoods(ShopFloorCommon):
             ),
             997,
         )
-        self.refused("stock", saw, "scrap", product=self.wood.id, qty=5000)
+        said = self.refused("stock", saw, "scrap", product=self.wood.id, qty=5000)
+        self.assertIn("Count it in Inventory first, then scrap it here.", said)
         self.assertEqual(len(saw.scrap_ids), 1)
         self.refused("gone", saw, "scrap", product=self.table.id, qty=1)
         self.refused("number", saw, "scrap", product=self.wood.id, qty=0)
