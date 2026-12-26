@@ -67,6 +67,22 @@ class TestPlmQuality(PlmCommon):
         self._steps(change)[1].tolerance_max = 99
         self.assertEqual(change.approval_ids.state, "outdated")
 
+    def test_approval_is_for_what_a_step_is_about(self):
+        """A step that is for other products only, or asked per piece, is not the step that was approved."""
+        self._role(self.review, self.approver)
+        change = self._change()
+        change.stage_id = self.review
+        category = self.env["product.category"].create({"name": "Other"})
+        for vals in (
+            {"product_ids": self.table.ids},
+            {"product_category_ids": category.ids},
+            {"measure_on": "operation"},
+        ):
+            self._answer(change, self.approver)
+            self.assertEqual(change.approval_ids.state, "approved")
+            self._steps(change)[1].write(vals)
+            self.assertEqual(change.approval_ids.state, "outdated", vals)
+
     def test_current_steps_changed(self):
         change = self._change()
         self.length.tolerance_max = 12

@@ -20,10 +20,22 @@ class Job:
         self.order, self.place, self.id = order, place, record.id
         self.done = False
         self.made = self.failed = 0
+        self.before = 0  # made here in the order this one is a backorder of
+        self.gone = False  # all of them were: there is nothing to do here
+        self.asked = set()  # who is assigned
         self.times = {}  # person: [[start, end or None]]
         self.checks = {}  # title: how it is answered, and the how manieth it is
         self.sole = None
         self.assumed = False  # nobody timed it: Odoo books the expected time when the order is closed
+
+    @property
+    def out(self):
+        """How many good ones came out of it."""
+        return self.before + self.made
+
+    @property
+    def over(self):
+        return self.done or self.gone
 
     def open_time(self, person):
         return next((t for t in self.times.get(person, []) if t[1] is None), None)
@@ -31,11 +43,14 @@ class Job:
 
 class Order:
     """A manufacturing order as it should be: wood without lots, 2 a piece; glue with lots or serial numbers, 1 a
-    piece. What is made can have serial numbers."""
+    piece. What is made can have serial numbers, and can leave dust: 1 a piece."""
 
-    def __init__(self, record, wood_at, glue_at, made="table"):
+    def __init__(self, record, wood_at, glue_at, made="table", dust_at=None):
         self.id, self.name, self.qty = record.id, record.name, int(record.product_qty)
-        self.at = {"wood": wood_at, "glue": glue_at}
+        self.at = {"wood": wood_at, "glue": glue_at, "dust": dust_at}
+        self.has_dust = bool(record.move_byproduct_ids)
+        self.rest = None  # what goes on in a backorder
+        self.cancelled = False
         self.made, self.serial = made, made == "clock"
         self.serials, self.failed_serials = [], []
         self.jobs = [Job(self, n, w) for n, w in enumerate(record.workorder_ids)]
@@ -51,7 +66,9 @@ class Order:
         self.labour = None
 
     def job_of(self, component):
-        return self.jobs[1 if self.at[component] is None else self.at[component]]
+        """Where it is consumed: at the last one when the bill of materials does not say, or nothing is done there."""
+        job = self.jobs[1 if self.at[component] is None else self.at[component]]
+        return self.jobs[1] if job.gone else job
 
 
 class Model(Extra):
@@ -109,6 +126,11 @@ class Model(Extra):
         return "ok"
 
     def on_pause(self, job, order, op, person, at, now):
+        if "whose" in op:
+            colleague = op["whose"]["person"]
+            if job.open_time(colleague):
+                self.stop(job, at, now, person, only=colleague)
+            return "ok"
         if job.open_time(person):
             self.stop(job, at, now, person, only=person)
             return "ok"
@@ -155,7 +177,7 @@ class Model(Extra):
         if order.wood is not None:
             return order.wood
         first = order.jobs[0]
-        return 2 * (min(first.made, order.qty) if first.done else order.qty)
+        return 2 * (min(first.out, order.qty) if first.done else order.qty)
 
     def on_component(self, job, order, op, person, at, now):
         if order.closed:
@@ -175,6 +197,8 @@ class Model(Extra):
         if op["qty"] > self.left(order, lot):
             return "ask"
         order.glue[lot] = op["qty"]
+        if not op["qty"]:
+            del order.glue[lot]  # scanned again it is the last one
         return "ok"
 
     def on_scrap(self, job, order, op, person, at, now):
@@ -201,7 +225,9 @@ class Model(Extra):
         if bad and len(bad) != failed:
             return "lot"
         first = order.jobs[0]
-        asked = min(order.qty, first.made) if job.place and first.done else order.qty
+        asked = order.qty - job.before
+        if job.place and first.done:
+            asked = min(asked, first.out)
         if made + failed > asked and "more" not in yes:
             return "ask"
         if not made:
@@ -210,20 +236,20 @@ class Model(Extra):
             return "lot"
         glue_here = order.job_of("glue") is job
         if glue_here and "less" not in yes:
-            if sum(order.glue.values()) < made + failed:
+            if sum(order.glue.values()) < job.before + made + failed:
                 return "ask"
         order.serials = [name for name in order.serials if name not in bad]
         order.failed_serials += bad
         job.done, job.made, job.failed = True, made, failed
         if order.job_of("wood") is job and order.wood is None:
-            order.wood = 2 * (made + failed)
+            order.wood = 2 * (job.before + made + failed)
         self.stop(job, at, now, person)
         return "ok"
 
     def on_close(self, job, order, op, person, at, now):
         if order.closed:
             return "closed"
-        if not all(one.done for one in order.jobs):
+        if not all(one.over for one in order.jobs):
             return "steps"
         checks = [check for one in order.jobs for check in one.checks.values()]
         if any(check["state"] != "pass" for check in checks):
@@ -232,8 +258,16 @@ class Model(Extra):
             return "lot"
         yes = op.get("yes", [])
         made, last = order.jobs[1].made, order.jobs[1]
-        glue = sum(order.glue.values())
-        differs = order.wood != 2 * made or glue != made
+        halfway, wood_on, glue_on = self.halfway(order)
+        if (
+            wood_on or glue_on or (halfway and order.has_dust and order.at["dust"] == 0)
+        ) and (not {"backorder", "no_backorder"} & set(yes)):
+            return "ask"
+        if "backorder" not in yes:
+            wood_on, glue_on = 0, {}
+        wood = order.wood - wood_on
+        glue = sum(order.glue.values()) - sum(glue_on.values())
+        differs = wood != 2 * made or glue != made
         # More only because some failed was said at Done.
         failed = {
             what: sum(j.failed for j in order.jobs[order.job_of(what).place :])
@@ -242,18 +276,20 @@ class Model(Extra):
         right = {what: made + failed[what] for what in failed}
         why = any(failed.values()) and all(
             used == each * made or used == each * right[what]
-            for what, used, each in (("wood", order.wood, 2), ("glue", glue, 1))
+            for what, used, each in (("wood", wood, 2), ("glue", glue, 1))
         )
         if differs and not why and "consumption" not in yes:
             return "ask"
         if last.made < order.qty and not {"backorder", "no_backorder"} & set(yes):
             return "ask"
-        order.closed = True
+        order.closed, order.wood = True, wood
+        for lot, amount in glue_on.items():
+            order.glue[lot] -= amount
         for one in order.jobs:
             worked = [end - start for some in one.times.values() for start, end in some]
-            one.assumed = not any(worked)
-            there = [person for person, some in one.times.items() if some]
-            one.sole = there[0] if len(there) == 1 else None
+            one.assumed = not one.gone and not any(worked)
+            there = {person for person, some in one.times.items() if some} or one.asked
+            one.sole = min(there) if len(there) == 1 else None
         order.at_close, order.closed_at = self.all_times(), now
         order.rates = dict(self.rates)
         order.machine_hours = [self.machine_hours(one) for one in order.jobs]
@@ -261,4 +297,12 @@ class Model(Extra):
         self.stock[order.made] += made
         for lot, amount in order.glue.items():
             self.stock[lot] -= amount
+        if "backorder" in yes and made < order.qty:
+            order.rest = {"qty": order.qty - made, "before": halfway, "glue": glue_on}
+        else:
+            halfway = 0
+        if order.has_dust:
+            first = order.jobs[0]
+            sawn = order.at["dust"] == 0 and not first.gone
+            self.stock["dust"] += first.out - halfway if sawn else made
         return "ok"

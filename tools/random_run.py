@@ -51,11 +51,13 @@ class Run(Factory):
         """A tap somebody could make on what the tablet shows."""
         dice = self.dice
         order = dice.choice([o for o in self.orders if not o.closed] or self.orders)
-        ready = [job for job in order.jobs if not job.done]
+        ready = [job for job in order.jobs if not job.over]
         # Now and then the wrong one: painted before it was sawn is not tried, that is not what a tablet offers first.
         job = ready[0] if ready and dice.random() < 0.85 else dice.choice(order.jobs)
-        if job.place and not order.jobs[0].done:
+        if job.place and not order.jobs[0].over:
             job = order.jobs[0]
+        if job.gone:
+            job = order.jobs[1]
         shown = self.look(tablet, job)
         kinds = ["start"] * 4 + ["pause"] * 3 + ["undo_start", "scrap", "block"]
         kinds += ["component"] * 5 + ["done"] * 3 + ["unblock"] * 2
@@ -66,6 +68,8 @@ class Run(Factory):
         if self.model.blocked and dice.random() < 0.3:
             kind = "unblock"
             job = order.jobs[min(self.model.blocked)]
+            if job.gone:
+                return None
         op = {"kind": kind, "workorder": job.id}
         parts = shown["components"]
         if kind in ("component", "scrap"):
@@ -132,6 +136,14 @@ class Run(Factory):
                 op["result"] = dice.choice(["pass", "pass", "pass", "fail"])
         elif kind == "block":
             op["reason"] = self.reason
+        elif kind == "pause" and dice.random() < 0.3:
+            others = [one for one in shown["running"] if not one["mine"]]
+            if others:
+                op["whose"] = {
+                    "user": others[0]["user"],
+                    "employee": others[0]["employee"],
+                    "person": others[0]["employee" if self.badges else "user"],
+                }
         self.number += 1
         op.update(uid=f"random-{self.seed}-{self.number}", operator=tablet.operator)
         op["at"] = self.now
@@ -155,6 +167,8 @@ class Run(Factory):
             ]
             answer = floor.run(ops)
             self.env.invalidate_all()
+            for order in [order for order in self.orders if order.rest]:
+                self.make_rest(order)
             self.read(answer["workorders"])
             for op, want, result in zip(batch, wanted, answer["results"], strict=True):
                 got = "ok" if result["ok"] else result["code"]
@@ -232,19 +246,27 @@ class Run(Factory):
                 ]
             )
             same(f"stock of {name}", sum(quants.mapped("quantity")), want)
-        # First of all of them: that time is also shared with what these people did on other orders.
+        if self.with_books:
+            self.compare_books(same)
+        for tablet in self.tablets:
+            floor = self.env["pan.shop.floor"].with_user(tablet.user)
+            mine = {card["id"] for card in floor.home(tablet.operator)["mine"]}
+            same(f"My Work of {tablet.person}", mine, self.model.mine(tablet.person))
         for order in self.orders:
-            if order.closed and order.labour is None:
+            if order.closed and not order.cancelled and order.labour is None:
                 self.read_assumed(order, same)
         for order in self.orders:
             record = self.env["mrp.production"].browse(order.id)
-            same(f"{order.name} closed", record.state == "done", order.closed)
+            ended = "cancel" if order.cancelled else "done"
+            same(f"{order.name} closed", record.state == ended, order.closed)
             for job in order.jobs:
                 self.compare_job(order, job, same)
             numbers = record.lot_producing_ids.mapped("name") if order.serial else []
             same(f"{order.name} numbers", sorted(numbers), sorted(order.serials))
             if self.with_cost:
                 self.compare_cost(order, record, same)
+            if order.cancelled:
+                continue
             if order.wood is not None:
                 wood = self.env["stock.move"].browse(order.moves["wood"])
                 same(f"{order.name} wood", wood.quantity, order.wood)
@@ -265,6 +287,13 @@ class Run(Factory):
             lines = lines.filtered(lambda t: t.date_end > t.date_start)
             what = f"{order.name} at {job.place} assumed"
             same(what, bool(lines), True)
+            record = self.env["mrp.workorder"].browse(job.id)
+            seconds = sum((t.date_end - t.date_start).total_seconds() for t in lines)
+            same(
+                f"{what} minutes",
+                abs(seconds / 60 - record.duration_expected) < 0.1,
+                True,
+            )
             sole = self.employees[job.sole].ids if job.sole else []
             same(f"{what} of", lines.pan_employee_id.ids, sole)
             self.model.book(job, [(t.date_start, t.date_end) for t in lines])
@@ -274,6 +303,8 @@ class Run(Factory):
         what = f"{order.name} at {job.place}"
         record = self.env["mrp.workorder"].browse(job.id)
         same(f"{what} done", record.state == "done", job.done)
+        if job.gone or job.order.cancelled:
+            same(f"{what} has nothing to do", record.state == "cancel", not job.done)
         if job.done:
             same(f"{what} made", record.qty_produced, job.made)
             same(f"{what} failed", record.pan_qty_failed, job.failed)
@@ -321,7 +352,7 @@ class Run(Factory):
             near(
                 f"{record.name} at {job.place} people", workorder._pan_labour()[1], want
             )
-        if order.closed:
+        if order.closed and not order.cancelled:
             hours = [
                 workorder.duration_expected / 60
                 if job.assumed
@@ -331,9 +362,72 @@ class Run(Factory):
             machines = sum(
                 h * c.costs_hour for h, c in zip(hours, self.centers, strict=True)
             )
-            made = record.move_finished_ids.filtered(lambda m: m.state == "done")
+            made = record.move_finished_ids.filtered(
+                lambda m: m.state == "done" and m.product_id == record.product_id
+            )
             value = order.wood + machines + order.labour
             near(f"{record.name} value", sum(made.mapped("value")), value)
+
+    def compare_books(self, same):
+        """Every entry balances. What went into work in progress came out of it: a cent at most for every hour that was
+        rounded."""
+        entries = self.env["account.move"].search([("id", ">", self.first_entry)])
+        for entry in entries:
+            total = sum(entry.line_ids.mapped("balance"))
+            same(f"{entry.ref} balance", round(total, 6), 0)
+            same(f"{entry.ref} state", entry.state, "posted")
+        lines = entries.line_ids.filtered(lambda x: x.account_id == self.progress)
+        closed = sum(order.closed and not order.cancelled for order in self.orders)
+        same("work in progress is used", bool(lines), bool(closed))
+        left = sum(lines.mapped("balance"))
+        if abs(left) > 0.02 * closed:
+            same("work in progress", left, 0)
+
+    def office(self):
+        """A planner cancels an order, or puts a time right."""
+        waits = {op["workorder"] for tablet in self.tablets for op in tablet.queue}
+        order = self.dice.choice(self.orders)
+        record = self.env["mrp.production"].browse(order.id)
+        if self.dice.random() < 0.3:
+            if not order.closed and not waits & {job.id for job in order.jobs}:
+                record.action_cancel()
+                self.model.cancel(order, self.now)
+                self.env.invalidate_all()
+                self.log.append(
+                    (
+                        self.now - BEGIN,
+                        0,
+                        {"kind": "cancel", "at": self.now},
+                        "ok",
+                        order.name,
+                    )
+                )
+            return
+        for job in order.jobs:
+            for person, times in job.times.items():
+                rows = record.workorder_ids[job.place].time_ids.filtered(
+                    lambda t, p=person: (
+                        (t.pan_employee_id.id if self.badges else t.user_id.id) == p
+                    )
+                )
+                if job.assumed or len(rows) != 1 or len(times) != 1 or not times[0][1]:
+                    continue
+                start, end = times[0]
+                times[0][1] = start + timedelta(
+                    seconds=(end - start).total_seconds() // 2
+                )
+                rows.date_end = times[0][1]
+                self.env.invalidate_all()
+                self.log.append(
+                    (
+                        self.now - BEGIN,
+                        person,
+                        {"kind": "correct", "at": self.now},
+                        "ok",
+                        job.id,
+                    )
+                )
+                return
 
     def go(self):
         with freeze_time(self.now) as clock:
@@ -346,6 +440,8 @@ class Run(Factory):
                     clock.move_to(self.now)
                     if self.with_cost and self.dice.random() < 0.05:
                         self.raise_cost(self.dice.choice(self.tablets).person)
+                    if self.dice.random() < 0.06:
+                        self.office()
                     if all(order.closed for order in self.orders):
                         break
                     tablet = self.dice.choice(self.tablets)

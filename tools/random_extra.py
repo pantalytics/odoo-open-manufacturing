@@ -30,6 +30,69 @@ class Extra:
         orders = {job.order for job in self.jobs.values()}
         return {n for order in orders for n in [*order.serials, *order.failed_serials]}
 
+    # a backorder of what is halfway
+
+    def halfway(self, order):
+        """How many were sawn and not finished, and what is in them: wood, and glue by lot."""
+        first, last = order.jobs
+        rest = max(order.qty - last.made, 0)
+        halfway = min(max(first.out - last.failed - last.made, 0), rest)
+
+        def inside(what, used, each):
+            if order.at[what] != 0:
+                return 0
+            if first.gone:  # booked at the last one, for what was made there
+                used -= each * (last.made + last.failed)
+            return max(min(halfway * each, used), 0)
+
+        glue, left = {}, inside("glue", sum(order.glue.values()), 1)
+        for lot, amount in reversed(order.glue.items()):
+            if left and amount:
+                glue[lot] = min(left, amount)
+                left -= glue[lot]
+        return halfway, inside("wood", order.wood, 2), glue
+
+    def go_on(self, old, new):
+        """`new` is the backorder of `old`."""
+        rest = old.rest
+        first = new.jobs[0]
+        first.before, first.gone = rest["before"], rest["before"] == rest["qty"]
+        new.glue = dict(reversed(rest["glue"].items()))
+        for before, after in zip(old.jobs, new.jobs, strict=True):
+            after.asked = before.asked
+            if not after.gone:
+                after.checks = {
+                    title: {"state": "none", "turn": 0} for title in before.titles
+                }
+            after.titles = before.titles
+        old.rest = None
+
+    # the office
+
+    def cancel(self, order, now):
+        for job in order.jobs:
+            for person in list(job.times):
+                if time := job.open_time(person):
+                    time[1] = max(now, time[0])
+            job.checks = {
+                title: check
+                for title, check in job.checks.items()
+                if check["state"] != "none"
+            }
+        order.closed = order.cancelled = True
+        order.rates = dict(self.rates)
+
+    def mine(self, person):
+        """My Work: what this person is asked to do, and orders to close."""
+        found = set()
+        for job in self.jobs.values():
+            order = job.order
+            to_close = job.place and all(one.over for one in order.jobs)
+            if person in job.asked and not order.closed and not job.gone:
+                if not job.done or to_close:
+                    found.add(job.id)
+        return found
+
     # quality checks
 
     def show(self, job, steps):
@@ -74,7 +137,8 @@ class Extra:
         }
 
     def labour(self, job, now, worked=None):
-        """Of everybody who worked here: their hours, shared with what else they did at that moment."""
+        """Of everybody who worked here: their hours, shared with what else they did at that moment. When a job was done
+        that nobody timed is not known: its hours are shared with nothing."""
         rates = job.order.rates or self.rates
         worked = worked or self.all_times()
         total = 0
@@ -83,7 +147,7 @@ class Extra:
                 (start, end or now)
                 for other, some in worked.items()
                 for start, end in some.get(person, [])
-                if other is not job
+                if other is not job and not other.assumed and not job.assumed
             ]
             for start, end in times:
                 if not end:
@@ -100,8 +164,8 @@ class Extra:
         """Odoo booked the expected time of a job nobody timed: it is of the only one who was there, if any."""
         person = job.sole
         if person:
-            job.times[person] += [list(time) for time in times]
-            job.order.at_close[job][person] += [list(time) for time in times]
+            for some in (job.times, job.order.at_close[job]):
+                some.setdefault(person, []).extend(list(time) for time in times)
 
     def close_labour(self, order):
         """What people cost at the moment an order was closed: work of later does not change what was booked."""
