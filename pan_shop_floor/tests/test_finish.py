@@ -62,6 +62,49 @@ class TestFinish(ShopFloorCommon):
         self.ok(saw, "done", qty=6, seen=0, yes=["more"])
         self.assertEqual(saw.qty_produced, 6)
 
+    def test_more_than_came_in(self):
+        """The saw counted 3, and there are 4: 4 come into stock."""
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=3, seen=0)
+        self.ok(paint, "done", qty=4, seen=0, yes=["more"])
+        self.assertIn(
+            "4 of 5", self.tap(paint, "close", yes=["consumption"])["message"]
+        )
+        self.ok(paint, "close", yes=["consumption", "no_backorder"])
+        made = self.quant._gather(self.table, self.stock).mapped("quantity")
+        self.assertEqual(sum(made), 4)
+
+    def test_components_of_what_came_in(self):
+        """Painting shows what 3 tables need when 3 were sawn, also after somebody started; and uses that."""
+        order = self._order(self.shelf)
+        saw, paint = order.workorder_ids
+        wood, glue = order.move_raw_ids.sorted(lambda m: m.has_tracking != "none")
+        self.ok(saw, "done", qty=3, seen=0)
+        self.ok(paint, "start")
+        shown = {
+            one["id"]: one for one in self.floor().workorder(paint.id)["components"]
+        }
+        self.assertEqual((shown[wood.id]["used"], shown[wood.id]["picked"]), (6, False))
+        self.assertEqual(shown[glue.id]["needed"], 3)
+        self.ok(paint, "component", move=glue.id, qty=3, seen=0, lot="G1")
+        self.ok(paint, "done", qty=2, failed=1, failed_to="scrap", seen=0)
+        self.assertEqual(wood.quantity, 6)
+
+    def test_nobody_timed_it(self):
+        """Odoo books the expected time when the order is closed. That is not the time of the employee who closes it."""
+        self.company.pan_shop_floor_sign_in = True
+        ann = self.env["hr.employee"].create({"name": "Ann", "barcode": "ANN"})
+        key = self.floor().sign_in(ann.barcode)["pass"]
+        order = self._order()
+        for workorder in order.workorder_ids:
+            workorder.duration_expected = 30
+            self.ok(workorder, "done", qty=5, seen=0, operator=key)
+        self.ok(order.workorder_ids[1], "close", operator=key)
+        times = order.workorder_ids.time_ids
+        self.assertTrue(times)
+        self.assertFalse(times.pan_employee_id)
+
     def test_amounts(self):
         saw = self._order().workorder_ids[0]
         for qty in (None, "5", -1, True, float("nan")):

@@ -58,7 +58,11 @@ class PanShopFloor(models.AbstractModel):
         self._check_lots(workorder)
         self._check_scanned(self._components(workorder), op)
         for move in self._components(workorder):
-            if move.has_tracking == "none" and move.state != "done" and not move.picked:
+            if (
+                move.has_tracking == "none"
+                and move.state != "done"
+                and not self._is_by_hand(move)
+            ):
                 # What was not corrected goes with what is made here, not with what was planned.
                 move._set_quantity_done(
                     move.product_uom.round(
@@ -155,10 +159,15 @@ class PanShopFloor(models.AbstractModel):
         self._check_scanned(
             production.move_raw_ids, op, self._done_here(production.workorder_ids)
         )
+        last = production.workorder_ids.filtered(lambda w: w.state != "cancel")[-1:]
+        if production.product_tracking != "serial" and last.qty_produced:
+            # What came out of the last one is there, also when an earlier one counted less: Odoo takes the least.
+            production.qty_producing = last.qty_produced
         yes = self._yes(op)
         if production.consumption != "strict" and self._only_failed(production):
             yes.add("consumption")
-        context = {"skip_redirection": True}
+        # Odoo books the expected time of a work order that has none: that is not the time of who closes it.
+        context = {"skip_redirection": True, "pan_employee_id": False}
         if "consumption" in yes:
             self._check_may_differ(production)
             context["skip_consumption"] = True
@@ -194,7 +203,10 @@ class PanShopFloor(models.AbstractModel):
             )
             right = sum(
                 move.product_uom._compute_quantity(
-                    self._needed(move), product.uom_id, round=False
+                    (production.qty_producing + self._failed_with(move))
+                    * move.unit_factor,
+                    product.uom_id,
+                    round=False,
                 )
                 for move in moves
             )

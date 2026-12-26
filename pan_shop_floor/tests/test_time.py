@@ -97,6 +97,16 @@ class TestTime(ShopFloorCommon):
         self.ok(self.saw, "start")
         self.assertIn(loss.id, [r["id"] for r in self.floor().reasons()])
 
+    def test_late_block_with_a_colleague_on_two_orders(self):
+        """The block of ten minutes ago ends the first; what was started after it goes on until the block arrives."""
+        second = self._order().workorder_ids[0]
+        self.ok(self.saw, "start", user=self.operator_2, age=1200)
+        self.ok(second, "start", user=self.operator_2, age=300, yes=["both"])
+        reason = self.env.ref("mrp.block_reason1").id
+        self.ok(self.saw, "block", reason=reason, age=600)
+        self.assertAlmostEqual(self.saw.duration, 10, delta=0.2)
+        self.assertAlmostEqual(second.duration, 5, delta=0.2)
+
     def test_sent_twice(self):
         self.ok(self.saw, "start", uid="one")
         self.ok(self.saw, "pause", uid="two")

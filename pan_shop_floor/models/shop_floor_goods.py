@@ -133,6 +133,7 @@ class PanShopFloor(models.AbstractModel):
             .filtered(lambda quant: quant.lot_id == lot)
             .mapped("quantity")
         )
+        there = max(there - self._scanned_elsewhere(lot, move), 0)
         there = move.product_id.uom_id._compute_quantity(there, move.product_uom)
         if move.product_uom.compare(qty, there) > 0:
             raise Ask(
@@ -144,6 +145,20 @@ class PanShopFloor(models.AbstractModel):
                 ),
                 [{"key": "stock", "label": self.env._("Use Anyway")}],
             )
+
+    @api.model
+    def _scanned_elsewhere(self, lot, moves):
+        """What was scanned for another order is in that one, though it leaves the stock when that is closed."""
+        lines = self.env["stock.move.line"].search(
+            [
+                ("lot_id", "=", lot.id),
+                ("location_id", "child_of", moves.location_id.ids),
+                ("picked", "=", True),
+                ("state", "not in", ("done", "cancel")),
+                ("move_id", "not in", moves.ids),
+            ]
+        )
+        return sum(lines.mapped("quantity_product_uom"))
 
     @api.model
     def _use_lot(self, move, lot, lines, qty):
@@ -286,7 +301,18 @@ class PanShopFloor(models.AbstractModel):
             )
         if lot:
             self._take_out(moves, lot, scrap)
+        of_lot = production.move_raw_ids.move_line_ids.filtered(
+            lambda x: lot and x.lot_id == lot and x.picked
+        )
+        done = of_lot.filtered(lambda x: x.state == "done")
+        scanned = [(line.move_id, line.quantity) for line in of_lot - done]
         scrap.do_scrap()
+        # Odoo takes the whole lot for not used now, and may give it to others. What is left of it is still in the
+        # product.
+        done.picked = True
+        for move, left in scanned:
+            lines = move.move_line_ids.filtered(lambda x: x.lot_id == lot)
+            self._use_lot(move, lot, lines, left)
 
     @api.model
     def _take_out(self, moves, lot, scrap):
@@ -294,9 +320,11 @@ class PanShopFloor(models.AbstractModel):
         there = scrap.with_context(
             location=scrap.location_id.id, lot_id=lot.id, strict=True
         ).product_id.qty_available
-        left = there - scrap.product_uom_id._compute_quantity(
+        scrapped = scrap.product_uom_id._compute_quantity(
             scrap.scrap_qty, scrap.product_id.uom_id
         )
+        moves = moves.filtered(lambda m: m.product_id == lot.product_id)
+        left = there - scrapped - self._scanned_elsewhere(lot, moves)
         for line in moves.move_line_ids.filtered(
             lambda x: x.lot_id == lot and x.picked and x.state != "done"
         ):

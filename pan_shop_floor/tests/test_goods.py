@@ -161,6 +161,25 @@ class TestGoods(ShopFloorCommon):
         self.assertEqual(sorted(move.move_line_ids.lot_id.mapped("name")), ["P2", "P3"])
         self.assertEqual([self._left(self.pump, lot) for lot in serials], [1, 1, 0, 0])
 
+    def test_scrap_of_a_lot_that_was_scanned(self):
+        """The rest of the lot stays scanned; what another order scanned of it is not there twice."""
+        first, second = self._order(self.chair), self._order(self.chair)
+        saw, move = first.workorder_ids[0], first.move_raw_ids
+        self.ok(saw, "component", move=move.id, qty=5, seen=0, lot="G1")
+        self.ok(saw, "scrap", product=self.glue.id, lot="G1", qty=2)
+        self.assertEqual(self._payload(saw)["components"][0]["used"], 5)
+        self.ok(saw, "scrap", product=self.glue.id, lot="G1", qty=4)
+        self.assertEqual(self._payload(saw)["components"][0]["used"], 4, "4 are left")
+        ask = self.tap(
+            second.workorder_ids[0],
+            "component",
+            move=second.move_raw_ids.id,
+            qty=1,
+            seen=0,
+            lot="G1",
+        )
+        self.assertEqual(ask["options"][0]["key"], "stock", "4 are in the other order")
+
     def test_a_component_without_its_lot(self):
         order = self._order(self.chair)
         saw = order.workorder_ids[0]
@@ -177,7 +196,7 @@ class TestGoods(ShopFloorCommon):
         shown = self._payload(paint)["components"]
         self.assertEqual([one["id"] for one in shown], (wood | glue).ids)
         self.ok(saw, "done", qty=4, seen=0)
-        self.ok(paint, "component", move=wood.id, qty=9, seen=10)
+        self.ok(paint, "component", move=wood.id, qty=9, seen=8)
         self.assertEqual(self.tap(paint, "done", qty=4, seen=0)["code"], "ask")
         self.ok(paint, "component", move=glue.id, qty=4, seen=0, lot="G2")
         self.ok(paint, "done", qty=4, seen=0)

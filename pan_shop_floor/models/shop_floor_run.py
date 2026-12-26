@@ -350,14 +350,15 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _cut_times(self, times, employee, age):
         """Odoo closed these now, and split off what is above the expected duration; it was over `age` seconds ago.
-        Per person: who started after that has worked, and keeps the time."""
+        Per person and work order: who started after that has worked, and keeps the time."""
         if age < 1:
             return
         at = fields.Datetime.now() - timedelta(seconds=round(age))
         people = {}
         for time in times.sorted(lambda t: (t.date_start, t.id)):
-            people.setdefault(tuple(self._person(time).items()), []).append(time)
-        for person, rows in people.items():
+            person = tuple(self._person(time).items())
+            people.setdefault((person, time.workorder_id.id), []).append(time)
+        for (person, _workorder), rows in people.items():
             if rows[0].date_start >= at:
                 # Of who tapped it is a start in the same second, not one after it.
                 if self._is_own(dict(person), employee):

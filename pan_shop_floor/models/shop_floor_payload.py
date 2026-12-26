@@ -109,7 +109,7 @@ class PanShopFloor(models.AbstractModel):
         """What is, or by default will be, consumed."""
         if move.state == "done":
             return move.quantity
-        if move.has_tracking != "none" or move.picked:
+        if move.has_tracking != "none" or self._is_by_hand(move):
             return sum(
                 line.product_uom_id._compute_quantity(line.quantity, move.product_uom)
                 for line in move.move_line_ids
@@ -118,26 +118,44 @@ class PanShopFloor(models.AbstractModel):
         return self._needed(move)
 
     @api.model
+    def _is_by_hand(self, move):
+        """Somebody said how much. Odoo also picks by itself, what it expects at that moment."""
+        return move.picked and move.manual_consumption
+
+    @api.model
+    def _is_used(self, move):
+        return self._is_by_hand(move) or self._place(move).state == "done"
+
+    @api.model
     def _needed(self, move):
-        """For what is made now, not for the whole order."""
+        """For what is made where it is consumed, good or not; before that is known, for what there is to make."""
         production = move.raw_material_production_id
-        qty = production.product_qty
-        if production.qty_producing:
-            # What failed took its components too.
-            qty = max(
-                production.qty_producing,
-                min(production.qty_producing + self._failed_with(move), qty),
+        place = self._place(move)
+        qty = place.qty_produced + place.pan_qty_failed
+        if not qty:
+            # Not more than came out of the work orders before it.
+            before = place.blocked_by_workorder_ids.filtered(
+                lambda w: w.state == "done"
             )
+            made = [w.qty_produced + w.qty_reported_from_previous_wo for w in before]
+            qty = min([production.product_qty, *made])
         return move.product_uom.round(
-            (qty - production.qty_produced) * move.unit_factor
+            max(qty - production.qty_produced, 0) * move.unit_factor
         )
+
+    @api.model
+    def _place(self, move):
+        """The work order that consumes it."""
+        orders = move.raw_material_production_id.workorder_ids
+        active = orders.filtered(lambda w: w.state != "cancel")
+        return move.workorder_id if move.workorder_id in active else active[-1:]
 
     @api.model
     def _failed_with(self, move):
         """How many failed with this component in them: where it is consumed, and after that."""
         orders = move.raw_material_production_id.workorder_ids
         active = orders.filtered(lambda w: w.state != "cancel")
-        place = move.workorder_id if move.workorder_id in active else active[-1:]
+        place = self._place(move)
         after = active[active.ids.index(place.id) :] if place else active
         return sum(after.mapped("pan_qty_failed"))
 
@@ -152,7 +170,8 @@ class PanShopFloor(models.AbstractModel):
             "unit": move.product_uom.name,
             "needed": self._needed(move),
             "used": self._used(move),
-            "picked": move.picked,
+            "picked": move.picked
+            and (move.has_tracking != "none" or self._is_used(move)),
             "tracking": move.has_tracking,
             "done": move.state == "done",
             "scrapped": self._scrapped(move),
