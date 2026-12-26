@@ -74,11 +74,12 @@ class Extra:
             for person in list(job.times):
                 if time := job.open_time(person):
                     time[1] = max(now, time[0])
-            job.checks = {
-                title: check
-                for title, check in job.checks.items()
-                if check["state"] != "none"
-            }
+            # What was not answered is gone; the answer before it stays.
+            for title, check in list(job.checks.items()):
+                if check["state"] == "none":
+                    check["state"] = check.get("last")
+                    if not check["state"]:
+                        del job.checks[title]
         order.closed = order.cancelled = True
         order.rates = dict(self.rates)
 
@@ -125,7 +126,7 @@ class Extra:
             return why
         if order.closed or check["state"] == "none":
             return "error"
-        check.update(state="none", turn=check["turn"] + 1)
+        check.update(state="none", turn=check["turn"] + 1, last=check["state"])
         return "ok"
 
     # what people cost

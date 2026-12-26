@@ -159,6 +159,7 @@ class TestSteps(ShopFloorCommon):
             rest = order.production_group_id.production_ids - order
             saw, paint = rest.workorder_ids
             self.assertEqual(saw.state, state)
+            self.assertEqual(rest.pan_check_ids.mapped("title"), steps)
             self.assertEqual([s["title"] for s in self._steps(saw)], steps)
             self.assertFalse(self._steps(paint))
             if steps:

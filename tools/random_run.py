@@ -313,6 +313,8 @@ class Run(Factory):
             steps = {
                 step["title"]: step["state"]
                 for step in self.env["pan.shop.floor"]._steps(record)
+                if step["title"]
+                in job.titles  # of the next one too, once that is cancelled
             }
             wanted = {title: check["state"] for title, check in checks}
             same(f"{what} checks", steps, wanted)
