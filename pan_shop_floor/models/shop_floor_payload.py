@@ -133,12 +133,14 @@ class PanShopFloor(models.AbstractModel):
         production = move.raw_material_production_id
         place = self._place(move)
         qty = place.qty_produced + place.pan_qty_failed
-        if not qty:
+        if qty:
+            qty += place.qty_reported_from_previous_wo
+        else:
             # Not more than came out of the work orders before it.
             before = place.blocked_by_workorder_ids.filtered(
                 lambda w: w.state == "done"
             )
-            made = [w.qty_produced + w.qty_reported_from_previous_wo for w in before]
+            made = [w._pan_qty_out() for w in before]
             qty = min([production.product_qty, *made])
         return move.product_uom.round(
             max(qty - production.qty_produced, 0) * move.unit_factor

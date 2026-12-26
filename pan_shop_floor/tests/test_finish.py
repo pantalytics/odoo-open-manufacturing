@@ -170,11 +170,10 @@ class TestFinish(ShopFloorCommon):
         self.ok(saw, "component", move=order.move_raw_ids.id, qty=20, seen=10)
         self.ok(saw, "done", qty=5, seen=0)
         self.ok(paint, "done", qty=3, seen=0)
-        self.assertEqual(self.tap(paint, "close")["options"][0]["key"], "consumption")
-        self.assertEqual(
-            self.tap(paint, "close", yes=["consumption"])["options"][0]["key"],
-            "backorder",
-        )
+        self.assertEqual(self.tap(paint, "close")["options"][0]["key"], "backorder")
+        ask = self.tap(paint, "close", yes=["backorder"])
+        self.assertEqual(ask["options"][0]["key"], "consumption")
+        self.assertIn("16 instead of 6", ask["message"], "4 go on with what was sawn")
         self.ok(paint, "close", yes=["consumption", "backorder"])
         self.assertEqual(order.state, "done")
 
@@ -255,3 +254,102 @@ class TestFinish(ShopFloorCommon):
         self.ok(paint, "close", yes=["backorder"])
         self.assertEqual(order.state, "done")
         self.assertFalse(order.production_group_id.production_ids - order)
+
+
+@tagged("post_install", "-at_install")
+class TestHalfway(ShopFloorCommon):
+    """A backorder when the work orders are not equally far."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.lamp = cls.env["product.product"].create(
+            {"name": "Lamp", "is_storable": True}
+        )
+        cls._bom(cls.lamp, [(cls.wood, 2), (cls.glue, 1)])
+
+    def _rest(self, order):
+        rest = order.production_group_id.production_ids.filtered(
+            lambda o: o.state not in ("done", "cancel")
+        )
+        self.assertEqual(len(rest), 1)
+        return rest, *rest.workorder_ids
+
+    def _glue(self, order):
+        return order.move_raw_ids.filtered(lambda m: m.product_id == self.glue)
+
+    def _in_stock(self, product):
+        return sum(self.quant._gather(product, self.stock).mapped("quantity"))
+
+    def test_all_sawn_and_not_all_painted(self):
+        """The 2 that were sawn go on: their wood and glue once, and nothing to saw."""
+        order = self._order(self.lamp)
+        saw, paint = order.workorder_ids
+        glue = self._glue(order)
+        self.ok(saw, "component", move=glue.id, lot="G1", qty=3, seen=0)
+        self.ok(saw, "component", move=glue.id, lot="G2", qty=2, seen=0)
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=3, seen=0)
+        ask = self.tap(paint, "close")
+        self.assertEqual(ask["options"][0]["key"], "backorder", "and nothing else")
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(self._in_stock(self.wood), 1000 - 6)
+        self.assertEqual(self._glue(order).lot_ids.mapped("name"), ["G1"])
+        rest, saw, paint = self._rest(order)
+        self.assertEqual((saw.state, paint.state), ("cancel", "ready"))
+        shown = self.floor().workorder(paint.id)
+        self.assertEqual(shown["qty"], 2)
+        self.assertEqual({c["used"] for c in shown["components"]}, {4, 2})
+        self.ok(paint, "done", qty=1, seen=0)
+        self.ok(paint, "close", yes=["backorder"])
+        rest, saw, paint = self._rest(order)
+        self.ok(paint, "done", qty=1, seen=0)
+        self.ok(paint, "close")
+        self.assertEqual(rest.state, "done")
+        self.assertEqual(self._in_stock(self.lamp), 5)
+        self.assertEqual(self._in_stock(self.wood), 1000 - 10)
+        self.assertEqual(self._in_stock(self.glue), 20 - 5)
+
+    def test_one_waits_between_them(self):
+        """3 of 5 sawn and 2 painted: 2 to saw, 3 to paint."""
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=3, seen=0)
+        self.ok(paint, "done", qty=2, seen=0)
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(self._in_stock(self.wood), 1000 - 4)
+        rest, saw, paint = self._rest(order)
+        self.assertEqual(self.floor().workorder(saw.id)["qty"], 2)
+        self.ok(saw, "done", qty=2, seen=0)
+        self.assertEqual(self.floor().workorder(paint.id)["qty"], 3)
+        self.ok(paint, "done", qty=3, seen=0)
+        self.ok(paint, "close")
+        self.assertEqual(self._in_stock(self.table), 5)
+        self.assertEqual(self._in_stock(self.wood), 1000 - 10)
+
+    def test_no_backorder_of_what_is_halfway(self):
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=3, seen=0)
+        ask = self.tap(paint, "close", yes=["no_backorder"])
+        self.assertIn("10 instead of 6", ask["message"])
+        self.ok(paint, "close", yes=["no_backorder", "consumption"])
+        self.assertEqual(self._in_stock(self.wood), 1000 - 10)
+
+    def test_failed_after_it_was_sawn(self):
+        """What failed at painting has to be sawn again: Odoo leaves sawing out of the backorder."""
+        order = self._order()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=2, failed=2, seen=0)
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(self._in_stock(self.wood), 1000 - 8, "one goes on")
+        rest, saw, paint = self._rest(order)
+        self.assertEqual((rest.product_qty, saw.state), (3, "ready"))
+        self.assertEqual(self.floor().workorder(saw.id)["qty"], 2)
+        self.ok(saw, "done", qty=2, seen=0)
+        self.ok(paint, "done", qty=3, seen=0)
+        self.ok(paint, "close")
+        self.assertEqual(self._in_stock(self.table), 5)
+        self.assertEqual(self._in_stock(self.wood), 1000 - 14)

@@ -64,12 +64,8 @@ class PanShopFloor(models.AbstractModel):
                 and not self._is_by_hand(move)
             ):
                 # What was not corrected goes with what is made here, not with what was planned.
-                move._set_quantity_done(
-                    move.product_uom.round(
-                        (workorder.qty_produced + workorder.pan_qty_failed)
-                        * move.unit_factor
-                    )
-                )
+                made = workorder._pan_qty_out() + workorder.pan_qty_failed
+                move._set_quantity_done(move.product_uom.round(made * move.unit_factor))
                 move.picked = True
         self._set_byproducts(workorder)
         times = self._open_times(workorder)
@@ -92,7 +88,7 @@ class PanShopFloor(models.AbstractModel):
         )
         for move in moves:
             move._set_quantity_done(
-                move.product_uom.round(workorder.qty_produced * move.unit_factor)
+                move.product_uom.round(workorder._pan_qty_out() * move.unit_factor)
             )
         moves.picked = True
 
@@ -192,6 +188,13 @@ class PanShopFloor(models.AbstractModel):
             # What came out of the last one is there, also when an earlier one counted less: Odoo takes the least.
             production.qty_producing = last.qty_produced
         yes = self._yes(op)
+        scanned = []
+        if self._halfway_moves(production):
+            # First of all: what is halfway goes on in the backorder, or it was used for nothing.
+            if not yes & {"backorder", "no_backorder"}:
+                self._ask_backorder(production, last.qty_produced)
+            if "backorder" in yes:
+                scanned = self._take_along(production)
         if production.consumption != "strict" and self._only_failed(production):
             yes.add("consumption")
         # Odoo books the expected time of a work order that has none: that is not the time of who closes it.
@@ -208,10 +211,12 @@ class PanShopFloor(models.AbstractModel):
             context["mo_ids_to_backorder"] = (
                 production.ids if "backorder" in yes and left > 0 else []
             )
+        others = production.production_group_id.production_ids
         answer = production.with_context(**context).button_mark_done()
         if production.state != "done":
             self._ask_for(production, answer)
             raise Refused("error", self.env._("%s is not closed.", production.name))
+        self._put_along(production.production_group_id.production_ids - others, scanned)
 
     @api.model
     def _done_here(self, workorders):
@@ -276,16 +281,6 @@ class PanShopFloor(models.AbstractModel):
                 [{"key": "consumption", "label": self.env._("Confirm")}],
             )
         if dialog == "mrp.production.backorder":
-            raise Ask(
-                self.env._(
-                    "%(made)s of %(asked)s made.",
-                    made=f"{production.qty_producing:g}",
-                    asked=f"{production.product_qty:g} {production.product_uom_id.name}",
-                ),
-                [
-                    {"key": "backorder", "label": self.env._("Create Backorder")},
-                    {"key": "no_backorder", "label": self.env._("No Backorder")},
-                ],
-            )
+            self._ask_backorder(production, production.qty_producing)
         if production.product_tracking != "none" and not production.lot_producing_ids:
             raise Refused("lot", self.env._("Enter the lot or serial number."))

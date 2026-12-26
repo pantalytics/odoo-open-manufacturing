@@ -145,3 +145,25 @@ class TestSteps(ShopFloorCommon):
         alert = self.env["pan.quality.alert"].search([("workorder_id", "=", saw.id)])
         self.assertEqual((alert.title, alert.product_id), ("Crack", self.table))
         self.refused("error", saw, "alert", title="x", picture="eHg=")
+
+    def test_backorder_of_what_was_sawn(self):
+        """The steps of sawing were done for all five: painting the last two does not ask them again. What failed after it
+        is sawn again, with its steps."""
+        for failed, state, steps in ((0, "cancel", []), (1, "ready", ["Length"])):
+            order = self._order()
+            saw, paint = order.workorder_ids
+            self.ok(saw, "step", step=self._steps(saw)[0]["id"], measure=10)
+            self.ok(saw, "done", qty=5, seen=0)
+            self.ok(paint, "done", qty=3, failed=failed, seen=0)
+            self.ok(paint, "close", yes=["backorder"])
+            rest = order.production_group_id.production_ids - order
+            saw, paint = rest.workorder_ids
+            self.assertEqual(saw.state, state)
+            self.assertEqual([s["title"] for s in self._steps(saw)], steps)
+            self.assertFalse(self._steps(paint))
+            if steps:
+                self.ok(saw, "step", step=self._steps(saw)[0]["id"], measure=10)
+                self.ok(saw, "done", qty=1, seen=0)
+            self.ok(paint, "done", qty=2, seen=0)
+            self.ok(paint, "close")
+            self.assertEqual(rest.state, "done")

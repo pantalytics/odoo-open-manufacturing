@@ -38,6 +38,11 @@ class MrpWorkorder(models.Model):
                     )
                 )
 
+    def _pan_qty_out(self):
+        """How many good ones came out of it, with those of the order this one is a backorder of."""
+        self.ensure_one()
+        return self.qty_produced + self.qty_reported_from_previous_wo
+
     def _pan_not_allowed(self):
         """Who is assigned here and cannot work at this work center."""
         self.ensure_one()

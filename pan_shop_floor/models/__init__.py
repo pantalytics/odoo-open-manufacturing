@@ -5,6 +5,7 @@ from . import shop_floor_payload
 from . import shop_floor_mine
 from . import shop_floor_run
 from . import shop_floor_finish
+from . import shop_floor_rest
 from . import shop_floor_goods
 from . import mrp_production
 from . import mrp_workcenter

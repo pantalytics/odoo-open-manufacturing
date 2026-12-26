@@ -32,6 +32,8 @@ class MrpProduction(models.Model):
         for point in points:
             plan += self._pan_plan_point(point, {"workorder_id": False})
         for workorder in self.workorder_ids:
+            if workorder.qty_reported_from_previous_wo >= workorder.qty_production > 0:
+                continue  # all of it was made, and checked, in the order this one is a backorder of
             for point in workorder.operation_id.sudo().pan_point_ids:
                 if point.frequency != "on_demand":
                     plan += self._pan_plan_point(point, {"workorder_id": workorder.id})

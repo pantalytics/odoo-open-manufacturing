@@ -249,12 +249,13 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _asked(self, workorder):
         """How many this work order has to make: not more than came out of the ones before it."""
-        asked = workorder.qty_production - workorder.qty_reported_from_previous_wo
+        there = workorder.qty_reported_from_previous_wo
+        asked = workorder.qty_production - there
         before = workorder.blocked_by_workorder_ids.filtered(
             lambda w: w.state == "done"
         )
         return workorder.product_uom_id.round(
-            min([asked, *before.mapped("qty_produced")])
+            min([asked, *(max(w._pan_qty_out() - there, 0) for w in before)])
         )
 
     @api.model
