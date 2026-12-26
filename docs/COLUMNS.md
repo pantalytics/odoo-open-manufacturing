@@ -1,0 +1,142 @@
+# Where Enterprise's data goes
+
+Every stored column of Enterprise 19.0's Quality, Shop Floor and PLM, and its place here. Names were read from a test database, not from code.
+Nothing loads them yet: that is for Migrate, and this page is what it works from.
+
+"Odoo's" means Community keeps the column itself. Messages, followers, activities and ratings (`message_ids`, `website_message_ids`,
+`message_follower_ids`, `activity_ids`, `rating_ids`) are Odoo's records with another model name: they move along with their record. The teams and types of a
+team or change here have no messages of their own (`message_ids` on `quality.alert.team`, `mrp.eco.type`): not kept, those are followers of a mail alias.
+
+## Quality
+
+### quality.point to `pan.quality.point`
+
+| Enterprise | Here |
+|---|---|
+| `active` `company_id` `name` `title` `sequence` `team_id` `user_id` `note` `reason` | The same name |
+| `picking_type_ids` `product_ids` `product_category_ids` `failure_location_ids` `failure_message` `check_ids` | The same name |
+| `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name |
+| `test_type_id` | `test_type`: instructions, pass_fail, measure, picture. Register production, consumed or by-products, print label: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet and worksheet: instructions, with the file attached |
+| `measure_on` | `measure_on`: operation, product, move_line is per lot or line |
+| `measure_frequency_type` | `frequency` |
+| `measure_frequency_value` | `frequency_percentage` |
+| `measure_frequency_unit_value` `measure_frequency_unit` | `frequency_count` `frequency_unit` |
+| `testing_percentage_within_lot` | `sample_percentage` |
+| `operation_id` | `operation_id` (with Manufacturing) |
+| `component_id` | Not kept: which component a step registers. Components are on the shop floor's own list |
+| `worksheet_document` | An attachment on the control point |
+| `test_report_type` | Not kept: print label as a step is not built |
+| `spreadsheet_template_id` | Not kept: Community has no spreadsheets to open it with |
+| none | `must_pass` comes in off: a failed check does not block in Enterprise |
+
+### quality.check to `pan.quality.check`
+
+| Enterprise | Here |
+|---|---|
+| `name` `title` `company_id` `team_id` `user_id` `control_date` `point_id` `picking_id` `product_id` `note` `additional_note` `picture` `measure` `alert_ids` `failure_location_id` `move_line_id` | The same name |
+| `quality_state` | `state` |
+| `test_type_id` `measure_on` | As on the control point; `measure_on` is not kept on the check, its product and line say it |
+| `measure_success` | `state`; for a measure the server judges again only when it is answered again |
+| `lot_ids` `lot_line_id` | `lot_name`: one lot per check. More lots on one check: all names, with a comma |
+| `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); passed and failed go in `additional_note` when both are there |
+| `production_id` `workorder_id` | The same name (with Manufacturing) |
+| `employee_id` | `employee_id` (with the shop floor) |
+| `component_id` `move_id` `finished_product_sequence` | Not kept: how the tablet of Enterprise split a registration. What was consumed and made is in Odoo's stock moves |
+| `next_check_id` `previous_check_id` | Not kept: the order comes from `sequence` of the control point and then the id |
+| `is_deleted` | A deleted step comes in as passed with the note "Deleted" when its order is closed; on an open order it is left out |
+| `worksheet_document` | An attachment on the check |
+| `spreadsheet_id` `spreadsheet_template_id` | Not kept, as above; the result in `state` is |
+
+### quality.alert to `pan.quality.alert`
+
+| Enterprise | Here |
+|---|---|
+| `name` `title` `company_id` `team_id` `user_id` `stage_id` `reason_id` `tag_ids` `priority` `partner_id` `product_id` `picking_id` `check_id` `lot_ids` `description` `date_assign` `date_close` | The same name |
+| `action_corrective` `action_preventive` | `corrective_action` `preventive_action` |
+| `product_tmpl_id` | `product_id` when the product has one variant, else a line in `description` |
+| `production_id` `workorder_id` `workcenter_id` | The same name (with Manufacturing) |
+| `email_cc` | Not kept: there is no mail alias. The address is in the messages |
+
+### The rest of Quality
+
+| Enterprise | Here |
+|---|---|
+| `quality.alert.stage` `name` `sequence` `done` `team_ids`; `folded` | `pan.quality.alert.stage`, the same; `fold` |
+| `quality.alert.team` `name` `sequence` `color` `company_id` | `pan.quality.team`, the same |
+| `quality.alert.team` `alias_id` | Not kept: no mail alias. Said in the report of the migration when it had an address |
+| `quality.reason` `name`; `quality.tag` `name` `color` | `pan.quality.reason`; `pan.quality.tag` |
+| `quality.point.test_type` `name` `technical_name` `active` | Not a table here: the types are fixed |
+| `quality.check.wizard` `check_ids` `current_check_id` `failure_location_id` `qty_failed` | A screen that was open, no data |
+| `quality.check.spreadsheet` and `quality.spreadsheet.template`: `name` `company_id` `check_cell` `spreadsheet_binary_data` `spreadsheet_snapshot` `spreadsheet_revision_ids` `thumbnail` | Not kept: a separate download, as with other Enterprise spreadsheets |
+| `stock.picking` `check_ids` `quality_alert_ids` | `pan_check_ids` `pan_alert_ids` |
+| `stock.move.line` `check_ids` | The other side of `move_line_id` |
+| `mrp.production` `check_ids` `quality_alert_ids` | `pan_check_ids` `pan_alert_ids` |
+| Groups `group_quality_user` `group_quality_manager` | `pan_quality.group_user` `pan_quality.group_manager` |
+
+## Shop floor
+
+| Enterprise | Here |
+|---|---|
+| `mrp.workcenter` `employee_ids` | `pan_employee_ids` |
+| `mrp.workcenter` `employee_costs_hour` | Not kept: no costs per employee. Odoo's own cost per hour of the work center stays |
+| `mrp.workcenter.productivity` `employee_id` | `pan_employee_id` |
+| `mrp.workcenter.productivity` `employee_cost` | Not kept, as above. What was posted is in the accounting entries |
+| `mrp.workorder` `employee_ids` | Who is working now: the open time lines |
+| `mrp.workorder` `employee_assigned_ids` | Not kept: planning a person on a work order is not built |
+| `mrp.workorder` `employee_costs_hour` | Not kept, as above |
+| `mrp.workorder` `check_ids` `quality_alert_ids` | `pan_check_ids`, and `workorder_id` of the alert |
+| `mrp.workorder` `quality_point_ids` | The control points of its operation |
+| `mrp.workorder` `current_quality_check_id` `allow_producing_quantity_change` `worksheet_page` | What a tablet had open, no data |
+| `mrp.routing.workcenter` `quality_point_ids` | `pan_point_ids` |
+| `mrp.routing.workcenter` `employee_ratio` | Not kept: only used for costs per employee |
+| `mrp.production` `log_note` | A message on the manufacturing order |
+| `mrp.bom` `activity_ids` | Not kept: Community's bill of materials has no activities. Open ones are named in the report of the migration |
+| `mrp_production.additional.workorder` `name` `production_id` `workcenter_id` `date_start` `duration_expected` `blocked_by_workorder_id` `employee_assigned_ids` | A screen that was open, no data |
+| `propose.change` `title` `comment` `note` `picture` `change_type` `step_id` `workorder_id` | A screen that was open, no data. A proposal that was sent is an engineering change |
+| `stock.move` `check_id` `move_line_ids_picked` | Not kept, as `component_id`; the second is computed from Odoo's `picked` |
+| `stock.picking.type` `auto_close_production` `prefill_shop_floor_lots` | Not kept: closing always asks, and lots are never filled in without a scan or a choice |
+| `res.config.settings` `group_mrp_wo_shop_floor` `group_mrp_wo_tablet_timer` `wo_shop_floor_maximum_card_count` | A screen, no data. The first is the setting Operators Sign In when employees were used; the others have no counterpart: time always runs, and the list shows 100 |
+| Groups `group_mrp_wo_tablet_timer` `group_mrp_wo_shop_floor` | Not kept: Manufacturing's own user group opens the shop floor |
+
+## Engineering changes
+
+### mrp.eco to `pan.plm.change`
+
+| Enterprise | Here |
+|---|---|
+| `active` `name` `color` `company_id` `note` `priority` `product_tmpl_id` `bom_id` `new_bom_id` `production_id` `stage_id` `tag_ids` `type_id` `user_id` `approval_ids` `effectivity_date` | The same name |
+| `type` | `apply_on`: bill of materials or product only |
+| `state` | `state`: confirmed is To Do, progress is In Progress, done is Applied. Rebase and conflict are In Progress: here that is worked out from the versions (`has_conflict`) |
+| `effectivity` | `effectivity`: asap is when applied, date is on a date |
+| `current_bom_id` | Not kept: the version that is used now, always worked out |
+| `will_update_version` | Not kept: a version of a bill of materials always gets the next number here |
+| `kanban_state` | Not kept as a field: whether it can go on follows from the approvals. A blocked one gets a message |
+| `document_ids` `displayed_image_id` | Attachments of the change; documents of a product are not versioned here |
+| `email_cc` | Not kept: no mail alias. The address is in the messages |
+| `bom_change_ids` `bom_change_ids_on_line` `bom_change_ids_on_byproduct` `routing_change_ids` | `line_ids`, worked out from the two versions |
+| `bom_rebase_ids` `previous_change_ids` | `conflict_line_ids`, worked out |
+
+### The rest of PLM
+
+| Enterprise | Here |
+|---|---|
+| `mrp.eco.approval` `eco_id` `user_id` `approval_date` `approval_template_id` | `pan.plm.approval` `change_id` `user_id` `date` `role_id` |
+| `mrp.eco.approval` `status` `is_approved` `is_rejected` `is_closed` | `answer`: approved or rejected. Comment and none: no answer |
+| `mrp.eco.approval.template` `name` `sequence` `stage_id` `user_ids` | `pan.plm.role`, the same |
+| `mrp.eco.approval.template` `approval_type` | `is_required`: on for mandatory, off for optional and comment |
+| `mrp.eco.bom.change` `eco_id` `rebase_id` `eco_rebase_id` `change_type` `product_id` `bom_line_id` `byproduct_id` `old_product_qty` `new_product_qty` `upd_product_qty` `old_uom_id` `new_uom_id` `old_operation_id` `new_operation_id` `conflict` | `pan.plm.change.line`, worked out again from the versions for open changes. Of an applied change the rows are written over as text (`name` `old_value` `new_value`): the versions can be edited since |
+| `mrp.eco.routing.change` `eco_id` `change_type` `operation_id` `workcenter_id` `upd_time_cycle_manual` `upd_time_mode` `upd_time_mode_batch` | The same |
+| `mrp.eco.stage` `name` `sequence` `description` `type_ids`; `folded`; `allow_apply_change`; `final_stage`; `approval_template_ids` | `pan.plm.stage`: the same; `fold`; `allow_apply`; `is_final`; `role_ids` |
+| `mrp.eco.stage` `approval_roles` `is_blocking` | Worked out from the roles |
+| `mrp.eco.stage` `legend_blocked` `legend_done` `legend_normal` | Not kept, as `kanban_state` |
+| `mrp.eco.tag` `name` `color`; `mrp.eco.type` `name` `sequence` `color` `stage_ids` | `pan.plm.tag`; `pan.plm.type` |
+| `mrp.eco.type` `alias_id` | Not kept: no mail alias. Said in the report of the migration when it had an address |
+| `mrp.bom` `active` | Odoo's |
+| `mrp.bom` `version` `previous_bom_id` `eco_ids` | `pan_version` `pan_previous_bom_id` `pan_change_ids` |
+| `product.template` `version` `eco_ids` | `pan_version` `pan_change_ids` |
+| `mrp.production` `eco_ids` | `pan_change_ids` |
+| `product.document` `origin_attachment_id` | Not kept: which file a document of a new version was copied from |
+| Groups `group_plm_user` `group_plm_manager` | `pan_plm.group_user` `pan_plm.group_manager` |
+
+`sale_mrp_renting` and `stock_barcode_mrp` add no columns. The empty lines in the list (models a module extends without a stored
+column) have nothing to move.

@@ -1,0 +1,67 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_shop_floor_quality
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 13:17+0000\n"
+"PO-Revision-Date: 2026-12-26 13:17+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_shop_floor_quality
+#. odoo-python
+#: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
+msgid "%(step)s was done already, by %(name)s."
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-python
+#: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
+msgid "%s was checked again in the meantime."
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__id
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__employee_id
+msgid "Operator"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#: model:ir.model,name:pan_shop_floor_quality.model_pan_quality_check
+msgid "Quality Check"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-python
+#: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
+msgid "Say what is wrong."
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#: model:ir.model,name:pan_shop_floor_quality.model_pan_shop_floor
+msgid "Shop Floor"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-python
+#: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
+msgid "This step is not there any more."
+msgstr ""

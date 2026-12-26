@@ -23,6 +23,7 @@
                     <field name="note" nolabel="1" invisible="not note or phase == 'failed'" />
                     <div class="alert alert-danger" role="alert" invisible="phase != 'failed'">
                         <strong>Failed</strong>
+                        <span invisible="test_type != 'measure'">: <field name="measure" readonly="1" class="oe_inline" options="{'hide_trailing_zeros': True}" /> <field name="norm_unit" class="oe_inline" /></span>
                         <field name="failure_message" nolabel="1" invisible="not failure_message" />
                     </div>
                     <group invisible="phase == 'failed'">

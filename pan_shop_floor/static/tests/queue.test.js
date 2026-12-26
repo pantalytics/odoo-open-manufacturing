@@ -4,7 +4,7 @@ import { ConnectionLostError } from "@web/core/network/rpc";
 import { makeUid, TapQueue } from "@pan_shop_floor/core/queue";
 import { missing, withWaiting } from "@pan_shop_floor/core/overlay";
 
-describe.tags("headless", "pan_shop_floor");
+describe.current.tags("headless");
 
 /** A device's storage, and a server that can be away or refuse. */
 class Store {

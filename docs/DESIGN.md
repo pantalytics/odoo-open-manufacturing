@@ -90,6 +90,17 @@ test. Here that is several control points, shown one after the other.
 23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible.
 24. A change can also be for the product only, without a bill of materials.
 25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person; the stage decides who is named.
+26. What this version was copied from is kept per line. Up to Date does not merge: the new version still has its own values, and what changed shows them against the
+    current one again. So a change of somebody else can be undone by applying, but not unseen, and the approvals start again.
+27. An engineer writes only the new version of a change in progress, with its lines, by-products, operations and quality steps. Manufacturing managers keep all their rights.
+28. The version of a bill of materials counts up by itself. The version of the product goes up with it, and with a change for the product only.
+
+**Smaller ones, found while building**
+29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.
+30. The components follow the amount made. A difference with the bill of materials is asked at Close Production, before the backorder.
+31. A tablet with Operators Sign In needs a badge for an employee without a PIN. An employee who left, or whose pass ran out, signs in again.
+32. The control points of an operation are managed by manufacturing managers too; all others only by quality managers.
+33. Deleting a work order does not delete its checks. They move to the manufacturing order.
 
 ## Not built
 

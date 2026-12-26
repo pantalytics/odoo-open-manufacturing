@@ -116,6 +116,8 @@ class PanPlmSnapshot(models.AbstractModel):
         if field.type == "float":
             shown = f"{value:.6f}".rstrip("0").rstrip(".")
             return [float(shown), shown]
+        if field.type == "integer":
+            return [value, str(value)]
         if field.type == "boolean":
             return [value, "✓" if value else ""]
         if field.type == "html":
