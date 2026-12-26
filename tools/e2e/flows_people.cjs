@@ -7,7 +7,7 @@ const ASSIGNED = "[name=pan_assigned_employee_ids]";
 
 module.exports = async ({f, shot}) => {
     const s = f.admin;
-    const planner = await f.person("planner", "mrp.group_mrp_manager");
+    const planner = await f.person("foreman", "mrp.group_mrp_manager");
     const people = {};
     for (const [name, user] of [["Olga", f.operator], ["Omar", f.operator2]]) {
         people[name] = await s.create("hr.employee", {name: `${name} ${RUN}`, user_id: user.id, hourly_cost: 30});
