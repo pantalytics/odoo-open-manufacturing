@@ -83,6 +83,7 @@ class PanQualityDocument(models.AbstractModel):
                 continue
             checks = document.pan_check_ids
             needed = Check
+            touched = False
             for point, product, line, lot, extra in document._pan_plan():
                 found = document._pan_find_check(
                     checks, point, product, line, lot, extra
@@ -95,6 +96,10 @@ class PanQualityDocument(models.AbstractModel):
                     if line is not None and todo:
                         todo.lot_name = lot
                 elif point._is_due(document, product):
+                    if not touched:
+                        # Two screens that open at the same moment do not both make it.
+                        document._pan_touch()
+                        touched = True
                     made = Check.create(
                         {
                             **point._check_values(),
