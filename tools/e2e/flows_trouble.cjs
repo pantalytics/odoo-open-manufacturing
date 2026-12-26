@@ -103,13 +103,16 @@ module.exports = async ({f, shot}) => {
         await u.order(workorders[0]);
         await s.call("mrp.production", "action_cancel", [[id]]);
         await u.press("start");
+        await page.waitForSelector(".o_pan_floor_refused");
         await u.booked();
         await page.waitForTimeout(500);
         const told = (await u.refused()).length;
         await page.reload();
         await page.waitForSelector(".o_pan_floor_refused");
         await page.click(".o_pan_floor_refused button");
-        return told === 1 && (await u.refused()).length === 0;
+        await page.waitForTimeout(200);
+        const left = await u.refused();
+        return (told === 1 && !left.length) || `${told} told, left: ${left.join()}`;
     });
     await check("N07", "another login on the tablet: shown, not sent in the wrong name", async () => {
         const {workorders} = await shelf();
@@ -154,6 +157,7 @@ module.exports = async ({f, shot}) => {
         });
         await u.press("scrap");
         await page.click(".o_pan_floor_sheet .btn-light.btn-lg");
+        await page.waitForSelector(".o_pan_floor_sheet button[name=confirm]");
         await page.evaluate(() => {
             const button = document.querySelector(".o_pan_floor_sheet button[name=confirm]");
             for (let tap = 0; tap < 10; tap++) {
