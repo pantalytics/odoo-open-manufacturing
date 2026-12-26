@@ -109,6 +109,33 @@ class TestGoods(ShopFloorCommon):
         other = self._order(self.pump, 1).workorder_ids[1]
         self.refused("lot", other, "lot", name="S1")
 
+    def test_serial_number_by_mistake(self):
+        """Taken off again, it can still be the number of another one."""
+        one, two = (self._order(self.pump, 1).workorder_ids for _n in range(2))
+        self.ok(one[0], "lot", name="S1")
+        self.refused("lot", two[0], "lot", name="S1")
+        self.ok(one[0], "lot", name="S1", remove=True)
+        self.ok(two[0], "lot", name="S1")
+        # A number that was in stock, or that the office made before the order, stays.
+        old = self.env["stock.lot"].create({"name": "S2", "product_id": self.pump.id})
+        self.quant._update_available_quantity(self.pump, self.stock, 1, lot_id=old)
+        one.production_id.lot_producing_ids = old
+        self.ok(one[0], "lot", name="S2", remove=True)
+        self.assertTrue(old.exists())
+
+    def test_serial_number_taken_off_after_done(self):
+        """Every work order is done, then a number goes: the order does not close with one less."""
+        saw, paint = self._order(self.pump, 2).workorder_ids
+        self.ok(saw, "done", qty=2, seen=0)
+        self.ok(paint, "lot", generate=True)
+        self.ok(paint, "done", qty=2, seen=0)
+        name = paint.production_id.lot_producing_ids[0].name
+        self.ok(paint, "lot", name=name, remove=True)
+        self.refused("lot", paint, "close")
+        self.ok(paint, "lot", name=name)
+        self.ok(paint, "close")
+        self.assertEqual(paint.production_id.qty_produced, 2)
+
     def test_scrap(self):
         order = self._order()
         saw = order.workorder_ids[0]

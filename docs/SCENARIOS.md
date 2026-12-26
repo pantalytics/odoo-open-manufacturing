@@ -71,6 +71,13 @@ leaves over it. The last column says how each was run:
 | F17 | Operator | Signs out, time still runs | Asked: pause or keep running | must | unit, browser F17 |
 | F19 | Operator | Bill of materials that does not say at which operation a component is used | It is at the last work order | must | unit, random |
 | F20 | Owner | Installs it on an empty database and opens it | New Work Center on the empty screen, and work orders are on | must | unit, `tools/e2e/walk.cjs` |
+| F21 | Planner | Assigns somebody who is not allowed at the work center, or changes the work center after it | Refused with the name; taken off with a note on the order | must | unit, browser F27 |
+| F22 | Owner | Counts what people cost at a work center | In the cost report, the value of the product and the labour entry, once; two people at once count twice and the machine once | must | unit, random, browser F22 |
+| F23 | Owner | Gives somebody a raise, or corrects time after an order was closed | The closed order keeps its cost per hour; the report follows the corrected time | must | unit, random |
+| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo | must | unit, browser F22 |
+| F25 | Operator | Types a wrong serial number and takes it off | It can be used for the piece it belongs to | must | unit, random |
+| F26 | Operator | Everything is done, then a step is asked again or a serial number taken off | The order does not close before it is right | must | unit, random |
+| F27 | Planner | Assigns people from the work order, its list, and the order | On the tablet it is on top under My Work for them, over all work centers; somebody else can still take it | must | unit, browser F27 |
 
 ## What goes wrong on the shop floor
 
@@ -124,4 +131,4 @@ leaves over it. The last column says how each was run:
 - iPad Safari. Only Chromium ran; the queue uses the browser's own storage, which Safari clears after 7 days without a visit.
 - A factory of real size. The list shows what runs and the first 100 other work orders of a work center; search finds the rest.
 - Data that comes from Enterprise: nothing loads it yet ([COLUMNS.md](COLUMNS.md) says where it goes).
-- Accounting (`mrp_account`) next to the shop floor: the time is booked with Odoo's own records, the cost of it was not looked at.
+- The labour entry with a chart of accounts of a real company. It was tried with accounts of a test.

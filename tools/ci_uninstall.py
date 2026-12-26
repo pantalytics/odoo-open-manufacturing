@@ -81,11 +81,18 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
             result = floor.run([{**op, "age": 0, **values}])["results"][0]
             assert result["ok"], result
 
+        person = env["hr.employee"].create({"name": "CI", "user_id": env.uid})
+        center.pan_employee_ids = workorder.pan_assigned_employee_ids = person
+        if "pan_shop_floor_cost" in names:
+            person.hourly_cost, center.pan_employee_cost = 30, True
         tap("start")
         for step in floor.workorder(workorder.id)["steps"]:
             tap("step", step=step["id"], result="pass")
         tap("done", qty=2, seen=0)
         assert workorder.state == "done"
+        if "pan_shop_floor_cost" in names:
+            tap("close")
+            assert workorder.pan_employee_costs_hour == 30
 
 env.cr.commit()
 kept = [

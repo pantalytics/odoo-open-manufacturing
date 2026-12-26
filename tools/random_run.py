@@ -4,7 +4,9 @@
 
 Two people, each at a tablet that loses its network now and then: taps wait there and arrive later, in batches; a batch is
 sent twice when the answer was lost. The clock is ours. The model says of every tap whether it is taken, asked about or
-refused, and in the end what every order made, consumed and scrapped, how long everybody worked, and what is in stock.
+refused, and in the end what every order made, consumed and scrapped, how long everybody worked, what that cost, and what is
+in stock. Components have lots or serial numbers, and so have some products. With pan_shop_floor_quality there are quality
+checks, with pan_shop_floor_cost people have an hourly cost that changes now and then.
 
     SEEDS=0-9 STEPS=60 odoo shell -d DATABASE --no-http <tools/random_run.py
 
@@ -20,21 +22,14 @@ from datetime import datetime, timedelta
 from freezegun import freeze_time
 
 sys.path.insert(0, os.environ.get("TOOLS", "tools"))
-from random_model import Model, Order, Wrong  # noqa: E402
+from random_factory import Factory  # noqa: E402
+from random_model import Wrong  # noqa: E402
 
 BEGIN = datetime(2026, 3, 2, 6, 0, 0)
 ATONCE = 10
 
 
-class Tablet:
-    """One person at a tablet: what it showed last, and what waits to be sent."""
-
-    def __init__(self, person, user, operator=None):
-        self.person, self.user, self.operator = person, user, operator
-        self.queue, self.seen, self.offline = [], {}, False
-
-
-class Run:
+class Run(Factory):
     def __init__(self, env, seed, steps):
         self.env, self.seed, self.steps = env, seed, steps
         self.dice = random.Random(seed)
@@ -43,94 +38,13 @@ class Run:
         self.log, self.taken = [], {}
         self.answers = {}
 
-    # the factory
-
-    def build(self):
-        env, dice = self.env, self.dice
-        self.house = env["stock.warehouse"].search(
-            [("company_id", "=", env.company.id)], limit=1
-        )
-        self.stock = self.house.lot_stock_id
-        # Seeds in turn: a login each, or badges at one login.
-        env.company.pan_shop_floor_sign_in = badges = self.seed % 2 == 1
-        users = env["res.users"]
-        for name in ("Ann", "Bob"):
-            users |= users.create(
-                {
-                    "name": name,
-                    "login": f"random-{name}",
-                    "group_ids": [(4, env.ref("mrp.group_mrp_user").id)],
-                }
-            )
-        self.tablets = [Tablet(user.id, user) for user in users]
-        if badges:
-            self.tablets = []
-            for name in ("Ann", "Bob"):
-                employee = env["hr.employee"].create(
-                    {"name": name, "barcode": f"RANDOM{name}"}
-                )
-                floor = env["pan.shop.floor"].with_user(users[0])
-                key = floor.sign_in(employee.barcode)["pass"]
-                self.tablets.append(Tablet(employee.id, users[0], key))
-        self.badges = badges
-        centers = env["mrp.workcenter"].create([{"name": "Saw"}, {"name": "Paint"}])
-        self.reason = env["pan.shop.floor"].reasons()[0]["id"]
-        Product = env["product.product"].create
-        self.wood = Product({"name": "Wood", "is_storable": True})
-        self.glue = Product({"name": "Glue", "is_storable": True, "tracking": "lot"})
-        self.lots = env["stock.lot"].create(
-            [{"name": f"G{n}", "product_id": self.glue.id} for n in range(3)]
-        )
-        stock = {"wood": 200, "table": 0}
-        env["stock.quant"]._update_available_quantity(self.wood, self.stock, 200)
-        for lot in self.lots:
-            stock[lot.name] = dice.randint(3, 12)
-            env["stock.quant"]._update_available_quantity(
-                self.glue, self.stock, stock[lot.name], lot_id=lot
-            )
-        self.model = Model(stock)
-        self.table = Product({"name": "Table", "is_storable": True})
-        self.orders = []
-        for _n in range(dice.randint(2, 4)):
-            # None: the bill of materials does not say at which operation, as Odoo makes it.
-            wood_at, glue_at = dice.choice([0, 1, None]), dice.choice([0, 1, None])
-            bom = env["mrp.bom"].create(
-                {
-                    "product_tmpl_id": self.table.product_tmpl_id.id,
-                    "consumption": "warning",
-                    "operation_ids": [
-                        (0, 0, {"name": center.name, "workcenter_id": center.id})
-                        for center in centers
-                    ],
-                    "bom_line_ids": [
-                        (0, 0, {"product_id": self.wood.id, "product_qty": 2}),
-                        (0, 0, {"product_id": self.glue.id, "product_qty": 1}),
-                    ],
-                }
-            )
-            for line, place in zip(bom.bom_line_ids, (wood_at, glue_at), strict=True):
-                line.operation_id = (
-                    bom.operation_ids[place] if place is not None else False
-                )
-            record = env["mrp.production"].create(
-                {
-                    "product_id": self.table.id,
-                    "bom_id": bom.id,
-                    "product_qty": dice.randint(1, 6),
-                }
-            )
-            record.action_confirm()
-            record.action_assign()
-            order = Order(record, wood_at, glue_at)
-            self.orders.append(order)
-            self.model.add(order)
-
     # the tablets
 
     def look(self, tablet, job):
         if job.id not in tablet.seen or not tablet.offline:
             floor = self.env["pan.shop.floor"].with_user(tablet.user)
-            tablet.seen[job.id] = floor.workorder(job.id, tablet.operator)
+            tablet.seen[job.id] = shown = floor.workorder(job.id, tablet.operator)
+            self.model.show(job, shown["steps"])
         return tablet.seen[job.id]
 
     def make(self, tablet):
@@ -146,6 +60,8 @@ class Run:
         kinds = ["start"] * 4 + ["pause"] * 3 + ["undo_start", "scrap", "block"]
         kinds += ["component"] * 5 + ["done"] * 3 + ["unblock"] * 2
         kinds += ["close"] * (20 if not ready else 0)
+        kinds += ["lot"] * (6 if order.serial else 0)
+        kinds += ["step"] * (12 if job.checks else 0) + ["again"] * bool(job.checks)
         kind = dice.choice(kinds)
         if self.model.blocked and dice.random() < 0.3:
             kind = "unblock"
@@ -157,9 +73,11 @@ class Run:
                 return None
             part = dice.choice(parts)
             lot = dice.choice(self.lots.mapped("name"))
-            has_lots = part["tracking"] == "lot"
+            has_lots = part["tracking"] != "none"
+            numbers = part["tracking"] == "serial"
             if kind == "scrap":
-                op.update(product=part["product_id"], qty=dice.randint(1, 3))
+                most = 1 if numbers and dice.random() < 0.8 else 3
+                op.update(product=part["product_id"], qty=dice.randint(1, most))
                 if has_lots:
                     op["lot"] = lot
             else:
@@ -184,13 +102,34 @@ class Run:
                     seen=waits[-1] if waits else seen,
                     qty=dice.choice([need, need, need, dice.randint(0, need + 2)]),
                 )
+                if numbers:
+                    op["qty"] = dice.choice([1] * 8 + [0, 2])
         elif kind == "done":
             asked = max(int(shown["qty"]), 0)
             failed = dice.choice([0, 0, 0, dice.randint(1, 2)])
             made = dice.choice([asked, asked, dice.randint(0, asked + 1)])
+            there = shown["lots"]
+            if order.serial and job.place and dice.random() < 0.8:
+                made = len(there)
             op.update(qty=max(made - failed, 0), seen=shown["made"])
             if failed:
                 op.update(failed=failed, failed_to="scrap")
+                if there and dice.random() < 0.8:
+                    op["failed_lots"] = dice.sample(there, min(failed, len(there)))
+        elif kind == "lot":
+            if dice.random() < 0.3:
+                op["generate"] = True
+            elif shown["lots"] and dice.random() < 0.3:
+                op.update(name=dice.choice(shown["lots"]), remove=True)
+            else:
+                op["name"] = f"S{dice.randint(1, 12)}"
+        elif kind in ("step", "again"):
+            step = dice.choice(shown["steps"])
+            op["step"] = step["id"]
+            if kind == "step" and step["type"] == "measure":
+                op["measure"] = dice.choice([9, 10, 11, 10.5, 12, 8.9])
+            elif kind == "step":
+                op["result"] = dice.choice(["pass", "pass", "pass", "fail"])
         elif kind == "block":
             op["reason"] = self.reason
         self.number += 1
@@ -216,6 +155,7 @@ class Run:
             ]
             answer = floor.run(ops)
             self.env.invalidate_all()
+            self.read(answer["workorders"])
             for op, want, result in zip(batch, wanted, answer["results"], strict=True):
                 got = "ok" if result["ok"] else result["code"]
                 self.log.append((self.now - BEGIN, tablet.person, op, got, result))
@@ -234,6 +174,17 @@ class Run:
             for op, result in zip(batch, answer["results"], strict=True):
                 if not result["ok"] and result["code"] == "ask":
                     self.reply(tablet, op, result)
+
+    def read(self, workorders):
+        """What only the server knows: the numbers it gave its checks, and those it made up."""
+        for shown in workorders:
+            job = self.model.jobs[shown["id"]]
+            self.model.show(job, shown["steps"])
+            serials = job.order.serials
+            new = [name for name in shown["lots"] if name not in serials]
+            if None in serials and serials.count(None) == len(new):
+                known = [name for name in serials if name]
+                job.order.serials = known + new
 
     def reply(self, tablet, op, result):
         keys = [option["key"] for option in result["options"]]
@@ -255,6 +206,8 @@ class Run:
             "SELECT id, state, qty_produced, pan_qty_failed FROM mrp_workorder WHERE production_id IN %s ORDER BY id",
             """SELECT t.id, t.date_start, t.date_end FROM mrp_workcenter_productivity t
                 JOIN mrp_workorder w ON w.id = t.workorder_id WHERE w.production_id IN %s ORDER BY t.id""",
+            """SELECT p.id, l.stock_lot_id FROM mrp_production p JOIN mrp_production_stock_lot_rel l
+                ON l.mrp_production_id = p.id WHERE p.id IN %s ORDER BY 1, 2""",
             """SELECT l.id, l.quantity, l.picked, l.lot_id FROM stock_move_line l JOIN stock_move m ON m.id = l.move_id
                 WHERE m.raw_material_production_id IN %s ORDER BY l.id""",
             "SELECT id, scrap_qty FROM stock_scrap WHERE production_id IN %s ORDER BY id",
@@ -269,7 +222,7 @@ class Run:
                 raise Wrong(f"{what}: {got} instead of {want}")
 
         for name, want in self.model.stock.items():
-            product = {"wood": self.wood, "table": self.table}.get(name, self.glue)
+            product = getattr(self, name, self.glue)
             lot = self.lots.filtered(lambda one, name=name: one.name == name)
             quants = self.env["stock.quant"].search(
                 [
@@ -282,8 +235,14 @@ class Run:
         for order in self.orders:
             record = self.env["mrp.production"].browse(order.id)
             same(f"{order.name} closed", record.state == "done", order.closed)
+            if order.closed and order.labour is None:
+                self.read_assumed(order, same)
             for job in order.jobs:
                 self.compare_job(order, job, same)
+            numbers = record.lot_producing_ids.mapped("name") if order.serial else []
+            same(f"{order.name} numbers", sorted(numbers), sorted(order.serials))
+            if self.with_cost:
+                self.compare_cost(order, record, same)
             if order.wood is not None:
                 wood = self.env["stock.move"].browse(order.moves["wood"])
                 same(f"{order.name} wood", wood.quantity, order.wood)
@@ -295,6 +254,20 @@ class Run:
             want = {lot: amount for lot, amount in order.glue.items() if amount}
             same(f"{order.name} glue", {k: v for k, v in glue.items() if v}, want)
 
+    def read_assumed(self, order, same):
+        """When Odoo says the time was that nobody booked, and of whom. It is never of who closed the order."""
+        for job in order.jobs:
+            if not job.assumed:
+                continue
+            lines = self.env["mrp.workorder"].browse(job.id).time_ids
+            lines = lines.filtered(lambda t: t.date_end > t.date_start)
+            what = f"{order.name} at {job.place} assumed"
+            same(what, bool(lines), True)
+            sole = self.employees[job.sole].ids if job.sole else []
+            same(f"{what} of", lines.pan_employee_id.ids, sole)
+            self.model.book(job, [(t.date_start, t.date_end) for t in lines])
+        order.labour = self.model.close_labour(order)
+
     def compare_job(self, order, job, same):
         what = f"{order.name} at {job.place}"
         record = self.env["mrp.workorder"].browse(job.id)
@@ -302,15 +275,20 @@ class Run:
         if job.done:
             same(f"{what} made", record.qty_produced, job.made)
             same(f"{what} failed", record.pan_qty_failed, job.failed)
+        checks = job.checks.items()
+        if checks:
+            steps = {
+                step["title"]: step["state"]
+                for step in self.env["pan.shop.floor"]._steps(record)
+            }
+            wanted = {title: check["state"] for title, check in checks}
+            same(f"{what} checks", steps, wanted)
         rows = {}
         for time in record.time_ids:
             person = time.pan_employee_id.id if self.badges else time.user_id.id
             rows.setdefault(person, []).append((time.date_start, time.date_end or None))
         if job.assumed:
-            # Of a login that is nobody's work, and never of the employee who closed the order.
-            same(
-                f"{what} assumed", bool(rows.pop(False, None)) or not self.badges, True
-            )
+            rows.pop(False, None)  # of nobody
             if not self.badges:
                 return
         for person in {*rows, *job.times}:
@@ -329,6 +307,32 @@ class Run:
                 if any(a[1] > b[0] for a, b in zip(ends, ends[1:], strict=False)):
                     raise Wrong(f"{what}: a minute counts twice for {person}")
 
+    def compare_cost(self, order, record, same):
+        """Of every work order what people cost, and of what was made the value: the wood, the machines and the people."""
+
+        def near(what, got, want):
+            if abs(got - want) > 0.02:
+                same(what, got, want)
+
+        for job, workorder in zip(order.jobs, record.workorder_ids, strict=True):
+            want = self.model.labour(job, self.now)
+            near(
+                f"{record.name} at {job.place} people", workorder._pan_labour()[1], want
+            )
+        if order.closed:
+            hours = [
+                workorder.duration_expected / 60
+                if job.assumed
+                else order.machine_hours[job.place]
+                for job, workorder in zip(order.jobs, record.workorder_ids, strict=True)
+            ]
+            machines = sum(
+                h * c.costs_hour for h, c in zip(hours, self.centers, strict=True)
+            )
+            made = record.move_finished_ids.filtered(lambda m: m.state == "done")
+            value = order.wood + machines + order.labour
+            near(f"{record.name} value", sum(made.mapped("value")), value)
+
     def go(self):
         with freeze_time(self.now) as clock:
             self.build()
@@ -338,6 +342,8 @@ class Run:
                         seconds=self.dice.choice([0, 1, 5, 40, 90, 300, 1200])
                     )
                     clock.move_to(self.now)
+                    if self.with_cost and self.dice.random() < 0.05:
+                        self.raise_cost(self.dice.choice(self.tablets).person)
                     if all(order.closed for order in self.orders):
                         break
                     tablet = self.dice.choice(self.tablets)

@@ -25,6 +25,7 @@ A company takes only what it needs. The modules marked "by itself" install when 
 | `pan_quality_mrp` | The same on manufacturing orders and work orders, by itself | `pan_quality`, `mrp` |
 | `pan_shop_floor` | The operator's screen | `mrp`, `hr`, `barcodes` |
 | `pan_shop_floor_quality` | Checks and instructions as steps on that screen, by itself | `pan_shop_floor`, `pan_quality_mrp` |
+| `pan_shop_floor_cost` | What people cost in the cost of an order, by itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
 
@@ -115,11 +116,47 @@ test. Here that is several control points, shown one after the other.
 33. Deleting a work order does not delete its checks. They move to the manufacturing order.
 34. A second Start asks: pause the other order, or work on both. A start by mistake can be undone within 2 minutes.
 35. A bill of materials of a kit that open sales orders still have to deliver cannot be replaced: Odoo works out what was delivered from it. It is said at Start, and refused at Apply.
+    That stays so: letting it through changes what old orders say was delivered and invoiced.
 36. Installing Shop Floor turns on Work Orders; uninstalling leaves it on.
+37. Scrapping more than there is stays refused on the tablet: it would put stock below zero from a place where nobody can look why. The message says what to do: count it in Inventory
+    first, then scrap it here.
+38. A serial number that was typed by mistake and taken off is free again. One that failed, was ever in stock, or existed before the order, stays.
+39. A step can be asked again, and a serial number taken off, after Done. Close Production looks at both once more.
+
+**Assigning people**
+40. Two fields, two meanings. Allowed Operators, on the work center, is who can; empty is everybody. Assigned, on the work order, is who is asked to. Somebody who can and is not assigned
+    can still take the work: the tablet puts it lower, under Other Work Orders.
+41. My Work is on top for who signed in: what is assigned to them, over all work centers, also when it is not in the first 100.
+42. Only somebody who can work at the work center can be assigned. When the work center of an order or the Allowed Operators change, who cannot any more is taken off, with a note on the order.
+43. A backorder keeps who is assigned. A duplicate does not.
+
+**What people cost**
+44. A choice on the work center, Employee Cost: beside its own cost per hour, the hours of who worked count at the Hourly Cost of Employees. Odoo's own methods add it up, so the cost
+    report, the value of the product and the labour entry have the same amount, once.
+45. The machine counts once however many people are at it; two people at once are two hours in an hour. One person at two work orders at once is half an hour on each.
+46. While an order is open its cost follows the Hourly Cost. When it closes or is cancelled the cost per hour is kept on the time lines and the work order: a raise, or the choice on the work
+    center, changes no closed order. Time corrected after that changes the report, and not the booked value; that is how Odoo does it with the cost of the work center.
+47. Time without an operator has no cost of people. When nobody timed a work order, Odoo books the expected time at closing: that is of the only one who worked or was assigned, else of nobody.
+    An operation that is costed at its expected time takes who worked, else the average of who is assigned, else of who is allowed.
+48. **Who sees it is as in Odoo: officers of Employees.** The cost per hour is on no screen or RPC for others, and for them the cost report of an order is without the people. What is left
+    is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
+    The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
 
 ## Not built
 
-Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, costs per employee, mail aliases for alerts and changes.
+Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, mail aliases for alerts and changes.
+
+## Known differences
+
+What a user of Enterprise can run into. The number is the decision above.
+
+| What | Here | Instead |
+|---|---|---|
+| A change on a kit with open sales orders | Refused, said at Start (35) | Deliver and invoice those first, or make a new product |
+| Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
+| A cost per hour for all people at a work center | The Hourly Cost of each employee (44) | Give the employees that cost |
+| How many people an operation takes, in its planned cost | Not there: the cost of a bill of materials is without people | Put it in the cost per hour of the work center |
+| The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 
 ## Rules
 

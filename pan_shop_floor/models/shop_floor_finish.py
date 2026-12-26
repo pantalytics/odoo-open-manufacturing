@@ -156,10 +156,20 @@ class PanShopFloor(models.AbstractModel):
             )
         if self._steps_todo(workorder):
             raise Refused("steps", self.env._("There are steps to do."))
+        # Somebody can do a step again after Done.
+        steps = production.workorder_ids.filtered(self._steps_todo)
+        if steps:
+            raise Refused(
+                "steps",
+                self.env._("Steps to do: %s", ", ".join(steps.mapped("display_name"))),
+            )
+        last = production.workorder_ids.filtered(lambda w: w.state != "cancel")[-1:]
+        if production.product_tracking == "serial":
+            # They can be changed after Done, too.
+            self._check_lots(last)
         self._check_scanned(
             production.move_raw_ids, op, self._done_here(production.workorder_ids)
         )
-        last = production.workorder_ids.filtered(lambda w: w.state != "cancel")[-1:]
         if production.product_tracking != "serial" and last.qty_produced:
             # What came out of the last one is there, also when an earlier one counted less: Odoo takes the least.
             production.qty_producing = last.qty_produced

@@ -65,6 +65,20 @@ class TestSteps(ShopFloorCommon):
         self.ok(saw, "step", step=again, measure=10)
         self.ok(saw, "done", qty=5, seen=0)
 
+    def test_step_again_after_done(self):
+        """Every work order is done, then a step is asked again: the order waits for it."""
+        saw, paint = self._order().workorder_ids
+        step = self._steps(saw)[0]["id"]
+        self.ok(saw, "step", step=step, measure=10)
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=5, seen=0)
+        self.ok(saw, "again", step=step)
+        said = self.refused("steps", paint, "close")
+        self.assertIn(saw.name, said)
+        self.ok(saw, "step", step=self._steps(saw)[0]["id"], measure=10)
+        self.ok(paint, "close")
+        self.assertEqual(paint.production_id.state, "done")
+
     def test_answered_by_somebody_else(self):
         saw = self._order().workorder_ids[0]
         step = self._steps(saw)[0]["id"]

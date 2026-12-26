@@ -213,6 +213,7 @@ class PanShopFloor(models.AbstractModel):
         same = lots.filtered(lambda lot: lot.name == name)
         if op.get("remove"):
             production.lot_producing_ids = [Command.unlink(lot.id) for lot in same]
+            self._forget_lots(production, same)
             return None
         if same:
             raise Refused("lot", self.env._("%s is there already.", name))
@@ -248,6 +249,24 @@ class PanShopFloor(models.AbstractModel):
         else:
             production.lot_producing_ids = [Command.link(lot.id)]
         return None
+
+    @api.model
+    def _forget_lots(self, production, lots):
+        """A serial number that was entered by mistake is free again. One that failed, or was used, is not."""
+        lots = lots.sudo().filtered(
+            lambda lot: (
+                production.product_tracking == "serial"
+                and lot.create_date >= production.create_date
+            )
+        )
+        for model, field in (
+            ("stock.move.line", "lot_id"),
+            ("stock.quant", "lot_id"),
+            ("mrp.production", "lot_producing_ids"),
+        ):
+            used = self.env[model].sudo().search([(field, "in", lots.ids)])
+            lots -= used[field]
+        lots.unlink()
 
     @api.model
     def _generate_lots(self, production):

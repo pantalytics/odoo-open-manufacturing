@@ -4,6 +4,8 @@
 
 from datetime import timedelta
 
+from random_extra import Extra
+
 LATE, UNDO = 60, 120
 
 
@@ -19,6 +21,8 @@ class Job:
         self.done = False
         self.made = self.failed = 0
         self.times = {}  # person: [[start, end or None]]
+        self.checks = {}  # title: how it is answered, and the how manieth it is
+        self.sole = None
         self.assumed = False  # nobody timed it: Odoo books the expected time when the order is closed
 
     def open_time(self, person):
@@ -26,30 +30,37 @@ class Job:
 
 
 class Order:
-    """A manufacturing order as it should be: wood without lots, 2 a piece; glue with lots, 1 a piece."""
+    """A manufacturing order as it should be: wood without lots, 2 a piece; glue with lots or serial numbers, 1 a
+    piece. What is made can have serial numbers."""
 
-    def __init__(self, record, wood_at, glue_at):
+    def __init__(self, record, wood_at, glue_at, made="table"):
         self.id, self.name, self.qty = record.id, record.name, int(record.product_qty)
         self.at = {"wood": wood_at, "glue": glue_at}
+        self.made, self.serial = made, made == "clock"
+        self.serials, self.failed_serials = [], []
         self.jobs = [Job(self, n, w) for n, w in enumerate(record.workorder_ids)]
         moves = record.move_raw_ids
         self.moves = {
             "wood": moves.filtered(lambda m: m.has_tracking == "none").id,
-            "glue": moves.filtered(lambda m: m.has_tracking == "lot").id,
+            "glue": moves.filtered(lambda m: m.has_tracking != "none").id,
         }
         self.wood = None  # as somebody set it, or Done did
         self.glue = {}  # lot: amount scanned
         self.closed = False
+        self.rates = None  # what people cost when it was closed
+        self.labour = None
 
     def job_of(self, component):
         return self.jobs[1 if self.at[component] is None else self.at[component]]
 
 
-class Model:
+class Model(Extra):
     """What has to happen."""
 
-    def __init__(self, stock):
-        self.stock = dict(stock)
+    def __init__(self, stock, rates, serial_glue=False):
+        self.stock, self.rates = dict(stock), rates
+        self.serial_glue = serial_glue
+        self.steps = {}  # by the number of the server
         self.blocked = set()
         self.jobs = {}
 
@@ -159,6 +170,8 @@ class Model:
         lot = op["lot"]
         if op["seen"] != order.glue.get(lot, 0):
             return "changed"
+        if self.serial_glue and op["qty"] > 1:
+            return "number"
         if op["qty"] > self.left(order, lot):
             return "ask"
         order.glue[lot] = op["qty"]
@@ -169,6 +182,8 @@ class Model:
         used = sum(order.glue.values()) if op.get("lot") else order.wood
         if order.closed and not used:
             return "gone"  # the order was closed without it
+        if op.get("lot") and self.serial_glue and op["qty"] != 1:
+            return "number"
         if op["qty"] > self.stock[what]:
             return "stock"
         self.stock[what] -= op["qty"]
@@ -180,16 +195,25 @@ class Model:
         if why := self.closed(job):
             return why
         made, failed, yes = op["qty"], op.get("failed", 0), op.get("yes", [])
+        if any(check["state"] != "pass" for check in job.checks.values()):
+            return "steps"
+        bad = [name for name in op.get("failed_lots", []) if name in order.serials]
+        if bad and len(bad) != failed:
+            return "lot"
         first = order.jobs[0]
         asked = min(order.qty, first.made) if job.place and first.done else order.qty
         if made + failed > asked and "more" not in yes:
             return "ask"
         if not made:
             return "number"
+        if order.serial and job.place and len(order.serials) - len(bad) != made:
+            return "lot"
         glue_here = order.job_of("glue") is job
         if glue_here and "less" not in yes:
             if sum(order.glue.values()) < made + failed:
                 return "ask"
+        order.serials = [name for name in order.serials if name not in bad]
+        order.failed_serials += bad
         job.done, job.made, job.failed = True, made, failed
         if order.job_of("wood") is job and order.wood is None:
             order.wood = 2 * (made + failed)
@@ -201,6 +225,11 @@ class Model:
             return "closed"
         if not all(one.done for one in order.jobs):
             return "steps"
+        checks = [check for one in order.jobs for check in one.checks.values()]
+        if any(check["state"] != "pass" for check in checks):
+            return "steps"
+        if order.serial and len(order.serials) != order.jobs[1].made:
+            return "lot"
         yes = op.get("yes", [])
         made, last = order.jobs[1].made, order.jobs[1]
         glue = sum(order.glue.values())
@@ -223,8 +252,13 @@ class Model:
         for one in order.jobs:
             worked = [end - start for some in one.times.values() for start, end in some]
             one.assumed = not any(worked)
+            there = [person for person, some in one.times.items() if some]
+            one.sole = there[0] if len(there) == 1 else None
+        order.at_close, order.closed_at = self.all_times(), now
+        order.rates = dict(self.rates)
+        order.machine_hours = [self.machine_hours(one) for one in order.jobs]
         self.stock["wood"] -= order.wood
-        self.stock["table"] += made
+        self.stock[order.made] += made
         for lot, amount in order.glue.items():
             self.stock[lot] -= amount
         return "ok"

@@ -11,7 +11,8 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 
 **Shop Floor**, for operators on a tablet
 - The work orders of a work center; start, pause, done, the amount made, components and lots, scrap, a blocked machine.
-- Several operators on one tablet, with the badge or PIN of Employees.
+- Several operators on one tablet, with the badge or PIN of Employees. Who is assigned to a work order sees it first, under My Work.
+- The hourly cost of who worked in the cost of an order, as a choice on the work center.
 - Without network for a moment the taps wait on the tablet and are booked once, in order, when it is back. Green is only what is booked.
 
 **Quality**
@@ -35,6 +36,7 @@ In English and Dutch.
 | `pan_quality_mrp` | Quality in manufacturing; installs itself | `pan_quality`, `mrp` |
 | `pan_shop_floor` | The shop floor | `mrp`, `hr`, `barcodes` |
 | `pan_shop_floor_quality` | Checks as steps on the shop floor; installs itself | `pan_shop_floor`, `pan_quality_mrp` |
+| `pan_shop_floor_cost` | What people cost in the cost of an order; installs itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | Quality steps in an engineering change; installs itself | `pan_plm`, `pan_quality_mrp` |
 

@@ -79,19 +79,19 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | Enterprise | Here |
 |---|---|
 | `mrp.workcenter` `employee_ids` | `pan_employee_ids` |
-| `mrp.workcenter` `employee_costs_hour` | Not kept: no costs per employee. Odoo's own cost per hour of the work center stays |
+| `mrp.workcenter` `employee_costs_hour` | `pan_employee_cost`, on when it was above 0. The amount is not kept: here every employee has their own (`hourly_cost`, Odoo's). Odoo's own cost per hour of the work center stays |
 | `mrp.workcenter.productivity` `employee_id` | `pan_employee_id` |
-| `mrp.workcenter.productivity` `employee_cost` | Not kept, as above. What was posted is in the accounting entries |
+| `mrp.workcenter.productivity` `employee_cost` | `pan_hourly_cost`, of closed orders. Of open ones it stays empty and follows the employee |
 | `mrp.workorder` `employee_ids` | Who is working now: the open time lines |
-| `mrp.workorder` `employee_assigned_ids` | Not kept: planning a person on a work order is not built |
-| `mrp.workorder` `employee_costs_hour` | Not kept, as above |
+| `mrp.workorder` `employee_assigned_ids` | `pan_assigned_employee_ids` (table `pan_workorder_employee_rel`). Who is not in `pan_employee_ids` of the work center cannot be assigned |
+| `mrp.workorder` `employee_costs_hour` | `pan_employee_costs_hour`, of closed orders |
 | none | `mrp.workorder` `pan_qty_failed`: how many failed at Done. Starts at 0 |
 | none | `pan.shop.floor.op` `pan.shop.floor.pass` `pan.shop.floor.try`: taps, who is signed in, wrong PINs. Start empty |
 | `mrp.workorder` `check_ids` `quality_alert_ids` | `pan_check_ids`, and `workorder_id` of the alert |
 | `mrp.workorder` `quality_point_ids` | The control points of its operation |
 | `mrp.workorder` `current_quality_check_id` `allow_producing_quantity_change` `worksheet_page` | What a tablet had open, no data |
 | `mrp.routing.workcenter` `quality_point_ids` | `pan_point_ids` |
-| `mrp.routing.workcenter` `employee_ratio` | Not kept: only used for costs per employee |
+| `mrp.routing.workcenter` `employee_ratio` | Not kept: how many people an operation takes is only used for a planned cost, and the cost of a bill of materials here is without people |
 | `mrp.production` `log_note` | A message on the manufacturing order |
 | `mrp.bom` `activity_ids` | Not kept: Community's bill of materials has no activities. Open ones are named in the report of the migration |
 | `mrp_production.additional.workorder` `name` `production_id` `workcenter_id` `date_start` `duration_expected` `blocked_by_workorder_id` `employee_assigned_ids` | A screen that was open, no data |
