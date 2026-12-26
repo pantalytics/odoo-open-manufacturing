@@ -12,5 +12,7 @@ class MrpProduction(models.Model):
         return super()._cal_price(consumed_moves)
 
     def _action_cancel(self):
+        # First the clocks: Odoo cuts one in two when it ran longer than expected.
+        self.workorder_ids.end_all()
         self.workorder_ids._pan_keep_labour()
         return super()._action_cancel()

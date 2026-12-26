@@ -22,6 +22,12 @@ class MrpWorkcenterProductivity(models.Model):
         help="What an hour of the operator cost when the manufacturing order was closed, in the currency of its company.",
     )
 
+    pan_is_filled_in = fields.Boolean(
+        "Filled In",
+        readonly=True,
+        help="Hours that were typed, or that Odoo booked because nobody timed the work order. How long is known, not when.",
+    )
+
     def _pan_rate(self):
         """What an hour of this operator costs: as it is now, and as it was once the order is closed."""
         self.ensure_one()

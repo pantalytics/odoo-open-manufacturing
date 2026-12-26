@@ -16,6 +16,12 @@ class MrpWorkorder(models.Model):
         help="What the operators cost in an hour of this work order when its manufacturing order was closed.",
     )
 
+    def _prepare_timeline_vals(self, duration, date_start, date_end=False):
+        vals = super()._prepare_timeline_vals(duration, date_start, date_end)
+        # With an end it is Odoo that fills in hours, as if they ended just now. A clock starts without one.
+        vals["pan_is_filled_in"] = bool(date_end)
+        return vals
+
     def _pan_is_closed(self):
         return self.production_state in ("done", "cancel")
 
@@ -37,7 +43,8 @@ class MrpWorkorder(models.Model):
 
     def _pan_labour(self, date=False):
         """Hours and cost of who worked here. Two people at once are two hours in an hour; one person at once on
-        two work orders is half an hour on each.
+        two work orders is half an hour on each. Hours that were filled in are shared with nothing: nobody knows when they
+        were.
 
         :param datetime date: only what ended before it, as in Odoo's `_cal_cost`
         """
@@ -66,6 +73,8 @@ class MrpWorkorder(models.Model):
                 if not here:
                     continue
                 orders = {o for s, e, o in others if s <= start and e >= end}
+                if any(here.mapped("pan_is_filled_in")):
+                    orders = ()
                 part = (end - start).total_seconds() / 3600 / (1 + len(orders))
                 hours += part
                 cost += part * rates[here[0]]
@@ -79,6 +88,7 @@ class MrpWorkorder(models.Model):
             [
                 ("pan_employee_id", "in", times.pan_employee_id.ids),
                 ("workorder_id", "not in", [False, self.id]),
+                ("pan_is_filled_in", "=", False),
                 ("date_start", "<", max(times.mapped("date_end"))),
                 "|",
                 ("date_end", "=", False),

@@ -115,6 +115,33 @@ class TestLabour(LabourCommon):
         self.ann.hourly_cost = self.bob.hourly_cost = 1
         self.assertAlmostEqual(other._cal_cost(), 80)
 
+    def test_time_nobody_clocked(self):
+        """Odoo books the expected time of all of them as one that ends now. That says nothing about when they were done:
+        an hour each is an hour each, also beside a clock that runs elsewhere."""
+        self.paint_center.pan_employee_cost = True
+        other = self._order()
+        works = (self.order | other).workorder_ids
+        works.write(
+            {
+                "pan_assigned_employee_ids": [Command.set(self.ann.ids)],
+                "duration_expected": 60,
+            }
+        )
+        running = self._order().workorder_ids[0]
+        self._time(running, self.ann, 0, 1, date_end=False)
+        for order in self.order | other:
+            self.assertAlmostEqual(self._close(order).value, 10 + 60 + 2 * 30)
+        for work in works:
+            self.assertAlmostEqual(work._pan_labour()[0], 1)
+        # And it takes nothing of who did clock at that moment.
+        end = works[0].time_ids.date_end
+        clocked = self._order().workorder_ids[0]
+        self._time(
+            clocked, self.ann, 0, 0, date_start=end - timedelta(hours=1), date_end=end
+        )
+        running.time_ids.unlink()
+        self.assertAlmostEqual(clocked._pan_labour()[1], 30)
+
     def test_started_in_the_office(self):
         self.ann.user_id = self.boss
         self.saw.with_user(self.boss).button_start()
@@ -159,6 +186,16 @@ class TestLabour(LabourCommon):
         self.order.action_cancel()
         self.ann.hourly_cost = 100
         self.assertAlmostEqual(self.saw._pan_labour()[1], 30)
+
+    def test_cancelled_while_it_runs(self):
+        """Three hours where one was expected: Odoo makes two lines of the clock when it stops."""
+        self.saw.duration_expected = 60
+        self._time(self.saw, self.ann, 0, 1, date_end=False)
+        self.saw.time_ids.date_start = fields.Datetime.now() - timedelta(hours=3)
+        self.order.action_cancel()
+        self.assertEqual(len(self.saw.time_ids), 2)
+        self.assertAlmostEqual(self.saw._pan_labour()[1], 90, delta=0.1)
+        self.assertAlmostEqual(self.saw.pan_employee_costs_hour, 30, delta=0.1)
 
     def test_backorder(self):
         """The rest has its own time, and starts with nothing."""
