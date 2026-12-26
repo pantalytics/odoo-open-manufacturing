@@ -48,9 +48,20 @@ msgstr "%(made)s van %(asked)s gemaakt."
 
 #. module: pan_shop_floor
 #. odoo-python
-#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+#: code:addons/pan_shop_floor/models/mrp_workorder.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
 msgid "%(name)s cannot work at %(workcenter)s."
 msgstr "%(name)s kan niet werken op %(workcenter)s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workorder.py:0
+msgid ""
+"%(name)s cannot work at %(workcenter)s. Not assigned to %(workorder)s any "
+"more."
+msgstr ""
+"%(name)s kan niet werken op %(workcenter)s. Niet meer toegewezen aan "
+"%(workorder)s."
 
 #. module: pan_shop_floor
 #. odoo-python
@@ -195,6 +206,13 @@ msgstr "Melding"
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__pan_employee_ids
 msgid "Allowed Operators"
 msgstr "Toegestane operators"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__pan_assigned_employee_ids
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
+msgid "Assigned"
+msgstr "Toegewezen"
 
 #. module: pan_shop_floor
 #. odoo-javascript
@@ -358,6 +376,7 @@ msgstr "Negeren"
 
 #. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__display_name
@@ -461,6 +480,7 @@ msgstr "Hoeveel gemaakt?"
 
 #. module: pan_shop_floor
 #: model:ir.model.fields,field_description:pan_shop_floor.field_hr_employee__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_production__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__id
 #: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__id
@@ -556,10 +576,28 @@ msgstr ""
 "werkorder krijgt ze niet."
 
 #. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Productieorder"
+
+#. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Move to"
 msgstr "Verplaatsen naar"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "My Work"
+msgstr "Mijn werk"
+
+#. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
+msgid "My Work Orders"
+msgstr "Mijn werkorders"
 
 #. module: pan_shop_floor
 #. odoo-javascript
@@ -607,8 +645,12 @@ msgstr "Niet toegestaan"
 #. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
-msgid "Not enough %(product)s in %(location)s."
-msgstr "Niet genoeg %(product)s in %(location)s."
+msgid ""
+"Not enough %(product)s in %(location)s. Count it in Inventory first, then "
+"scrap it here."
+msgstr ""
+"Niet genoeg %(product)s in %(location)s. Tel het eerst in Voorraad en boek "
+"het dan hier als afval."
 
 #. module: pan_shop_floor
 #. odoo-javascript
@@ -683,6 +725,12 @@ msgstr "Operators melden zich aan"
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
 msgid "Operators sign in with their badge or PIN at a tablet they share"
 msgstr "Operators melden zich met badge of pincode aan op een gedeelde tablet"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Other Work Orders"
+msgstr "Andere werkorders"
 
 #. module: pan_shop_floor
 #. odoo-javascript
@@ -848,6 +896,12 @@ msgstr "Stappen gereed"
 #. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "Steps to do: %s"
+msgstr "Stappen te doen: %s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 msgid "The amount"
 msgstr "Het aantal"
 
@@ -964,6 +1018,12 @@ msgid "Uid"
 msgstr "Uniek nummer"
 
 #. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
+msgid "Unassigned"
+msgstr "Niet toegewezen"
+
+#. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Unblock"
@@ -1029,6 +1089,14 @@ msgstr "Wat is er mis?"
 #: model:ir.model.fields,help:pan_shop_floor.field_mrp_workcenter__pan_employee_ids
 msgid "Who can work here on the shop floor. Empty: everybody."
 msgstr "Wie hier op de werkvloer kan werken. Leeg: iedereen."
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_mrp_workorder__pan_assigned_employee_ids
+msgid ""
+"Who is asked to do this work order. On the shop floor it is in their My "
+"Work."
+msgstr ""
+"Wie deze werkorder doet. Op de werkvloer staat die bij hen onder Mijn werk."
 
 #. module: pan_shop_floor
 #: model:ir.model,name:pan_shop_floor.model_mrp_workcenter

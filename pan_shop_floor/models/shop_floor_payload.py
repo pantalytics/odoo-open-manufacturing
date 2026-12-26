@@ -34,6 +34,7 @@ class PanShopFloor(models.AbstractModel):
             **self._card(workorder),
             **self._who(operator),
             "workcenter": self._center(workorder.workcenter_id, employee),
+            "not_allowed": self._why_not_allowed(workorder.workcenter_id, employee),
             "production_state": production.state,
             "place": self.env._(
                 "%(place)s of %(total)s", place=place, total=len(siblings)

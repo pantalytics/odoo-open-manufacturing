@@ -36,16 +36,23 @@ module.exports = async ({f, shot}) => {
         await shot(page, "assign-workorder");
         await desk.go(`odoo/action-mrp.mrp_production_action/${mine.id}`);
         await page.click(".o_notebook .nav-link:has-text('Work Orders')");
-        await choose(page.locator(`.o_data_row td${ASSIGNED}`).nth(1), "Olga");
-        await save();
+        // Odoo opens a work order of the order in a dialog.
+        await page.locator(`.o_data_row td${ASSIGNED}`).nth(1).click();
+        await choose(page.locator(`.modal .o_field_widget${ASSIGNED}`), "Olga");
+        await page.click(".modal .o_form_button_save");
+        await desk.settle(500);
+        if (await page.locator(".o_form_button_save:visible").count()) {
+            await save();
+        }
         await shot(page, "assign-order");
         await desk.go("odoo/action-mrp.mrp_workorder_todo");
-        const row = page.locator(".o_data_row", {hasText: other.name});
-        if (await row.count()) {
-            await choose(row.locator(`td${ASSIGNED}`), "Omar");
-            await page.click(".o_list_button_save");
-            await desk.settle(500);
-        }
+        const row = page.locator(".o_data_row", {hasText: `Shelf ${RUN}`}).first();
+        // Odoo edits the lines that are ticked, one or many at once. A line that is edited has no text any more.
+        await row.locator(".o_list_record_selector input").click();
+        await row.locator(`td${ASSIGNED}`).click();
+        await choose(page.locator(`.o_selected_row td${ASSIGNED}`), "Omar");
+        await page.click(".o_list_footer");
+        await desk.settle(500);
         await shot(page, "assign-list");
         const got = [await assigned(mine.workorders[0]), await assigned(mine.workorders[1]), await assigned(other.workorders[0])];
         const want = [[people.Olga], [people.Olga], [people.Omar]];

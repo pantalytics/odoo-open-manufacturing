@@ -231,6 +231,12 @@ class TestOperators(ShopFloorCommon):
         bob = self.floor().sign_in(employee_id=self.bob.id, pin="1234")["pass"]
         self.refused("not_allowed", workorder, "start", operator=ann)
         self.ok(workorder, "start", operator=bob)
+        # The screen says so before anybody taps; as long as nobody signed in, that is what comes first.
+        said = [
+            self.floor().workorder(workorder.id, who)["not_allowed"]
+            for who in (ann, bob, None)
+        ]
+        self.assertEqual(said, [f"Ann cannot work at {self.saw_center.name}.", "", ""])
         names = [e["name"] for e in self.floor().operators(self.saw_center.id)]
         self.assertEqual(names, ["Bob"])
         center = next(

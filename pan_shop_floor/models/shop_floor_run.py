@@ -100,12 +100,7 @@ class PanShopFloor(models.AbstractModel):
         workorder = workorder.with_company(workorder.company_id)
         if not self._is_allowed(workorder.workcenter_id, employee):
             raise Refused(
-                "not_allowed",
-                self.env._(
-                    "%(name)s cannot work at %(workcenter)s.",
-                    name=employee.name or self.env.user.name,
-                    workcenter=workorder.workcenter_id.name,
-                ),
+                "not_allowed", self._not_allowed_text(workorder.workcenter_id, employee)
             )
         taken.write({"employee_id": employee.id, "workorder_id": workorder.id})
         workorder.check_access("write")

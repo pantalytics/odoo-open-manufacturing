@@ -219,6 +219,23 @@ class PanShopFloor(models.AbstractModel):
         allowed = center.sudo().pan_employee_ids
         return not allowed or employee in allowed
 
+    @api.model
+    def _not_allowed_text(self, center, employee):
+        return self.env._(
+            "%(name)s cannot work at %(workcenter)s.",
+            name=employee.name or self.env.user.name,
+            workcenter=center.name,
+        )
+
+    @api.model
+    def _why_not_allowed(self, center, employee):
+        """Why who stands here cannot work here. Nothing as long as nobody signed in: that comes first."""
+        if self._is_allowed(center, employee) or (
+            self.env.company.pan_shop_floor_sign_in and not employee
+        ):
+            return ""
+        return self._not_allowed_text(center, employee)
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
