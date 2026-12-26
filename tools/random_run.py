@@ -232,11 +232,13 @@ class Run(Factory):
                 ]
             )
             same(f"stock of {name}", sum(quants.mapped("quantity")), want)
+        # First of all of them: that time is also shared with what these people did on other orders.
+        for order in self.orders:
+            if order.closed and order.labour is None:
+                self.read_assumed(order, same)
         for order in self.orders:
             record = self.env["mrp.production"].browse(order.id)
             same(f"{order.name} closed", record.state == "done", order.closed)
-            if order.closed and order.labour is None:
-                self.read_assumed(order, same)
             for job in order.jobs:
                 self.compare_job(order, job, same)
             numbers = record.lot_producing_ids.mapped("name") if order.serial else []
