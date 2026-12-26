@@ -1,0 +1,91 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import api, fields, models
+
+STEP = (
+    "title",
+    "sequence",
+    "test_type",
+    "note",
+    "norm",
+    "norm_unit",
+    "tolerance_min",
+    "tolerance_max",
+    "must_pass",
+    "failure_message",
+    "failure_location_ids",
+    "frequency",
+    "frequency_percentage",
+    "frequency_count",
+    "frequency_unit",
+    "sample_percentage",
+)
+
+
+def watched(prefix):
+    points = f"{prefix}.operation_ids.pan_point_ids"
+    names = [f"{points}.{name}" for name in (*STEP, "active", "pan_origin_ref")]
+    return [points, *names]
+
+
+class PanQualityPoint(models.Model):
+    _name = "pan.quality.point"
+    _inherit = ["pan.quality.point", "pan.plm.part"]
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "operation_id" in vals:
+            self.check_access("write")
+        return result
+
+
+class PanPlmSnapshot(models.AbstractModel):
+    _inherit = "pan.plm.snapshot"
+
+    @api.model
+    def _take(self, bom, known=()):
+        result = super()._take(bom, known)
+        if result:
+            before = (known or {}).get("step", {})
+            bom = bom.with_context(active_test=False, lang=None)
+            points = self._records(bom, "operation_ids").pan_point_ids
+            result["step"] = {
+                self._key(point, before): self._one(point, STEP, {})
+                for point in points.filtered("active")
+            }
+        return result
+
+    @api.model
+    def _label(self, kind, one):
+        if kind == "step":
+            return one["values"]["title"][1]
+        return super()._label(kind, one)
+
+
+class PanPlmChange(models.Model):
+    _inherit = "pan.plm.change"
+
+    @api.depends(*watched("bom_id"), *watched("new_bom_id"))
+    def _compute_difference(self):
+        return super()._compute_difference()
+
+    def _match_parts(self, current, known):
+        result = super()._match_parts(current, known)
+        self._match(
+            current.operation_ids.pan_point_ids,
+            self.new_bom_id.operation_ids.pan_point_ids,
+            known.get("step", {}),
+        )
+        return result
+
+
+class PanPlmChangeLine(models.Model):
+    _inherit = "pan.plm.change.line"
+
+    kind = fields.Selection(
+        selection_add=[("step", "Quality Step")], ondelete={"step": "cascade"}
+    )
+
+    @api.model
+    def _models(self):
+        return {**super()._models(), "step": "pan.quality.point"}

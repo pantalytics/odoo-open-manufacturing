@@ -4,6 +4,7 @@ import hashlib
 import json
 
 from odoo import api, models
+from odoo.tools import html2plaintext
 
 HEAD = (
     "product_qty",
@@ -118,7 +119,7 @@ class PanPlmSnapshot(models.AbstractModel):
         if field.type == "boolean":
             return [value, "✓" if value else ""]
         if field.type == "html":
-            return [str(value or ""), ""]
+            return [str(value or ""), html2plaintext(value or "").strip()[:200]]
         return [value or False, str(value or "")]
 
     @api.model

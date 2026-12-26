@@ -109,15 +109,7 @@ class PanPlmChange(models.Model):
                     self.env._("%s is archived.", current.display_name),
                 )
             Snapshot = self.env["pan.plm.snapshot"].sudo()
-            known = change.base or {}
-            for kind, (field, _names) in PARTS.items():
-                there = {
-                    Snapshot._key(record, known.get(kind, {})): record.id
-                    for record in Snapshot._records(current, field)
-                }
-                for record in change.new_bom_id.sudo()[field]:
-                    key = Snapshot._key(record, known.get(kind, {}))
-                    record.pan_origin_ref = there.get(key, 0)
+            change.sudo()._match_parts(current, change.base or {})
             change.new_bom_id.sudo().write(
                 {
                     "pan_version": current.pan_version + 1,
@@ -133,6 +125,18 @@ class PanPlmChange(models.Model):
                 }
             )
         return True
+
+    def _match_parts(self, current, known):
+        """What this version was copied from is now what the current version has in its place."""
+        for kind, (field, _names) in PARTS.items():
+            self._match(current[field], self.new_bom_id[field], known.get(kind, {}))
+
+    @api.model
+    def _match(self, there, here, known):
+        key = self.env["pan.plm.snapshot"]._key
+        there = {key(record, known): record.id for record in there}
+        for record in here:
+            record.pan_origin_ref = there.get(key(record, known), 0)
 
     def action_apply(self):
         """Use the new version, now or on its date."""
