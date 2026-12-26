@@ -28,14 +28,13 @@ class Factory:
         self.centers = env["mrp.workcenter"].create(
             [{"name": "Saw", "costs_hour": 60}, {"name": "Paint", "costs_hour": 24}]
         )
-        rates = {}
-        if self.with_cost:
-            self.centers.pan_employee_cost = True
-            rates = dict.fromkeys(self.employees, 0)
+        rates = dict.fromkeys(self.employees, 0)
         self.reason = env["pan.shop.floor"].reasons()[0]["id"]
         self.model = Model(self.goods(), rates, self.glue.tracking == "serial")
-        for person in rates:
-            self.raise_cost(person)
+        if self.with_cost:
+            self.centers.pan_employee_cost = True
+            for person in rates:
+                self.raise_cost(person)
         self.orders = []
         for _n in range(dice.randint(2, 4)):
             self.make_order()
