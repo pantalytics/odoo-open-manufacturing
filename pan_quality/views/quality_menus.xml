@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem id="menu_root" name="Quality" sequence="150" groups="group_user" web_icon="pan_quality,static/description/icon.png">
+        <menuitem id="menu_control" name="Quality Control" sequence="10">
+            <menuitem id="menu_point" action="action_point" sequence="10" />
+            <menuitem id="menu_check" action="action_check" sequence="20" />
+            <menuitem id="menu_alert" action="action_alert" sequence="30" />
+        </menuitem>
+        <menuitem id="menu_report" name="Reporting" sequence="20">
+            <menuitem id="menu_report_check" action="action_check_report" sequence="10" />
+        </menuitem>
+        <menuitem id="menu_config" name="Configuration" sequence="30" groups="group_manager">
+            <menuitem id="menu_team" action="action_team" sequence="10" />
+            <menuitem id="menu_stage" action="action_stage" sequence="20" />
+            <menuitem id="menu_reason" action="action_reason" sequence="30" />
+            <menuitem id="menu_tag" action="action_tag" sequence="40" />
+        </menuitem>
+    </menuitem>
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_validate'][last()]" position="after">
+                <button name="action_pan_quality_checks" type="object" string="Quality Checks" invisible="not pan_check_todo or state in ('done', 'cancel')" groups="stock.group_stock_user" />
+            </xpath>
+            <div name="button_box" position="inside">
+                <field name="pan_check_todo" invisible="1" />
+                <button name="action_pan_view_checks" type="object" class="oe_stat_button" icon="fa-check-square-o" invisible="not pan_check_count" groups="stock.group_stock_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Quality</span>
+                        <field name="pan_check_state" class="o_stat_value" decoration-success="pan_check_state == 'pass'" decoration-danger="pan_check_state == 'fail'" widget="badge" />
+                    </div>
+                </button>
+                <button name="action_pan_view_alerts" type="object" class="oe_stat_button" icon="fa-exclamation-triangle" invisible="not pan_alert_count" groups="stock.group_stock_user">
+                    <field name="pan_alert_count" widget="statinfo" string="Alerts" />
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <record id="view_picking_list" model="ir.ui.view">
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree" />
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="pan_check_state" optional="hide" widget="badge" decoration-success="pan_check_state == 'pass'" decoration-danger="pan_check_state == 'fail'" decoration-info="pan_check_state == 'none'" />
+            </field>
+        </field>
+    </record>
+
+    <record id="action_picking_alert" model="ir.actions.server">
+        <field name="name">Quality Alert</field>
+        <field name="model_id" ref="stock.model_stock_picking" />
+        <field name="binding_model_id" ref="stock.model_stock_picking" />
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[Command.link(ref('stock.group_stock_user'))]" />
+        <field name="state">code</field>
+        <field name="code">action = record.action_pan_create_alert()</field>
+    </record>
+</odoo>

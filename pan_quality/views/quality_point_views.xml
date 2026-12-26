@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_point_list" model="ir.ui.view">
+        <field name="model">pan.quality.point</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle" />
+                <field name="name" optional="hide" />
+                <field name="title" />
+                <field name="product_ids" widget="many2many_tags" optional="show" />
+                <field name="product_category_ids" widget="many2many_tags" optional="hide" />
+                <field name="picking_type_ids" widget="many2many_tags" />
+                <field name="measure_on" optional="show" />
+                <field name="test_type" />
+                <field name="frequency" optional="show" />
+                <field name="must_pass" optional="show" />
+                <field name="team_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_point_form" model="ir.ui.view">
+        <field name="model">pan.quality.point</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_checks" type="object" class="oe_stat_button" icon="fa-check-square-o" invisible="not check_count">
+                            <field name="check_count" widget="statinfo" string="Checks" />
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <div class="oe_title">
+                        <field name="name" invisible="not id" class="text-muted" />
+                        <h1><field name="title" placeholder="e.g. Weight" /></h1>
+                    </div>
+                    <group>
+                        <group name="where">
+                            <field name="picking_type_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field name="product_ids" widget="many2many_tags" placeholder="All products" />
+                            <field name="product_category_ids" widget="many2many_tags" />
+                            <field name="measure_on" />
+                            <label for="frequency" />
+                            <div class="o_row">
+                                <field name="frequency" class="oe_inline" />
+                                <span invisible="frequency != 'random'" class="ms-2"><field name="frequency_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</span>
+                                <span invisible="frequency != 'periodical'" class="ms-2">every <field name="frequency_count" class="oe_inline" /> <field name="frequency_unit" class="oe_inline" /></span>
+                            </div>
+                        </group>
+                        <group name="what">
+                            <field name="test_type" />
+                            <label for="norm" invisible="test_type != 'measure'" />
+                            <div class="o_row" invisible="test_type != 'measure'">
+                                <field name="norm" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm_unit" class="oe_inline ms-1" />
+                            </div>
+                            <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure'" />
+                            <div class="o_row" invisible="test_type != 'measure'">
+                                <field name="tolerance_min" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <span class="mx-1">to</span>
+                                <field name="tolerance_max" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            </div>
+                            <field name="must_pass" invisible="test_type == 'instructions'" />
+                            <field name="failure_location_ids" widget="many2many_tags" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="test_type == 'instructions'" />
+                            <label for="sample_percentage" />
+                            <div class="o_row"><field name="sample_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</div>
+                            <field name="team_id" />
+                            <field name="user_id" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Instructions" name="note">
+                            <field name="note" />
+                        </page>
+                        <page string="Message If Failed" name="failure" invisible="test_type == 'instructions'">
+                            <field name="failure_message" />
+                        </page>
+                        <page string="Notes" name="reason">
+                            <field name="reason" />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="view_point_search" model="ir.ui.view">
+        <field name="model">pan.quality.point</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title" string="Control Point" filter_domain="['|', ('name', 'ilike', self), ('title', 'ilike', self)]" />
+                <field name="product_ids" />
+                <field name="picking_type_ids" />
+                <field name="team_id" />
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'test_type'}" />
+                    <filter name="group_operation" string="Operations" context="{'group_by': 'picking_type_ids'}" />
+                    <filter name="group_team" string="Team" context="{'group_by': 'team_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_point" model="ir.actions.act_window">
+        <field name="name">Control Points</field>
+        <field name="res_model">pan.quality.point</field>
+        <field name="path">quality-points</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a control point</p>
+        </field>
+    </record>
+</odoo>

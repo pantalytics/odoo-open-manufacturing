@@ -1,0 +1,109 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import api, fields, models
+
+
+class StockPicking(models.Model):
+    _name = "stock.picking"
+    _inherit = ["stock.picking", "pan.quality.document"]
+
+    pan_check_ids = fields.One2many("pan.quality.check", "picking_id", "Checks")
+    pan_alert_ids = fields.One2many("pan.quality.alert", "picking_id", "Quality Alerts")
+    pan_alert_count = fields.Integer("Alerts", compute="_compute_pan_alert_count")
+
+    @api.depends("pan_alert_ids")
+    def _compute_pan_alert_count(self):
+        for picking in self:
+            picking.pan_alert_count = len(picking.pan_alert_ids)
+
+    def _pan_check_link(self):
+        return {"picking_id": self.id}
+
+    def _pan_alert_values(self):
+        products = self.move_ids.product_id
+        return {
+            **super()._pan_alert_values(),
+            "partner_id": self.partner_id.id,
+            "product_id": products.id if len(products) == 1 else False,
+        }
+
+    def _pan_plan(self):
+        plan = super()._pan_plan()
+        points = self.env["pan.quality.point"]._for_operation(
+            self.picking_type_id, self.company_id
+        )
+        no_product = self.env["product.product"]
+        moves = self.move_ids.filtered(
+            lambda m: (
+                m.state != "cancel"
+                and not m.scrap_id
+                and (m.product_uom_qty > 0 or m.quantity > 0)
+            )
+        )
+        for point in points:
+            mine = moves.filtered(lambda m, point=point: point._is_for(m.product_id))
+            if not mine:
+                continue
+            if point.measure_on == "operation":
+                plan.append((point, no_product, None, {}))
+            elif point.measure_on == "product":
+                plan += [(point, product, None, {}) for product in mine.product_id]
+            else:
+                lines = mine.move_line_ids.filtered(lambda line: line.quantity > 0)
+                plan += [(point, line.product_id, line, {}) for line in lines]
+        return plan
+
+    def _pan_checks_of(self, moves):
+        """The checks these moves have to wait for: of the transfer as a whole, and of what moves now."""
+        self.ensure_one()
+        lines = moves.move_line_ids
+        lots = {(line.product_id, line._pan_lot_name()) for line in lines}
+
+        def is_of(check):
+            if not check.product_id:
+                return True
+            if check.point_id.measure_on != "line" or not check.point_id:
+                return check.product_id in moves.product_id
+            if check.lot_name:
+                return (check.product_id, check.lot_name) in lots
+            return check.move_line_id in lines
+
+        return self.sudo().pan_check_ids.filtered(is_of)
+
+    def _pan_moves_now(self):
+        """What Validate would move: what is picked, or everything with a quantity when nothing is."""
+        moves = self.move_ids.filtered(lambda m: m.state not in ("done", "cancel"))
+        picked = moves.filtered("picked")
+        if self.state == "draft":
+            return picked or moves
+        return (picked or moves).filtered(lambda m: m.quantity > 0)
+
+    def button_validate(self):
+        todo = self.filtered(lambda p: p.state not in ("done", "cancel"))
+        todo._pan_sync_checks()
+        checks = self.env["pan.quality.check"].sudo()
+        for picking in todo:
+            moves = picking._pan_moves_now()
+            if moves:
+                checks |= picking._pan_checks_of(moves)
+        return todo._pan_ask_checks(checks) or super().button_validate()
+
+    def _action_done(self):
+        res = super()._action_done()
+        # What did not move is on the backorder now, with a check of its own.
+        self._pan_drop_open_checks(lambda picking: picking.state == "done")
+        return res
+
+    def action_cancel(self):
+        res = super().action_cancel()
+        self._pan_drop_open_checks(lambda picking: picking.state == "cancel")
+        return res
+
+    def _pan_drop_open_checks(self, when):
+        checks = self.filtered(when).sudo().pan_check_ids
+        checks.filtered(lambda c: c.state == "none").unlink()
+
+    def _create_backorder(self, backorder_moves=None):
+        backorders = super()._create_backorder(backorder_moves=backorder_moves)
+        backorders._pan_sync_checks()
+        return backorders

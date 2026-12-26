@@ -1,0 +1,86 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import api, models
+from odoo.exceptions import UserError
+
+
+class StockMove(models.Model):
+    _inherit = "stock.move"
+
+    def _action_confirm(self, *args, **kwargs):
+        moves = super()._action_confirm(*args, **kwargs)
+        moves.picking_id._pan_sync_checks()
+        return moves
+
+    def _action_done(self, cancel_backorder=False):
+        self._pan_check_quality()
+        return super()._action_done(cancel_backorder=cancel_backorder)
+
+    def _pan_check_quality(self):
+        """The one place every transfer passes, from whatever screen, batch or call."""
+        moves = self.filtered(
+            lambda m: (
+                m.picking_id
+                and not m.scrap_id
+                and m.state not in ("done", "cancel")
+                and m.picked
+                and m.quantity > 0
+            )
+        )
+        for picking in moves.picking_id:
+            mine = moves.filtered(lambda m, picking=picking: m.picking_id == picking)
+            picking._pan_touch()
+            picking._pan_sync_checks(closed=True)
+            checks = picking._pan_checks_of(mine)
+            checks._send_to_failure_location()
+            picking._pan_refuse(checks)
+
+
+class StockMoveLine(models.Model):
+    _inherit = "stock.move.line"
+
+    def _pan_lot_name(self):
+        self.ensure_one()
+        return self.lot_id.name or self.lot_name or False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._pan_refuse_unchecked()
+        return lines
+
+    def _pan_refuse_unchecked(self):
+        """A line added to a transfer that is done moves the goods at once: only what was checked."""
+        late = self.filtered(
+            lambda line: (
+                line.picking_id and line.state == "done" and not line.move_id.scrap_id
+            )
+        )
+        for picking in late.picking_id:
+            lines = late.filtered(
+                lambda line, picking=picking: line.picking_id == picking
+            )
+            checks = picking.sudo().pan_check_ids
+            for point, product, line, extra in picking.sudo()._pan_plan():
+                if not product or product not in lines.product_id:
+                    continue
+                if line and line not in lines.sudo():
+                    continue
+                if any(
+                    known.product_id == product
+                    and (not line or known._pan_lot_name() == line._pan_lot_name())
+                    for known in picking.sudo().move_line_ids - late.sudo()
+                ):
+                    continue  # a correction of what was there, and checked, before
+                if not point._is_due(picking, product):
+                    continue
+                if not picking._pan_find_check(checks, point, product, line, extra):
+                    raise UserError(
+                        self.env._(
+                            "%(product)s needs a quality check (%(check)s) and %(document)s is done. "
+                            "Use a new transfer.",
+                            product=product.display_name,
+                            check=point.title,
+                            document=picking.name,
+                        )
+                    )
