@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_quality.StackedRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="primary">
+        <xpath expr="//td[@t-att-name='column.name']" position="attributes">
+            <attribute name="t-att-data-label">nameOfCell(column, record, isInvisible)</attribute>
+        </xpath>
+    </t>
+</templates>

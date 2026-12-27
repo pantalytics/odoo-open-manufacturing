@@ -1,0 +1,83 @@
+// Numbers and their unit on one line, never wider than the column.
+.o_form_view .o_pan_numbers {
+    display: flex;
+    align-items: baseline;
+    max-width: 20rem;
+
+    > .o_field_widget {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        margin-bottom: 0;
+
+        &.o_pan_unit {
+            flex: 0 1 5rem;
+        }
+
+        input {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_field_pan_stacked_list .o_list_table {
+        &, tbody {
+            display: block;
+            width: 100% !important;
+        }
+
+        thead, tfoot {
+            display: none;
+        }
+
+        .o_data_row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: map-get($spacers, 2);
+            padding: map-get($spacers, 2) 0 map-get($spacers, 3);
+            border: 0;
+        }
+
+        .o_data_row > td {
+            display: block;
+            flex: 1 1 100%;
+            max-width: none;
+            padding: 0 !important;
+            border: 0;
+            box-shadow: none;
+            text-align: start !important;
+            overflow: visible;
+
+            &, * {
+                white-space: normal !important;
+            }
+
+            &[name]:not([data-label]) {
+                display: none !important;
+            }
+
+            // Where something can be filled in.
+            &[name]:not(.o_readonly_modifier) {
+                min-height: 3.25rem;
+                border-bottom: $border-width solid $border-color;
+            }
+
+            &.o_list_number, &.o_list_button {
+                flex: 1 1 0;
+            }
+
+            &[data-label]:not(:first-child)::before {
+                content: attr(data-label);
+                display: block;
+                color: $text-muted;
+                font-size: $font-size-sm;
+            }
+
+            &:first-child {
+                font-weight: $font-weight-bold;
+            }
+        }
+    }
+}

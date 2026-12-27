@@ -1,9 +1,13 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import re
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 from ..models.quality_question import ANSWER_TYPES
+
+MEASURE = re.compile(r"[-+]?(\d+\.?\d*|\.\d+)", re.ASCII)
 
 
 class PanQualityCheckWizard(models.TransientModel):
@@ -75,8 +79,8 @@ class PanQualityCheckWizardQuestion(models.TransientModel):
         text = (self.answer or "").strip()
         if self.answer_type == "text" or not text:
             return text or None
-        point = self.env["res.lang"]._get_data(code=self.env.lang or "en_US")
-        try:
-            return float(text.replace(point.decimal_point or ".", "."))
-        except ValueError:
-            raise UserError(self.env._("%s: enter a number.", self.name)) from None
+        # As in the measure field: a dot and a comma both are the decimal sign, and nothing is a thousands sign.
+        text = "".join(text.split()).replace(",", ".", 1).replace("\u2212", "-")
+        if not MEASURE.fullmatch(text):
+            raise UserError(self.env._("%s: enter a number.", self.name))
+        return float(text)

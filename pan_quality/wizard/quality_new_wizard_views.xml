@@ -23,15 +23,15 @@
                         <group name="question" invisible="point_id">
                             <field name="test_type" />
                             <label for="norm" invisible="test_type != 'measure'" />
-                            <div class="o_row" invisible="test_type != 'measure'">
-                                <field name="norm" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
-                                <field name="norm_unit" class="oe_inline ms-1" />
+                            <div class="o_row o_pan_numbers" invisible="test_type != 'measure'">
+                                <field name="norm" widget="pan_measure" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm_unit" class="ms-1 o_pan_unit" />
                             </div>
                             <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure'" />
-                            <div class="o_row" invisible="test_type != 'measure'">
-                                <field name="tolerance_min" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            <div class="o_row o_pan_numbers" invisible="test_type != 'measure'">
+                                <field name="tolerance_min" widget="pan_measure" options="{'hide_trailing_zeros': True}" />
                                 <span class="mx-1">to</span>
-                                <field name="tolerance_max" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="tolerance_max" widget="pan_measure" options="{'hide_trailing_zeros': True}" />
                             </div>
                             <field name="template_id" invisible="test_type != 'worksheet'" required="test_type == 'worksheet' and not point_id" options="{'no_create': True, 'no_open': True}" />
                             <field name="test_report_type" invisible="test_type != 'print_label'" />
