@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_plm.SuggestPanel">
+        <Panel title.translate="Suggest a Change" close="props.close">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <button t-if="props.step" class="btn flex-grow-1" name="what_step" t-att-class="state.what === 'step' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => (this.state.what = 'step')" t-esc="props.step.title" />
+                <button class="btn flex-grow-1" name="what_new" t-att-class="state.what === 'new' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => (this.state.what = 'new')">New Step</button>
+                <button class="btn flex-grow-1" name="what_text" t-att-class="state.what === 'text' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => (this.state.what = 'text')">Other</button>
+            </div>
+            <input t-if="state.what === 'new'" class="form-control form-control-lg mb-2" name="title" type="text" maxlength="200" placeholder="Step" t-model="state.title" />
+            <textarea class="form-control form-control-lg mb-2" name="note" rows="3" placeholder="What has to change?" t-model="state.note" />
+            <PictureButton picture="state.picture" onPicture="(picture) => (this.state.picture = picture)" />
+            <button class="btn btn-lg btn-primary w-100 mt-2" name="confirm" t-att-disabled="!values" t-on-click="() => props.onDone(this.values)">Suggest</button>
+        </Panel>
+    </t>
+
+    <t t-inherit="pan_shop_floor.Order" t-inherit-mode="extension">
+        <xpath expr="//button[@name='block']" position="after">
+            <button t-if="order.can_suggest" class="btn btn-secondary" name="suggest" t-on-click="() => this.open('suggest')"><i class="fa fa-lightbulb-o me-2" />Suggest a Change</button>
+        </xpath>
+        <xpath expr="//AlertPanel" position="after">
+            <SuggestPanel t-elif="state.panel.type === 'suggest'" step="step" onDone="(values) => this.suggest(values)" close.bind="close" />
+        </xpath>
+    </t>
+</templates>
