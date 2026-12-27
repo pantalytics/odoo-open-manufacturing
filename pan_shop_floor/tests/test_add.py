@@ -200,6 +200,17 @@ class TestAdd(ShopFloorCommon):
         lot = self.env["stock.lot"].search([("name", "=", "M1")])
         self.assertEqual(self.on_hand(self.meter, lot), 1)
 
+    def test_a_serial_number_that_was_taken_off_is_free(self):
+        order = self._order()
+        saw = order.workorder_ids[0]
+        for _time in range(2):
+            self.ok(saw, "add_byproduct", product=self.meter.id, qty=1, lot="M1")
+            move = order.move_byproduct_ids
+            self.ok(saw, "byproduct", move=move.id, qty=0, seen=1)
+        self.ok(saw, "add_byproduct", product=self.meter.id, qty=1, lot="M1")
+        self.finish(order, 5)
+        self.assertEqual(self.on_hand(self.meter), 1)
+
     def test_byproduct_taken_off_or_not_allowed(self):
         order = self._order()
         saw = order.workorder_ids[0]

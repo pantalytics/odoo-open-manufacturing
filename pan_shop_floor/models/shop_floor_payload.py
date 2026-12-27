@@ -157,6 +157,8 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _needed(self, move):
         """For what is made where it is consumed, good or not; before that is known, for what there is to make."""
+        if move.state == "done":
+            return self._used(move)
         if move.additional:  # all of it, whatever is made
             by_hand = move.has_tracking == "none" and self._is_by_hand(move)
             return self._used(move) if by_hand else move.product_uom_qty

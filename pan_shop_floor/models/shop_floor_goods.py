@@ -260,7 +260,7 @@ class PanShopFloor(models.AbstractModel):
         """A serial number that was entered by mistake is free again. One that failed, or was used, is not."""
         lots = lots.sudo().filtered(
             lambda lot: (
-                production.product_tracking == "serial"
+                lot.product_id.tracking == "serial"
                 and lot.create_date >= production.create_date
             )
         )

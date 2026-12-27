@@ -199,9 +199,12 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _take_off(self, move):
         """It was added by mistake. Odoo would cancel the order with its only component."""
+        production = move.production_id
+        lots = move.move_line_ids.lot_id if production else self.env["stock.lot"]
         move = move.with_context(skip_mo_check=True)
         move._action_cancel()
         move.unlink()
+        self._forget_lots(production, lots)
 
     @api.model
     def _byproducts(self, work):
