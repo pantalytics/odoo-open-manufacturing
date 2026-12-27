@@ -116,11 +116,13 @@
                         <group name="about">
                             <field name="type_id" options="{'no_create': True}" readonly="state != 'draft'" />
                             <field name="apply_on" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'" />
-                            <field name="product_tmpl_id" readonly="state != 'draft'" />
-                            <field name="bom_id" invisible="apply_on != 'bom'" required="apply_on == 'bom'" readonly="state != 'draft'" options="{'no_create': True}" />
+                            <field name="product_tmpl_id" readonly="state != 'draft'" required="state != 'draft' or not email_from" />
+                            <field name="bom_id" invisible="apply_on != 'bom'" required="apply_on == 'bom' and (state != 'draft' or not email_from)" readonly="state != 'draft'" options="{'no_create': True}" />
                             <field name="source_bom_id" invisible="not source_bom_id" context="{'active_test': False}" />
                             <field name="version" invisible="not version" />
                             <field name="production_id" invisible="not production_id" />
+                            <field name="email_from" invisible="not email_from" />
+                            <field name="email_cc" invisible="not email_cc" />
                         </group>
                         <group name="who">
                             <field name="user_id" widget="many2one_avatar_user" />
@@ -177,7 +179,9 @@
                 <field name="tag_ids" />
                 <filter name="open" string="Open" domain="[('state', 'not in', ('done', 'cancel'))]" />
                 <filter name="mine" string="My Changes" domain="[('user_id', '=', uid)]" />
-                <filter name="to_approve" string="My Approvals" domain="[('activity_ids.user_id', '=', uid), ('state', 'in', ('progress', 'scheduled'))]" />
+                <filter name="to_approve" string="My Approvals" domain="[('waits_for_me', '=', True)]" />
+                <filter name="all_approvals" string="All Approvals" domain="[('waits_for_approval', '=', True)]" />
+                <filter name="ready" string="To Apply" domain="[('is_ready', '=', True)]" />
                 <filter name="meanwhile" string="Changed Meanwhile" domain="[('has_conflict', '=', True), ('state', 'not in', ('done', 'cancel'))]" />
                 <separator />
                 <filter name="late" string="Late" domain="[('state', 'in', ('draft', 'progress')), ('effectivity_date', '&lt;', 'now')]" />

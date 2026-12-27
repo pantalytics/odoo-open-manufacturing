@@ -9,3 +9,5 @@ from . import plm_change_update
 from . import plm_document
 from . import plm_restore
 from . import plm_orders
+from . import plm_overview
+from . import plm_mail

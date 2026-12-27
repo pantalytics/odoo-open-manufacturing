@@ -46,6 +46,8 @@ class PanPlmChange(models.Model):
         self._refuse_unless("draft")
         for change in self:
             vals = {"state": "progress"}
+            if not change.product_tmpl_id:
+                raise UserError(self.env._("Choose the product."))
             if change.apply_on == "bom":
                 bom = change.bom_id
                 if not bom:

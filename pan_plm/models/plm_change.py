@@ -13,7 +13,7 @@ class PanPlmChange(models.Model):
 
     _name = "pan.plm.change"
     _description = "Engineering Change"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["mail.thread.cc", "mail.activity.mixin"]
     _order = "priority desc, id desc"
     _check_company_auto = True
 
@@ -66,7 +66,6 @@ class PanPlmChange(models.Model):
     product_tmpl_id = fields.Many2one(
         "product.template",
         "Product",
-        required=True,
         check_company=True,
         domain="[('type', '=', 'consu')]",
         index=True,
