@@ -53,7 +53,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Frequency | All, randomly, periodically, on demand | there | Also every Nth. On demand is chosen when somebody makes a check from the transfer or order | |
 | Instructions, Pass - Fail, Take a Picture | Types of check | there | A picture passes when it is taken. A user of Quality can fail it afterwards, also when the transfer or order is done | |
 | Measure | A norm and limits; outside them Correct Measure or Confirm Measure | there | Without limits, 0 and 0, the one who measures says Pass or Fail. Also asked for a measure in a worksheet | |
-| Checks on transfers and orders | Answer them there, and the document waits | there | Also over the API and in a batch | |
+| Checks on transfers and orders | Answer them there, and the document waits | there | Also over the API and in a batch. What failed or is still to check has its check on the backorder too | |
 | Checks by hand | From a transfer, a manufacturing order or a work order, or in Quality | there | Also the control points on demand that fit. With its own instructions and notes. The warehouse and manufacturing make them from the document only, for its products and lots | |
 | Quality alerts | Stages, team, root cause, tags, priority, date assigned, corrective and preventive actions | there | | |
 | Failure location | What failed goes to a chosen location | there | All of it, a number, or the lots and serial numbers that failed, in one validation | |

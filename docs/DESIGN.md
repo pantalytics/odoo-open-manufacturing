@@ -277,11 +277,18 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     all open checks of it, so only who may change every control point that uses it may change it; anybody else who makes templates makes a copy. An answered check has its own copy of the questions.
 83. Who processes a transfer or order can make a check for it, through one method (`_pan_make_check`) that looks at the document, its products and its lots. They have no right to make checks
     in another way. A control point on demand makes what it would have made by itself: a check per product or lot. A check by hand is open like any other, and holds the document back.
-    What it is about can end up on a backorder: then it goes along, as no plan makes it again.
+    What it is about can end up on a backorder: then it goes along (92).
 84. A picture passes when it is taken, as somebody has to go on. A user of Quality can fail it later, with a reason. When the document is done nothing moves by itself, as the goods can be
     anywhere by then: the dialog offers an alert.
 85. A dialog is a table too, that anybody who may open it can fill over RPC. Every dialog of Quality inherits `pan.quality.dialog`, that looks whether its user may read each record it names, and
     its fields read the check as that user.
+92. **What failed, or what nobody looked at yet, is never on another transfer without a check there.** It hangs on the goods, not on a button: a move or line that gets another transfer (a backorder,
+    a split, a wave) takes the open and failed checks of it along, whatever the control point's frequency says there (`quality_along.py`). An open check moves when its goods have left altogether, else
+    there is a new one beside it; a failed check stays where it was, with a new one on the other transfer that names it. A check that passed, was accepted, or does not have to pass is not asked again.
+    A check about a lot is about that lot only, also when it was made by hand; while nothing is reserved the check waits on the transfer for it. An order that is split gives its open and failed checks to
+    each part. The backorder of an order that is closed gets none: what failed is in its failure location, and the backorder makes others.
+93. What failed on a delivery or between two locations never left, so Return does not offer it: it is taken from the failure location by hand. What failed on a receipt came in, and can go back to the vendor.
+    The quantity of a done order can be corrected after it is unlocked: what failed stays, the good ones take the difference, and fewer than failed is refused.
 
 ## Not built
 

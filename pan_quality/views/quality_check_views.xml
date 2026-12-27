@@ -89,6 +89,7 @@
                             <field name="accepted_by_id" readonly="1" invisible="not accepted_by_id" />
                             <field name="accepted_reason" readonly="1" invisible="not accepted_by_id" />
                             <field name="replaced_by_id" readonly="1" invisible="not replaced_by_id" />
+                            <field name="origin_id" readonly="1" invisible="not origin_id" />
                         </group>
                         <group name="picture" invisible="not picture">
                             <field name="picture" widget="image" readonly="1" nolabel="1" colspan="2" options="{'size': [400, 400]}" />

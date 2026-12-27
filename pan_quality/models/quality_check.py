@@ -350,7 +350,7 @@ class PanQualityCheck(models.Model):
             lines = lines.filtered(lambda line: line.product_id == self.product_id)
         if self.lot_name:
             return lines.filtered(lambda line: line._pan_lot_name() == self.lot_name)
-        if self.point_id.measure_on == "line":
+        if self._is_of_one_line():
             return lines.filtered(
                 lambda line: self.move_line_id in line | line.pan_split_from_id
             )

@@ -14,6 +14,16 @@ class StockMove(models.Model):
         ]
         return super()._pan_by_document() + orders
 
+    def write(self, vals):
+        """What was corrected on a done order, see `_pan_correct_quantity`."""
+        amounts = self.env.context.get("pan_amounts") or {}
+        if vals.keys() != {"quantity"} or not self or set(self.ids) - amounts.keys():
+            return super().write(vals)
+        for move in self.with_context(pan_amounts=None):
+            if move.quantity != amounts[move.id]:
+                move.quantity = amounts[move.id]
+        return True
+
     def _pan_is_subcontract(self):
         """The field is there with mrp_subcontracting, which this module does not need."""
         return "is_subcontract" in self._fields and self.is_subcontract
@@ -21,6 +31,10 @@ class StockMove(models.Model):
     def _pan_is_owed(self):
         """What a subcontractor made is there, whatever is wrong with it."""
         return not self._pan_is_subcontract() and super()._pan_is_owed()
+
+    def _pan_went_nowhere(self):
+        """What a subcontractor made comes in: that can go back."""
+        return not self._pan_is_subcontract() and super()._pan_went_nowhere()
 
     def _pan_split_to(self, location, lines):
         """The part of a by-product that failed takes its part of the cost share along: together never more."""
