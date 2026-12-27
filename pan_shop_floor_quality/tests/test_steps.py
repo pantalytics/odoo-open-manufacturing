@@ -199,7 +199,9 @@ class TestSteps(ShopFloorCommon):
                 },
             ),
         ]
-        template = self._template(questions)
+        template = self.env["pan.quality.template"].create(
+            {"name": "Inspection", "question_ids": questions}
+        )
         self.point.write({"test_type": "worksheet", "template_id": template.id})
         saw = self._order().workorder_ids[0]
         step = self._steps(saw)[0]
