@@ -30,11 +30,8 @@ class PanPlmChange(models.Model):
     def _asked(self):
         """Whose answer is waited for."""
         change = self.sudo()
-        nobody = self.env["res.users"]
-        if change.state not in ("progress", "scheduled"):
-            return nobody
-        waits = change.approval_ids.filtered(lambda a: a.state in ("open", "outdated"))
-        return nobody.union(*map(change._approvers, waits.role_id))
+        roles = change._waiting().role_id
+        return self.env["res.users"].union(*map(change._approvers, roles))
 
     def _is_ready(self):
         return bool(

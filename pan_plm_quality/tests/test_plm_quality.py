@@ -243,3 +243,46 @@ class TestPlmQuality(PlmCommon):
                 ("step", "update", "Length", "tolerance_max"),
             },
         )
+
+    def test_a_step_that_says_it_is_another(self):
+        change = self._change()
+        read = self._steps(change)[0]
+        step = read.create(
+            {
+                "title": "Hidden",
+                "operation_id": read.operation_id.id,
+                "test_type": "instructions",
+                "pan_origin_ref": read.pan_origin_ref,
+            }
+        )
+        self.assertFalse(step.pan_origin_ref)
+        self.assertEqual(change.line_ids.mapped("name"), ["Hidden"])
+
+    def test_steps_of_a_kit(self):
+        """The work order of a kit in the order keeps its steps, once."""
+        frame = self.env["product.product"].create({"name": "Frame"})
+        kit = self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": frame.product_tmpl_id.id,
+                "type": "phantom",
+                "bom_line_ids": [(0, 0, {"product_id": self.glue.id})],
+                "operation_ids": [
+                    (0, 0, {"name": "Weld", "workcenter_id": self.saw.id})
+                ],
+            }
+        )
+        self.bom.bom_line_ids = [(0, 0, {"product_id": frame.id})]
+        self.env["pan.quality.point"].create(
+            {
+                "title": "Seam",
+                "operation_id": kit.operation_ids.id,
+                "test_type": "pass_fail",
+            }
+        )
+        order, _change = self._orders_and_a_new_version(1)
+        titles = ["Length", "Seam"]
+        self.assertIn("Seam", order.pan_check_ids.mapped("title"))
+        order.action_pan_new_version()
+        self.assertEqual(sorted(order.pan_check_ids.mapped("title")), titles)
+        seam = order.pan_check_ids.filtered(lambda c: c.title == "Seam")
+        self.assertEqual(seam.workorder_id.name, "Weld")

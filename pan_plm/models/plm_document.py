@@ -4,7 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import human_size
 
-from .mrp_bom import COPYING
+from .mrp_bom import COPYING, ORIGIN
+from .plm_guard import own_defaults, without
 
 CHANGE = "pan.plm.change"
 BOM = "mrp.bom"
@@ -105,8 +106,16 @@ class ProductDocument(models.Model):
             )
         return changes
 
+    @api.model
+    def default_get(self, fields):
+        own = ORIGIN | {"pan_change_id"}
+        return own_defaults(self, super().default_get(fields), own)
+
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            own = ORIGIN | {"pan_change_id"}
+            vals_list = [without(vals, own) for vals in vals_list]
         for vals in vals_list:
             if vals.get("res_model") == CHANGE:
                 vals["attached_on_mrp"] = "bom"
@@ -116,6 +125,10 @@ class ProductDocument(models.Model):
         return documents
 
     def write(self, vals):
+        if not self.env.su and (ORIGIN | {"pan_change_id"}) & vals.keys():
+            raise UserError(
+                self.env._("Versions are only made by engineering changes.")
+            )
         self._pan_check_open()
         changes = self._pan_changes()
         result = super().write(vals)

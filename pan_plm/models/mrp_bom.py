@@ -3,7 +3,12 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .plm_guard import own_defaults, without
+
 COPYING = "pan_plm_new_version"
+# Written by our methods only.
+OWN = {"pan_version", "pan_previous_bom_id", "pan_change_id"}
+ORIGIN = {"pan_origin_ref"}
 
 
 class MrpBom(models.Model):
@@ -81,10 +86,19 @@ class MrpBom(models.Model):
             )
         )
 
-    def write(self, vals):
-        own = {"pan_version", "pan_previous_bom_id", "pan_change_id"}
+    @api.model
+    def default_get(self, fields):
+        return own_defaults(self, super().default_get(fields), OWN)
+
+    @api.model_create_multi
+    def create(self, vals_list):
         if not self.env.su:
-            if own & vals.keys():
+            vals_list = [without(vals, OWN) for vals in vals_list]
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            if OWN & vals.keys():
                 raise UserError(
                     self.env._("Versions are only made by engineering changes.")
                 )
@@ -145,8 +159,15 @@ class PanPlmPart(models.AbstractModel):
     def _pan_bom(self):
         return self.bom_id
 
+    @api.model
+    def default_get(self, fields):
+        return own_defaults(self, super().default_get(fields), ORIGIN)
+
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            # Two parts that say they are the same one are one in what changed.
+            vals_list = [without(vals, ORIGIN) for vals in vals_list]
         records = super().create(vals_list)
         records.sudo()._pan_bom()._pan_ask_again()
         return records
@@ -158,6 +179,10 @@ class PanPlmPart(models.AbstractModel):
         return result
 
     def write(self, vals):
+        if ORIGIN & vals.keys() and not self.env.su:
+            raise UserError(
+                self.env._("Versions are only made by engineering changes.")
+            )
         result = super().write(vals)
         self.sudo()._pan_bom()._pan_ask_again()
         if "bom_id" in vals:
