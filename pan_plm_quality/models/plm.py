@@ -32,6 +32,7 @@ STEP = (
     "team_id",
     "user_id",
     "reason",
+    "operation_id",
 )
 
 
@@ -92,8 +93,12 @@ class PanPlmSnapshot(models.AbstractModel):
             bom = bom.with_context(active_test=False, lang=None)
             points = self._records(bom, "operation_ids").pan_point_ids
             keys = self._keys(points.filtered("active"), before)
+            operations = self._keys(
+                self._records(bom, "operation_ids"),
+                (known or {}).get("operation", {}),
+            )
             result["step"] = {
-                key: self._one(point, STEP, {}) for point, key in keys.items()
+                key: self._one(point, STEP, operations) for point, key in keys.items()
             }
         return result
 
@@ -134,7 +139,8 @@ class PanPlmChange(models.Model):
 
     def _parts(self, bom, kind):
         parts = super()._parts(bom, kind)
-        return parts.pan_point_ids if kind == "step" else parts
+        # Those of an archived operation are in no version.
+        return parts.filtered("active").pan_point_ids if kind == "step" else parts
 
     def _bring_up_to_date(self, theirs=()):
         """What a step asks belongs to its type: a Worksheet without questions is none."""
@@ -155,9 +161,20 @@ class PanPlmChange(models.Model):
             names.append("worksheet_document_name")
         return super()._values_of(there, names)
 
+    def _has_no_place(self, there, name):
+        """A step without its operation would be a control point for every order."""
+        if there._name == "pan.quality.point" and name == "operation_id":
+            return not self._mapped(there, name)
+        return super()._has_no_place(there, name)
+
     def _copy_part(self, there):
-        """A step without its operation would be a control point for every order. With an operation that was taken over its
-        steps came along."""
+        """With an operation that was taken over its steps came along. Not one that is here already, in another operation:
+        whether that one moves is a choice of its own."""
+        if there._name == "mrp.routing.workcenter":
+            here = self.new_bom_id.operation_ids.pan_point_ids.mapped("pan_origin_ref")
+            copy = super()._copy_part(there)
+            copy.pan_point_ids.filtered(lambda p: p.pan_origin_ref in here).unlink()
+            return copy
         if there._name != "pan.quality.point":
             return super()._copy_part(there)
         operation = self._mapped(there, "operation_id")

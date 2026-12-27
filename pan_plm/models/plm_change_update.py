@@ -78,11 +78,13 @@ class PanPlmChange(models.Model):
                 "state": "progress",
             }
         )
+        taken = set(theirs) - left
         undone = [
             (row, mine)
             for key, row, mine in rows
-            if (row["kind"], key) in left
-            or (row["kind"], key, row["field_name"] or "") not in theirs
+            if (row["kind"], key, row["field_name"] or "") not in taken
+            # A step of an operation that was taken out went with it, whatever was chosen for it.
+            and (row["action"] != "remove" or here[row["kind"], key].exists())
         ]
         if undone:
             self.message_post(body=self._undone_text(undone))
@@ -144,27 +146,43 @@ class PanPlmChange(models.Model):
 
     def _take_theirs(self, there, here, theirs):
         """Per part of the current version: the new version gets it, gets its value, or loses it.
-        Returns the (kind, key) of what has no place in it."""
+        Returns the (kind, key, field) of what has no place in it."""
         kinds = self._part_kinds()
         names = {}
         for kind, key, field in sorted(theirs, key=lambda one: kinds.index(one[0])):
             names.setdefault((kind, key), []).append(field)
+        gone = [one for one in names if not there.get(one)]
+        # An operation goes last: what was in it can be in another one now, and what still is goes with it.
+        operations = [one for one in gone if one[0] == "operation"]
+        for one in gone:
+            if one in here and one not in operations:
+                here[one].unlink()
         left = set()
         for (kind, key), fields in names.items():
             part = there.get((kind, key))
             mine = here.get((kind, key))
             if not part:
-                if mine:
-                    mine.unlink()
-            elif not mine:
+                continue
+            if not mine:
                 copy = self._copy_part(part)
                 if copy:
                     here[kind, key] = copy
                 else:
-                    left.add((kind, key))
-            else:
-                mine.write(self._values_of(part, [name for name in fields if name]))
+                    left |= {(kind, key, name) for name in fields}
+                continue
+            homeless = [name for name in fields if self._has_no_place(part, name)]
+            left |= {(kind, key, name) for name in homeless}
+            fits = [name for name in fields if name and name not in homeless]
+            mine.write(self._values_of(part, fits))
+        for one in operations:
+            if one in here:
+                here[one].unlink()
         return left
+
+    @api.model
+    def _has_no_place(self, there, name):
+        """This value of the current version means something else in the new one."""
+        return False
 
     def _values_of(self, there, names):
         """Of one part, to write at once: one can be refused without the other, as a unit of another product."""
