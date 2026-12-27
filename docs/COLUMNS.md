@@ -193,3 +193,11 @@ modules in [FORECAST.md](FORECAST.md), which have to be installed first. A datab
 | none | `res.partner` `group_rfq` `day` on the vendors of planned products, else periods are put together. A change to the way they work: ask |
 
 Reordering rules on a planned product stay as they are and are named in the report: both would order.
+
+## Updating a database that has these modules already
+
+- Odoo does not install a new module by itself when everything it needs is there already. So install by hand, where they apply: `pan_shop_floor_plm` (Shop Floor and Engineering
+  Changes), `pan_mrp_maintenance` and `pan_shop_floor_maintenance` (Maintenance), `pan_mrp_analysis` and `pan_mrp_analysis_labour` (cost), `pan_mrp_forecast` (the OCA's forecast).
+- Approvals on engineering changes that are still open: the update script of `pan_plm` means to keep them, but in the update that was tried they did not count any more and had to be given
+  again. Close open changes before the update, or ask again after it.
+- A version of a bill of materials does not record `pan_employee_ratio` (people per operation): a change of only that does not show among what changed.
