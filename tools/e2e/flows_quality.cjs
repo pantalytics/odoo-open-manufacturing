@@ -188,6 +188,7 @@ module.exports = async ({f, shot}) => {
     await check("N10", "without Manufacturing: no menu, no screen", async () => {
         const w = await floor(f.worker.login);
         await w.go("odoo/shop-floor");
+        await w.page.waitForSelector(".o_main_navbar");
         const cards = await w.page.locator(".o_pan_floor_card").count();
         await w.close();
         return cards === 0;

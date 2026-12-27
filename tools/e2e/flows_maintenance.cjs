@@ -225,6 +225,7 @@ module.exports = async ({f, shot, check}) => {
         const planner = await open((await f.person("chief", "mrp.group_mrp_manager")).login);
         await planner.go(`odoo/action-mrp.mrp_workcenter_action/${f.saw}`);
         await planner.page.locator(".nav-link[name=pan_equipment]").click();
+        await planner.page.waitForSelector("[name=pan_equipment_ids] .o_data_row");
         const rows = await planner.page.locator("[name=pan_equipment_ids] .o_data_row").count();
         const adds = await planner.page.locator("[name=pan_equipment_ids] >> text=Add a line").count();
         await planner.page.click("button[name=action_pan_maintenance]");
@@ -240,6 +241,7 @@ module.exports = async ({f, shot, check}) => {
             await u.page.locator(".o_data_row", {hasText: `Saw ${RUN}`}).locator("td[name=name]").click();
             await u.settle(500);
             await u.page.locator(".nav-link[name=pan_equipment]").click();
+            await u.page.waitForSelector("[name=pan_equipment_ids] .o_data_row");
             await shot(u.page, u === mechanic ? "work-center-mechanic" : "work-center-planner");
             return {names: names.join(), rows: await u.page.locator("[name=pan_equipment_ids] .o_data_row").count()};
         };
