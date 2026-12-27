@@ -1,3 +1,4 @@
+from . import ir_module
 from . import plm_config
 from . import mrp_bom
 from . import plm_snapshot

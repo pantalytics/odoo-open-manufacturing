@@ -3,7 +3,7 @@
 {
     "name": "Open Engineering Changes: Quality",
     "summary": "The quality steps of an operation in an engineering change",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",

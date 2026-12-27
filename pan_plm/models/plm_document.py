@@ -45,7 +45,9 @@ class ProductDocument(models.Model):
         """The design files a product is made with now: its own, and those of this bill of materials. Without a company:
         of all companies."""
         seen = [("company_id", "in", [False, *company.sudo().parent_ids.ids])]
-        return self.sudo().search(
+        # A file that was taken out is archived. The context of a screen that shows archived versions does not bring it back.
+        documents = self.sudo().with_context(active_test=True)
+        return documents.search(
             [
                 ("attached_on_mrp", "=", "bom"),
                 *(seen if company else []),
@@ -187,6 +189,13 @@ class IrAttachment(models.Model):
             .sudo(self.env.su)
         )
 
+    def _delete_and_notify(self, message=None):
+        """The bin in the messages deletes with all rights, after a look at the file alone."""
+        documents = self.sudo(False)._pan_documents()
+        documents._pan_take_boms()
+        documents._pan_check_open()
+        return super()._delete_and_notify(message)
+
     def write(self, vals):
         counts = {"name", "raw", "datas", "url", "type", "res_model", "res_id"}
         if not counts & vals.keys():
@@ -247,7 +256,7 @@ class PanPlmChange(models.Model):
     @api.depends("document_ids")
     def _compute_document_count(self):
         for change in self:
-            change.document_count = len(change.document_ids)
+            change.document_count = len(change._own_documents())
 
     @api.model
     def _protected_fields(self):
@@ -256,6 +265,10 @@ class PanPlmChange(models.Model):
     @api.depends("document_ids.active", *(f"document_ids.{name}" for name in FILE))
     def _compute_difference(self):
         return super()._compute_difference()
+
+    def _own_documents(self):
+        """Not what was taken out, also when the screen shows archived records."""
+        return self.with_context(active_test=True).document_ids
 
     def _documents_changed(self):
         """Files have no field to follow on the product: compare again, and ask who approved the other files."""
@@ -287,7 +300,7 @@ class PanPlmChange(models.Model):
     def _take_new(self, known=()):
         result = super()._take_new(known)
         Snapshot = self.env["pan.plm.snapshot"].sudo()
-        documents = self.sudo().document_ids
+        documents = self.sudo()._own_documents()
         return {**result, "document": Snapshot._take_documents(documents, known)}
 
     def action_documents(self):
@@ -321,7 +334,7 @@ class PanPlmChange(models.Model):
 
     def _match_parts(self, current, documents, known):
         result = super()._match_parts(current, documents, known)
-        self._match(documents, self.document_ids, known.get("document", {}))
+        self._match(documents, self._own_documents(), known.get("document", {}))
         return result
 
     def _copy_part(self, there):
@@ -350,7 +363,8 @@ class PanPlmChange(models.Model):
         def by_key(documents):
             return {key: d for d, key in Snapshot._keys(documents, known).items()}
 
-        current, ours = by_key(self._current_documents()), by_key(self.document_ids)
+        current = by_key(self._current_documents())
+        ours = by_key(self._own_documents())
         # A bill of materials for all companies: the files of another one are not in this change, and go along as they are.
         everybody = not self.bom_id.company_id
         others = self._current_documents(everybody) - self._current_documents()

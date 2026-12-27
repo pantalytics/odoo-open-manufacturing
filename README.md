@@ -71,6 +71,15 @@ In English and Dutch.
 
 The shop floor needs HTTPS for the camera. Uninstalling an app removes its records; transfers, orders and bills of materials stay.
 
+## Updating
+
+Put the new version in place, restart Odoo, and press Upgrade in Apps on any of these modules: Engineering Changes takes those along that have to go with it.
+On the command line name all that are installed, names of others do no harm:
+
+```bash
+odoo -d DATABASE --stop-after-init -u pan_quality,pan_quality_mrp,pan_shop_floor,pan_mrp_analysis,pan_mrp_maintenance,pan_plm
+```
+
 ## Layout
 
 | Path | What it is |
