@@ -2,6 +2,7 @@ from . import test_js
 from . import test_quality_worksheet
 from . import test_quality_label
 from . import test_quality_failure
+from . import test_quality_failure_next
 from . import test_quality_point
 from . import test_quality_check
 from . import test_quality_question
