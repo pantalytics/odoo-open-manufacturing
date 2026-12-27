@@ -50,6 +50,7 @@ In English and Dutch.
 | `pan_shop_floor_maintenance` | Request Maintenance on the shop floor; installs itself | `pan_shop_floor`, `pan_mrp_maintenance` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | Quality steps in an engineering change; installs itself | `pan_plm`, `pan_quality_mrp` |
+| `pan_mrp_forecast` | Planning from a forecast with MRP Multi Level of the OCA; installs itself next to it | `mrp_multi_level_estimate` of the OCA, see [docs/FORECAST.md](docs/FORECAST.md) |
 
 ## Installing
 
@@ -69,6 +70,7 @@ The shop floor needs HTTPS for the camera. Uninstalling an app removes its recor
 | `tools/e2e/run.cjs` | Does the work in a browser (Node, Playwright), also without network and on two tablets |
 | `docs/DESIGN.md` | The goal and the decisions |
 | `docs/SCENARIOS.md` | What people do with it and what goes wrong, and how each was run |
+| `docs/FORECAST.md` | Planning from a forecast: what to install, how to set it up |
 | `docs/COLUMNS.md` | Where the data of Enterprise goes |
 
 ## Licence

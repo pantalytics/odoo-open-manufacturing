@@ -32,8 +32,9 @@ A company takes only what it needs. The modules marked "by itself" install when 
 | `pan_shop_floor_maintenance` | Request Maintenance on the operator's screen, by itself | `pan_shop_floor`, `pan_mrp_maintenance` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
+| `pan_mrp_forecast` | Right amounts for components in another unit in the OCA's MRP Multi Level, by itself | `mrp_multi_level_estimate` of the OCA |
 
-All our own code, LGPL-3.
+All our own code, LGPL-3. Only `pan_mrp_forecast` needs modules of others; it stays uninstalled without them.
 
 ## The OCA's quality control: weighed, not used
 
@@ -53,6 +54,21 @@ Read: `quality_control_oca` and `quality_control_stock_oca` on 19.0 and `quality
 Extending it would replace its trigger, its states and its screens, and keep the question list, which we do not need. So: **our own**, on its own
 model names (`pan.quality.*`), so that a database with the OCA's modules can have both. What is better there and is not in ours: several questions in one
 test. Here that is several control points, shown one after the other.
+
+## The OCA's MRP Multi Level: used, for planning from a forecast
+
+What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits in [FORECAST.md](FORECAST.md), with all our modules beside it.
+
+- **Its sums are right.** 60 random plans over two levels, with stock, safety stock, minimums, multiples and lead times, are what a calculation of our own gives; so are the
+  orders made from them, and a second run asks for nothing more.
+- **Except with a component in another unit than its line**: 250 g of something kept in kg is planned as 250 kg, without a warning. Wrong amounts are the one thing a plan may
+  not have, and bills of materials in grams are common. That is the whole of `pan_mrp_forecast`. When the OCA converts it themselves, the module can go; until
+  then both together are right too.
+- **The rest is setting up**, and no code: the defaults for sales next to a forecast, for spreading it over days and for grouping requests for quotation do
+  not fit. They are the OCA's and Odoo's, so our module leaves them alone and FORECAST.md names them.
+- **The grid is the OCA's too**, products by periods. A screen of our own would be the same one again. It is AGPL-3, so nothing of ours depends on it.
+- Weighed and not chosen: only a page that says to keep every line in the unit of the component. A database that comes from Enterprise has its lines already.
+- CI fetches the OCA's modules at a fixed commit. A new commit is a change here, with the tests run again.
 
 ## Decisions
 
