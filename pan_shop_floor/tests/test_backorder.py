@@ -222,6 +222,47 @@ class TestBackorderChain(ShopFloorCommon):
         self.ok(paint, "close")
         self.assertEqual(self._in_stock(self.glue), 20 - 10)
 
+    def _with_kit(self):
+        """4 screws in a kit that is used at Saw."""
+        kit, screw = self.env["product.product"].create(
+            [
+                {"name": "Kit", "type": "consu"},
+                {"name": "Screw", "is_storable": True},
+            ]
+        )
+        self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": kit.product_tmpl_id.id,
+                "type": "phantom",
+                "bom_line_ids": [(0, 0, {"product_id": screw.id, "product_qty": 4})],
+            }
+        )
+        self.quant._update_available_quantity(screw, self.stock, 100)
+        desk = self.env["product.product"].create({"name": "Desk", "is_storable": True})
+        self._bom(desk, [(kit, 1), (self.wood, 2)])
+        return self._order(desk), screw
+
+    def test_parts_of_a_kit_that_are_halfway(self):
+        order, screw = self._with_kit()
+        saw, paint = order.workorder_ids
+        self.ok(saw, "start")
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=3, seen=0)
+        self.ok(paint, "close", yes=["backorder"])
+        self.assertEqual(self.on_hand(screw), 100 - 12)
+        self.finish(self._open(order), 2)
+        self.assertEqual(self.on_hand(screw), 100 - 20)
+        self.assertEqual(self.on_hand(self.wood), 1000 - 10)
+
+    def test_parts_of_a_kit_in_what_failed(self):
+        for place in (0, 1):
+            order, screw = self._with_kit()
+            saw, paint = order.workorder_ids
+            self.ok(saw, "done", qty=5 - (not place), failed=int(not place), seen=0)
+            self.ok(paint, "done", qty=4, failed=place, seen=0)
+            self.ok(paint, "close", yes=["no_backorder"])
+            self.assertEqual(self.on_hand(screw), 100 - 20, "one failed, used too")
+
     def test_components_picked_first(self):
         """In three steps: what was picked is used, and the pieces wait to be stored."""
         self._steps(self.lamp, dust_at=0)

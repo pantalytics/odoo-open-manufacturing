@@ -115,7 +115,7 @@ class PanShopFloor(models.AbstractModel):
             self._lock(production)
         self._by_hand(production)
         if kind == "done":
-            taken.before = self._before_done(workorder, op)
+            taken.before = self._before_done(workorder, op, age)
         handler(workorder.with_context(pan_employee_id=employee.id), op, employee, age)
 
     @api.model
@@ -138,6 +138,21 @@ class PanShopFloor(models.AbstractModel):
                 and not m.manual_consumption
             )
         ).manual_consumption = True
+        # Odoo has it so for a component with an operation, not for the parts of a kit with one: it would go on setting
+        # their amount, and what failed or is halfway would be missing.
+        parts = production.move_raw_ids.filtered(
+            lambda m: (
+                m.workorder_id
+                and m.has_tracking == "none"
+                and not m.manual_consumption
+                and not m.additional
+                and not m.scrap_id
+                and m.state not in ("done", "cancel")
+            )
+        )
+        # Odoo's own, at Start.
+        parts.filtered(lambda m: self._place(m).state != "done").picked = False
+        parts.manual_consumption = True
 
     @api.model
     def _age(self, op):

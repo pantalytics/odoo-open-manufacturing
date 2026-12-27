@@ -103,3 +103,38 @@ class TestUndoDone(ShopFloorCommon):
         self.ok(saw, "done", qty=3, seen=0)
         self.ok(paint, "close", yes=["backorder"])
         self.assertEqual(self.on_hand(self.pump), 2)
+
+    def test_the_amount_after_a_work_order_was_added(self):
+        """The component of no operation keeps its place then, and what Done booked is not by hand."""
+        order = self._order(self.shelf)
+        saw, paint = order.workorder_ids
+        glue = order.move_raw_ids.filtered(lambda m: m.product_id == self.glue)
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "start")
+        self.ok(paint, "component", move=glue.id, lot="G1", qty=3, seen=0)
+        self.ok(paint, "done", qty=5, seen=0, yes=["less"])
+        self.ok(
+            paint,
+            "add_workorder",
+            name="Pack",
+            workcenter=self.saw_center.id,
+            after=paint.id,
+        )
+        self.ok(paint, "undo_done")
+        self.ok(paint, "done", qty=3, seen=0)
+        self.finish(order, 3, "no_backorder", "consumption")
+        self.assertEqual(self.on_hand(self.wood), 994)
+
+    def test_late(self):
+        """An undo from a tablet without network is not for the Done that came after it."""
+        order = self._order()
+        saw = order.workorder_ids[0]
+        self.ok(saw, "done", qty=3, seen=0)
+        self.ok(saw, "undo_done", user=self.operator_2)
+        self.ok(saw, "done", qty=5, seen=0, user=self.operator_2)
+        self.refused("later", saw, "undo_done", age=600)
+        self.assertEqual((saw.state, saw.qty_produced), ("done", 5))
+        self.ok(saw, "undo_done")
+        self.ok(saw, "done", qty=4, seen=0, age=600)
+        self.ok(saw, "undo_done", age=590)
+        self.assertNotEqual(saw.state, "done", "both were tapped without network")

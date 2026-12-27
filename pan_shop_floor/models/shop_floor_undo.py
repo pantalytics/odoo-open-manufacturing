@@ -1,8 +1,13 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
+
 from odoo import Command, api, fields, models
 
 from .shop_floor import Refused
+
+# Two taps in one go are counted from the moment they are sent.
+SLACK = timedelta(seconds=10)
 
 
 class PanShopFloor(models.AbstractModel):
@@ -12,12 +17,18 @@ class PanShopFloor(models.AbstractModel):
     _inherit = "pan.shop.floor"
 
     @api.model
-    def _before_done(self, workorder, op):
+    def _tapped(self, age):
+        """When it was tapped, also when it arrived later."""
+        return fields.Datetime.now() - timedelta(seconds=age)
+
+    @api.model
+    def _before_done(self, workorder, op, age):
         production = workorder.production_id
         names = op.get("failed_lots")
         names = {str(name) for name in names} if isinstance(names, list) else ()
         lots = production.lot_producing_ids.filtered(lambda lot: lot.name in names)
         return {
+            "tapped": fields.Datetime.to_string(self._tapped(age)),
             "state": workorder.state,
             "start": fields.Datetime.to_string(workorder.date_start),
             "finish": fields.Datetime.to_string(workorder.date_finished),
@@ -26,7 +37,11 @@ class PanShopFloor(models.AbstractModel):
             "producing": production.qty_producing,
             "failed_lots": lots.ids if op.get("failed") else [],
             "moves": {
-                str(move.id): [move.picked, move.quantity]
+                str(move.id): [
+                    move.picked,
+                    move.quantity,
+                    self._is_by_hand(move),
+                ]
                 for move in self._moves_of_done(workorder)
             },
         }
@@ -79,6 +94,10 @@ class PanShopFloor(models.AbstractModel):
             raise Refused(*why)
         tap = self._done_taps(workorder)[:1]
         before = tap.before
+        done = fields.Datetime.to_datetime(before.get("tapped"))
+        if done and done > self._tapped(age) + SLACK:
+            # It was undone and done again before this tap arrived.
+            raise Refused("later", self.env._("%s was done after it.", workorder.name))
         production = workorder.production_id
         made = workorder._pan_qty_out() + workorder.pan_qty_failed
         good = workorder._pan_qty_out()
@@ -87,7 +106,7 @@ class PanShopFloor(models.AbstractModel):
         }
         for move, was in moves.items():
             if was:
-                self._undo_move(move, *was, made, good)
+                self._undo_move(move, was, made, good)
         workorder.write({"state": before["state"]})
         workorder.pan_qty_failed = 0
         workorder.costs_hour = before["cost"]
@@ -104,13 +123,16 @@ class PanShopFloor(models.AbstractModel):
         )
 
     @api.model
-    def _undo_move(self, move, picked, quantity, made, good):
+    def _undo_move(self, move, was, made, good):
+        picked, quantity = was[:2]
+        # What was done before this version does not say it.
+        by_hand = was[2] if len(was) > 2 else picked and move.manual_consumption
         uom = move.product_uom
         if move.has_tracking != "none" and move.raw_material_production_id:
             if not move.move_line_ids:
                 move.picked = False  # nothing was scanned; Done said that less was used
             return
-        if picked and move.manual_consumption:
+        if by_hand:
             return  # somebody said how much, before Done
         every = made if move.raw_material_production_id else good
         # Of an operation that is not made here Done took what fails now too.
@@ -121,7 +143,26 @@ class PanShopFloor(models.AbstractModel):
         if all(uom.compare(move.quantity, qty) for qty in booked):
             return  # somebody put it right after Done: that stays
         move._set_quantity_done(quantity)
-        move.picked = picked
+        # Picked by Odoo at Start, and by hand since a work order was added: nobody said how much.
+        move.picked = picked and not move.manual_consumption
+
+    @api.model
+    def _booked_by_done(self, workorder):
+        """What has the amount that Done gave it: nobody put it right."""
+        good = workorder._pan_qty_out()
+        made = good + workorder.pan_qty_failed
+        return self._moves_of_done(workorder).filtered(
+            lambda m: (
+                m.has_tracking == "none"
+                and m.picked
+                and not m.product_uom.compare(
+                    m.quantity,
+                    m.product_uom.round(
+                        (made if m.raw_material_production_id else good) * m.unit_factor
+                    ),
+                )
+            )
+        )
 
     @api.model
     def _undo_dates(self, workorder, before):
