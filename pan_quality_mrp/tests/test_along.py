@@ -238,20 +238,32 @@ class TestAlongMrp(FailureCommon, QualityMrpCommon):
         with file_open(path) as file:
             code = {}
             exec(compile(file.read(), path, "exec"), code)  # noqa: S102
-        for frequency in ("all", "random"):
+        for frequency, tied in itertools.product(("all", "random"), (False, True)):
             order = self._asked(frequency, "product")
-            self._fail(order.pan_check_ids, 3)
+            check = order.pan_check_ids
+            self._fail(check, 3)
             rest = self._parts("split", order) - order
             lines = rest.move_finished_ids.move_line_ids
             self.assertEqual(lines.location_dest_id, self.stock)
             lines.location_dest_id = self.rejected
+            if tied:
+                # The line of the first part was moved as it was, with the check of that part.
+                lines.write(
+                    {
+                        "pan_failed_check_id": check.id,
+                        "pan_planned_dest_id": self.stock.id,
+                    }
+                )
             if frequency == "random":
                 rest.pan_check_ids.sudo().unlink()
             self.env.flush_all()
             code["migrate"](self.env.cr, "19.0.1.3.0")
             self.assertEqual(lines.location_dest_id, self.stock)
+            self.assertFalse(lines.pan_failed_check_id)
             self._todo(rest).action_pass()
-            self._close(order | rest)
+            # The other part first: the other way around hides goods that are sent twice.
+            self._close(rest)
+            self._close(order)
             self._made(order.product_id, 10, 3)
 
     def test_team_in_an_engineering_change(self):

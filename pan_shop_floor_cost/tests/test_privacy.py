@@ -132,8 +132,9 @@ class TestPrivacy(LabourCommon):
             {"name": "Dan", "company_id": other.id, "hourly_cost": 77}
         )
         time = self._time(self.saw.with_user(self.operator), self.ann, 2, 3)
-        with self.assertRaisesRegex(ValidationError, "Choose an operator of"):
+        with self.assertRaises(ValidationError) as refused:
             time.with_user(self.operator).pan_employee_id = dan
+        self.assertIn("Choose an operator of", str(refused.exception))
         before = self.saw.time_ids
         self.assertIn(time, before)
         Time = self.env["mrp.workcenter.productivity"].with_user(self.operator)
@@ -154,3 +155,15 @@ class TestPrivacy(LabourCommon):
         self.operator.company_ids |= other
         time.with_user(self.operator).pan_employee_id = dan
         self.assertEqual(time.pan_employee_id, dan)
+
+    def test_finish_for_another_company(self):
+        """Somebody of a sister company ran past the expected time: who has only this company finishes it."""
+        other = self.env["res.company"].create({"name": "Other"})
+        dan = self.env["hr.employee"].create({"name": "Dan", "company_id": other.id})
+        self.saw.duration_expected = 5
+        self._time(self.saw, dan, 2, 0, date_end=False)
+        self.saw.with_user(self.operator).button_finish()
+        self.assertEqual(self.saw.state, "done")
+        his = self.saw.time_ids.filtered(lambda time: time.pan_employee_id == dan)
+        self.assertGreater(len(his), 1, "Odoo splits what is over the expected time.")
+        self.assertTrue(all(his.mapped("date_end")))

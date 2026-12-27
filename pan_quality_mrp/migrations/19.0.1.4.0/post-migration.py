@@ -12,8 +12,9 @@ def migrate(cr, version):
              JOIN stock_move move ON move.id = line.move_id
              JOIN mrp_production part ON part.id = move.production_id
              JOIN mrp_production other ON other.production_group_id = part.production_group_id AND other.id != part.id
+             LEFT JOIN pan_quality_check own ON own.id = line.pan_failed_check_id
              JOIN pan_quality_check c ON c.production_id = other.id AND c.failure_location_id = line.location_dest_id
-            WHERE line.pan_failed_check_id IS NULL
+            WHERE (own.id IS NULL OR own.production_id = other.id)
               AND line.state NOT IN ('done', 'cancel') AND part.state NOT IN ('done', 'cancel')
               AND line.location_dest_id != move.location_dest_id
             GROUP BY line.id, part.id"""
@@ -21,6 +22,9 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     for line, part, others in cr.fetchall():
         line = env["stock.move.line"].browse(line)
-        line.location_dest_id = line.move_id.location_dest_id
+        sent_to = line.location_dest_id
+        line._pan_take_back()
+        if line.location_dest_id == sent_to:
+            line.location_dest_id = line.move_id.location_dest_id
         for other in env["mrp.production"].browse(others):
             env["mrp.production"].browse(part)._pan_take_checks(other)

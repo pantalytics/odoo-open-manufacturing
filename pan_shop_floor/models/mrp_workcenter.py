@@ -62,12 +62,18 @@ class MrpWorkcenterProductivity(models.Model):
 
     def _pan_check_operator(self):
         """Somebody of a sister company may help out, but only who has that company books it: the cost of the order says
-        what that person costs. Not a constraint, as Odoo runs those with all rights."""
+        what that person costs. Who is on the work order already is in there: finishing it may split their time. Not a
+        constraint, as Odoo runs those with all rights."""
         if self.env.su:
             return
         for time in self.sudo():
-            company = time.pan_employee_id.company_id
-            if company and company not in self.env.user.company_ids:
+            employee = time.pan_employee_id
+            company = employee.company_id
+            if (
+                company
+                and company not in self.env.user.company_ids
+                and employee not in (time.workorder_id.time_ids - time).pan_employee_id
+            ):
                 raise ValidationError(
                     self.env._(
                         "Choose an operator of %s.",
