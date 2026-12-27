@@ -31,11 +31,11 @@ class TestOrigin(DocumentCommon):
             self.assertTrue(origin)
             with self.assertRaises(UserError):
                 part.write({"pan_origin_ref": 0})
-            with self.assertRaises(UserError):
-                part.copy({**vals, "pan_origin_ref": origin})
+            made = part.copy({**vals, "pan_origin_ref": origin})
+            self.assertFalse(made.pan_origin_ref)
             data = part.copy_data(vals)[0]
-            with self.assertRaises(UserError):
-                part.create({**data, "pan_origin_ref": origin})
+            made = part.create({**data, "pan_origin_ref": origin})
+            self.assertFalse(made.pan_origin_ref)
             made = part.with_context(default_pan_origin_ref=origin).create(data)
             self.assertFalse(made.pan_origin_ref)
             made = part.with_context(pan_plm_new_version=True).copy(vals)
@@ -44,8 +44,14 @@ class TestOrigin(DocumentCommon):
         for vals in ({"pan_origin_ref": 1}, {"pan_of_product": False}):
             with self.assertRaises(UserError):
                 file.write(vals)
-        with self.assertRaises(UserError):
-            file.copy({"pan_origin_ref": file.pan_origin_ref})
+        vals = {
+            "name": "x",
+            "raw": b"x",
+            "res_model": change._name,
+            "res_id": change.id,
+        }
+        made = file.create({**vals, "pan_origin_ref": 1, "pan_of_product": True})
+        self.assertFalse(made.pan_origin_ref or made.pan_of_product)
         made = file.with_context(
             default_pan_origin_ref=1, default_pan_of_product=True
         ).create(

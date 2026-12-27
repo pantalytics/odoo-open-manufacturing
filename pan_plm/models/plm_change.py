@@ -3,6 +3,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .plm_guard import own_defaults, without
 from .plm_snapshot import MODELS, watched
 
 OPEN = ("draft", "progress", "scheduled")
@@ -282,12 +283,21 @@ class PanPlmChange(models.Model):
             "approval_ids",
         }
 
+    @api.model
+    def default_get(self, fields):
+        return own_defaults(self, super().default_get(fields), self._protected_fields())
+
+    def onchange(self, values, field_names, fields_spec):
+        """The screen does not send these. What changed is worked out with all rights: not of what somebody sent."""
+        if not self.env.su:
+            values = without(values, self._protected_fields())
+        return super().onchange(values, field_names, fields_spec)
+
     @api.model_create_multi
     def create(self, vals_list):
+        if not self.env.su:
+            vals_list = [without(vals, self._protected_fields()) for vals in vals_list]
         for vals in vals_list:
-            if not self.env.su:
-                for name in self._protected_fields() & vals.keys():
-                    vals.pop(name)
             if vals.get("number", "/") == "/":
                 vals["number"] = (
                     self.env["ir.sequence"].sudo().next_by_code("pan.plm.change") or "/"
@@ -303,6 +313,11 @@ class PanPlmChange(models.Model):
         return changes
 
     def write(self, vals):
+        if not vals.get("active", True):
+            for change in self.filtered(lambda c: c.active and c.state == "scheduled"):
+                raise UserError(
+                    self.env._("%s is scheduled. Cancel it first.", change.display_name)
+                )
         if self.env.su:
             return super().write(vals)
         if self._protected_fields() & vals.keys():
@@ -326,9 +341,11 @@ class PanPlmChange(models.Model):
             self._check_move(self.env["pan.plm.stage"].browse(vals["stage_id"]))
         old = {change: change.stage_id for change in self}
         result = super().write(vals)
-        if "note" in vals:
+        if {"note", "active"} & vals.keys():
             self._ask_approvers()
-        self.filtered(lambda c: c.stage_id != old[c])._enter_stage()
+        moved = self.filtered(lambda c: c.stage_id != old[c])
+        # Two types can share the stage it is in, and not the ones after it.
+        (self if "type_id" in vals else moved)._enter_stage()
         if when:
             # It has to be planned again, for the new date.
             self.filtered(lambda c: c.state == "scheduled").sudo().state = "progress"

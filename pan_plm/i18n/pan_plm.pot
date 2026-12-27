@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 09:10+0000\n"
-"PO-Revision-Date: 2026-12-27 09:10+0000\n"
+"POT-Creation-Date: 2026-12-27 09:29+0000\n"
+"PO-Revision-Date: 2026-12-27 09:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -59,6 +59,12 @@ msgstr ""
 #: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "%s is not in progress."
+msgstr ""
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_change.py:0
+msgid "%s is scheduled. Cancel it first."
 msgstr ""
 
 #. module: pan_plm
@@ -409,6 +415,12 @@ msgid "By-product"
 msgstr ""
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_order_parts.py:0
+msgid "By-products changed"
+msgstr ""
+
+#. module: pan_plm
 #: model:ir.model,name:pan_plm.model_mrp_bom_byproduct
 msgid "Byproduct"
 msgstr ""
@@ -553,6 +565,12 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__kind__component
 msgid "Component"
+msgstr ""
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_order_parts.py:0
+msgid "Components changed"
 msgstr ""
 
 #. module: pan_plm
@@ -1686,6 +1704,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_plm/models/plm_orders.py:0
 msgid "Work order started"
+msgstr ""
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_order_parts.py:0
+msgid "Work orders changed"
 msgstr ""
 
 #. module: pan_plm

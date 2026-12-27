@@ -129,6 +129,10 @@ class PanPlmChange(models.Model):
                 if not change.effectivity_date:
                     raise UserError(self.env._("Choose the effective date."))
                 if change.effectivity_date > now:
+                    if not change.active:
+                        raise UserError(
+                            self.env._("%s is archived.", change.display_name)
+                        )
                     change.sudo().state = "scheduled"
                     self.env.ref("pan_plm.cron_apply").sudo()._trigger(
                         change.effectivity_date
@@ -236,7 +240,8 @@ class PanPlmChange(models.Model):
 
     @api.model
     def _cron_apply(self):
-        """What was planned for a date that is there. What cannot be applied goes back to its responsible."""
+        """What was planned for a date that is there. What cannot be applied goes back to somebody who can
+        do something about it."""
         due = self.search(
             [
                 ("state", "=", "scheduled"),
@@ -257,14 +262,38 @@ class PanPlmChange(models.Model):
                     continue
                 _logger.info("Change %s was not applied: %s", change.id, error)
                 change.state = "progress"
-                change.activity_schedule(
-                    "mail.mail_activity_data_todo",
-                    summary=self.env._("Not applied"),
-                    note=str(error),
-                    user_id=(change.user_id or change.create_uid).id,
-                )
+                for user in change._who_applies():
+                    change.activity_schedule(
+                        "mail.mail_activity_data_todo",
+                        summary=self.env._("Not applied"),
+                        note=str(error),
+                        user_id=user.id,
+                    )
         # An approval that counts no more is asked again.
-        self.search([("state", "in", ("progress", "scheduled"))])._ask_approvers()
+        self.search([("state", "in", ("progress", "scheduled"))])._enter_stage()
+
+    def _who_applies(self):
+        """The responsible, or who made it; else the approvers; else the administrators. A change from a mail or from the
+        shop floor can be of nobody, or of somebody who has no rights here."""
+        self.ensure_one()
+        change = self.sudo()
+        nobody = self.env["res.users"]
+        for users in (
+            change.user_id,
+            change.create_uid,
+            change._stages().role_ids.user_ids,
+            self.env.ref("pan_plm.group_manager").sudo().all_user_ids,
+        ):
+            able = users.filtered(
+                lambda u: (
+                    u.active
+                    and u.has_group("pan_plm.group_user")
+                    and change.company_id in u.company_ids
+                )
+            )
+            if able:
+                return able
+        return nobody
 
     def action_cancel(self):
         self._take_row()

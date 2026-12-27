@@ -170,8 +170,15 @@ leaves over it. The last column says how each was run:
 | E24 | Manufacturing user, or somebody without Manufacturing | Attaches a file to a bill of materials; reads one over RPC | Refused | must | unit |
 | E25 | Quality manager | Looks for a recall which version was used when | Changes on the bill of materials, on every version of it: all versions with who applied them and when | must | unit, browser E25 |
 | E26 | Approver | Rejects a change | Rejected on the card, in the list and the form and in both filters of approvals, until it is edited or approved | must | unit, browser E26 |
-| E27 | Engineer | Makes a part look like the copy of another one over RPC, to keep it out of what changed | Refused; one that is there already is shown as added | must | unit |
+| E27 | Engineer | Makes a part look like the copy of another one over RPC, to keep it out of what changed | Left out or refused; one that is there already is shown as added | must | unit |
 | E28 | Engineers of two companies | One applies a change on a bill of materials for both | The old and the new version have the files of both; each sees its own | must | unit |
+| E29 | Planner | Presses Use New Version on an order with a work order, component, by-product or amount changed by hand | It keeps its version, and the list says what was changed | must | unit |
+| E30 | Planner | The same with a kit in it, or lots that were chosen | The work orders of the kit are there; the chosen lots stay as far as they are needed | must | unit |
+| E31 | Engineer | Sends a state, a version or an origin along as a default or in a call | Ignored or refused, also in what the screen shows before saving | must | unit |
+| E32 | Operator | Opens an engineering change from a bill of materials | Opens, read only | must | unit |
+| E33 | Engineer | Changes the type of a change, or moves it back | Approvers of stages it is not in are not asked | must | unit |
+| E34 | Engineer | Archives a scheduled change | Refused: cancel it first | must | unit |
+| E35 | Engineer | A scheduled change without a responsible cannot be applied | Somebody who can do something about it gets the activity | must | unit |
 
 ## Reporting
 

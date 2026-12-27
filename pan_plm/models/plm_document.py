@@ -84,7 +84,7 @@ class ProductDocument(models.Model):
 
     @api.model
     def _origin_fields(self):
-        return [*super()._origin_fields(), "pan_of_product"]
+        return [*super()._origin_fields(), "pan_of_product", "pan_change_id"]
 
     # -- who may, and who has to know -----------------------------------------------------------
 

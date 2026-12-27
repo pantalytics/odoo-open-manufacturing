@@ -3,7 +3,11 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .plm_guard import own_defaults, without
+
 COPYING = "pan_plm_new_version"
+# Written by our methods only.
+OWN = {"pan_version", "pan_previous_bom_id", "pan_change_id"}
 
 
 class MrpBom(models.Model):
@@ -71,19 +75,19 @@ class MrpBom(models.Model):
             )
         )
 
+    @api.model
+    def default_get(self, fields):
+        return own_defaults(self, super().default_get(fields), OWN)
+
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
-            for vals in vals_list:
-                vals.update(
-                    pan_version=1, pan_previous_bom_id=False, pan_change_id=False
-                )
+            vals_list = [without(vals, OWN) for vals in vals_list]
         return super().create(vals_list)
 
     def write(self, vals):
-        own = {"pan_version", "pan_previous_bom_id", "pan_change_id"}
         if not self.env.su:
-            if own & vals.keys():
+            if OWN & vals.keys():
                 raise UserError(
                     self.env._("Versions are only made by engineering changes.")
                 )
@@ -133,19 +137,17 @@ class PanPlmOrigin(models.AbstractModel):
                 vals["pan_origin_ref"] = record.id
         return result
 
-    def _check_origin(self, vals):
-        if any(vals.get(name) for name in self._origin_fields()):
-            raise UserError(
-                self.env._("Versions are only made by engineering changes.")
-            )
+    @api.model
+    def default_get(self, fields):
+        own = set(self._origin_fields())
+        return own_defaults(self, super().default_get(fields), own)
 
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
-            for vals in vals_list:
-                self._check_origin(vals)
-                # Also not as a default of the context.
-                vals.update(dict.fromkeys(self._origin_fields(), False))
+            # Two parts that say they are the same one are one in what changed.
+            own = set(self._origin_fields())
+            vals_list = [without(vals, own) for vals in vals_list]
         return super().create(vals_list)
 
     def write(self, vals):

@@ -71,7 +71,7 @@ class MrpProduction(models.Model):
         return newer if newer.active and newer != bom else none
 
     def _pan_why_not_moved(self):
-        """What was done for this order already, or nothing."""
+        """What was done for this order already, or changed on it by hand, or nothing."""
         moves = self.sudo().move_raw_ids | self.sudo().move_finished_ids
         brought = moves.move_orig_ids
         if self.bom_id.type == "subcontract":
@@ -94,7 +94,7 @@ class MrpProduction(models.Model):
             return self.env._("Components picked")
         if self.sudo().scrap_ids:
             return self.env._("Components scrapped")
-        return ""
+        return self._pan_changed_by_hand()
 
     def action_pan_new_version(self):
         """Make these orders with the current version. One that was started stays as it is, and is named."""
@@ -140,6 +140,7 @@ class MrpProduction(models.Model):
             ("mrp_production", "id"),
             ("mrp_workorder", "production_id"),
             ("stock_move", "raw_material_production_id"),
+            ("stock_move", "production_id"),
         ):
             self.env.cr.execute(
                 f"UPDATE {table} SET write_date = write_date WHERE {column} IN %s",
@@ -148,18 +149,21 @@ class MrpProduction(models.Model):
         self.env.invalidate_all()
 
     def _pan_move_to(self, bom):
-        """As Odoo's own Update BoM does, with the new version. What was reserved is reserved again for what it needs."""
+        """As Odoo's own Update BoM does, with the new version. What was reserved is reserved again as far as it is
+        needed, the same lots first."""
         self.ensure_one()
         old = self.bom_id
         planned = self.is_planned
-        reserved = self.move_raw_ids.filtered("move_line_ids")
+        reserved = self._pan_component_moves().filtered("move_line_ids")
+        same = self._pan_reserved()
         reserved._do_unreserve()
         self._link_bom(bom)
+        self._pan_link_rest()
         self.is_outdated_bom = False
         if planned:
             self._plan_workorders(replan=True)
         if reserved:
-            self.action_assign()
+            self._pan_reserve_again(same)
         self.message_post(
             body=self.env._(
                 "From version %(old)s to version %(new)s.",

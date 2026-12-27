@@ -13,3 +13,4 @@ from . import plm_orders
 from . import plm_overview
 from . import plm_history
 from . import plm_mail
+from . import plm_order_parts

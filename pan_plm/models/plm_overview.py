@@ -52,11 +52,10 @@ class PanPlmChange(models.Model):
     def _asked(self):
         """Whose answer is waited for. Who rejected it can still approve it: it stays with them until it is changed."""
         change = self.sudo()
-        nobody = self.env["res.users"]
-        if change.state not in ("progress", "scheduled"):
-            return nobody
-        waits = change.approval_ids.filtered(lambda a: a.state != "approved")
-        return nobody.union(*map(change._approvers, waits.role_id))
+        waits = change._waiting()
+        if change.active and change.state in ("progress", "scheduled"):
+            waits |= change.approval_ids.filtered(lambda a: a.state == "rejected")
+        return self.env["res.users"].union(*map(change._approvers, waits.role_id))
 
     def _is_ready(self):
         return bool(
