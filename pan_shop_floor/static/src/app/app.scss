@@ -247,6 +247,19 @@
         }
     }
 
+    .o_pan_floor_search {
+        flex: 1 1 240px;
+        width: auto;
+    }
+
+    .o_pan_floor_all {
+        min-height: 64px;
+    }
+
+    .o_pan_floor_written {
+        white-space: pre-line;
+    }
+
     .o_pan_floor_people {
         display: grid;
         gap: 8px;

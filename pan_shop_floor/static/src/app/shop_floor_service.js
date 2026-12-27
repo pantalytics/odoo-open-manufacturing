@@ -124,9 +124,14 @@ export const shopFloorService = {
                 remember(order);
                 return order;
             },
-            async loadList(id, search = "") {
+            /** Of a work center, or with "all" every open order. */
+            readList(id, search = "", available = false) {
+                const of = id === "all" ? [] : [id];
+                return callServer(id === "all" ? "all_orders" : "orders", [...of, service.pass, search, available]);
+            },
+            async loadList(id) {
                 const pass = service.pass;
-                const list = await callServer("orders", [id, pass, search]);
+                const list = await service.readList(id);
                 forget(list, pass);
                 lists.set(id, list);
                 state.tick++;

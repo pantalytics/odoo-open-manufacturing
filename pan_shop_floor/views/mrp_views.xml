@@ -22,11 +22,23 @@
         <field name="model">mrp.workorder</field>
         <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit" />
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_pan_shop_floor" type="object" class="oe_stat_button" icon="fa-tablet" string="Shop Floor" invisible="state in ['cancel', 'done']" />
+            </xpath>
             <field name="workcenter_id" position="after">
                 <field name="pan_assigned_employee_ids" widget="many2many_avatar_employee" options="{'no_create': True}" readonly="state in ['cancel', 'done']" />
             </field>
             <xpath expr="//field[@name='time_ids']/list/field[@name='user_id']" position="after">
                 <field name="pan_employee_id" optional="show" />
+            </xpath>
+        </field>
+    </record>
+    <record id="view_production_form" model="ir.ui.view">
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_pan_shop_floor" type="object" class="oe_stat_button" icon="fa-tablet" string="Shop Floor" invisible="state not in ['confirmed', 'progress', 'to_close']" />
             </xpath>
         </field>
     </record>

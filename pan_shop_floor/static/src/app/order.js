@@ -1,7 +1,10 @@
 import { Component, markup, onWillUnmount, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
+import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
 import { missing, nextStep } from "../core/overlay";
+import { AddProductPanel, AddWorkorderPanel, NotePanel } from "./add";
+import { Card } from "./home";
 import { AlertPanel, amount, AmountPanel, ChoicePanel, DonePanel, LotPanel, Numpad, PictureButton } from "./panels";
 
 const two = (number) => String(Math.floor(number)).padStart(2, "0");
@@ -55,11 +58,23 @@ export class Step extends Component {
 
 export class Order extends Component {
     static template = "pan_shop_floor.Order";
-    static components = { AlertPanel, AmountPanel, ChoicePanel, DonePanel, LotPanel, Step };
-    static props = { id: Number, back: Function };
+    static components = {
+        AddProductPanel,
+        AddWorkorderPanel,
+        AlertPanel,
+        AmountPanel,
+        Card,
+        ChoicePanel,
+        DonePanel,
+        LotPanel,
+        NotePanel,
+        Step,
+    };
+    static props = { id: [Number, String], open: Function };
 
     setup() {
         this.shopFloor = useService("pan_shop_floor");
+        this.action = useService("action");
         this.live = useState(this.shopFloor.state);
         this.state = useState({ step: null, panel: null, now: Date.now() });
         this.asked = new Set(); // for which component Done opened its lots already
@@ -77,6 +92,11 @@ export class Order extends Component {
 
     get isOpen() {
         return ["ready", "progress", "blocked"].includes(this.order.state);
+    }
+
+    /** An order without work orders: everything is on its own screen. */
+    get isWhole() {
+        return this.order.by_order && !this.order.workorders.length;
     }
 
     get minutes() {
@@ -160,6 +180,8 @@ export class Order extends Component {
         } else if (first) {
             this.asked.add(first.component?.id);
             this.open(first.what, first.component);
+        } else if (this.isWhole) {
+            this.open("close");
         } else {
             this.open("done");
         }
@@ -190,6 +212,41 @@ export class Order extends Component {
 
     scrap(component, value, name) {
         this.tap("scrap", { product: component.product_id, qty: value, lot: name || null }, _t("Scrap"));
+    }
+
+    at(note) {
+        return formatDateTime(deserializeDateTime(note.at), { showSeconds: false });
+    }
+
+    /** What is not done every day. */
+    get more() {
+        const { by_order, can_add_byproduct, can_open, waiting } = this.order;
+        const isGoods = this.isWhole || !by_order;
+        return [
+            isGoods && { id: "add_component", name: _t("Add Component") },
+            isGoods && can_add_byproduct && { id: "add_byproduct", name: _t("Add By-Product") },
+            { id: "add_workorder", name: _t("Add Work Order") },
+            !by_order && this.isOpen && !waiting.done && { id: "move", name: _t("Move to Another Work Center") },
+            { id: "note", name: _t("Log Note") },
+            can_open && { id: "manufacturing", name: _t("Open Manufacturing Order") },
+        ].filter(Boolean);
+    }
+
+    async chooseMore({ id }) {
+        if (id === "manufacturing") {
+            this.action.doAction({
+                type: "ir.actions.act_window",
+                res_model: "mrp.production",
+                res_id: this.order.production_id,
+                views: [[false, "form"]],
+            });
+        } else if (id === "move") {
+            const places = await this.shopFloor.call("places", [this.order.id]).catch(() => null);
+            const others = places?.filter((one) => one.id !== this.order.workcenter.id && !one.blocked);
+            this.open(others ? "move" : "offline", others);
+        } else {
+            this.open(id);
+        }
     }
 
     async block() {

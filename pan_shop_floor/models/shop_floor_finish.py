@@ -133,12 +133,20 @@ class PanShopFloor(models.AbstractModel):
             other.state not in ("done", "cancel") for other in others
         ):
             return
+        # Whichever is done last: what is made is what came out of the last one.
+        last = self._active(production)[-1:]
+        self._check_lots_of(production, last.qty_produced)
+
+    @api.model
+    def _check_lots_of(self, production, qty):
+        if production.product_tracking == "none":
+            return
         lots = production.lot_producing_ids
         if not lots:
             raise Refused("lot", self.env._("Enter the lot or serial number."))
         if production.product_tracking == "serial":
-            made = workorder.product_uom_id._compute_quantity(
-                workorder.qty_produced, production.product_id.uom_id
+            made = production.product_uom_id._compute_quantity(
+                qty, production.product_id.uom_id
             )
             if len(lots) != round(made):
                 raise Refused(
@@ -153,7 +161,7 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _op_close(self, workorder, op, employee, age):
         """Close the manufacturing order: Odoo's own Produce, with its questions as questions here."""
-        production = workorder.production_id
+        production = self._order_of(workorder)
         if production.state == "done":
             raise Refused(
                 "closed", self.env._("%s is closed already.", production.name)
@@ -179,8 +187,10 @@ class PanShopFloor(models.AbstractModel):
                 "steps",
                 self.env._("Steps to do: %s", ", ".join(steps.mapped("display_name"))),
             )
-        last = production.workorder_ids.filtered(lambda w: w.state != "cancel")[-1:]
-        if production.product_tracking == "serial":
+        last = self._active(production)[-1:]
+        if not last:
+            self._set_amount_made(production, op)
+        elif production.product_tracking == "serial":
             # They can be changed after Done, too.
             self._check_lots(last)
         self._check_scanned(
@@ -248,12 +258,7 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _done_here(self, workorders):
         """Those that were finished on the shop floor, and not in the office."""
-        taps = self.env["pan.shop.floor.op"].sudo()
-        return (
-            taps.search([("workorder_id", "in", workorders.ids), ("kind", "=", "done")])
-            .filtered(lambda tap: (tap.result or {}).get("ok"))
-            .workorder_id.with_env(self.env)
-        )
+        return self._done_taps(workorders).workorder_id.with_env(self.env)
 
     @api.model
     def _only_failed(self, production):
@@ -265,6 +270,8 @@ class PanShopFloor(models.AbstractModel):
             moves = production.move_raw_ids.filtered(
                 lambda m: m.product_id == product and m.state != "cancel"
             )
+            if any(moves.mapped("additional")):
+                return False
             right = sum(
                 move.product_uom._compute_quantity(
                     (production.qty_producing + self._failed_with(move))

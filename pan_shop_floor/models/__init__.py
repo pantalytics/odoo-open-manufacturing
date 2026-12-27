@@ -7,6 +7,9 @@ from . import shop_floor_run
 from . import shop_floor_finish
 from . import shop_floor_rest
 from . import shop_floor_goods
+from . import shop_floor_order
+from . import shop_floor_add
+from . import shop_floor_undo
 from . import mrp_production
 from . import mrp_workcenter
 from . import mrp_workorder

@@ -78,6 +78,27 @@ class ShopFloorCommon(TransactionCase):
     def floor(self, user=None):
         return self.env["pan.shop.floor"].with_user(user or self.operator)
 
+    def key(self, work):
+        """How the screen calls a work order, or an order as a whole."""
+        return f"mo-{work.id}" if work._name == "mrp.production" else work.id
+
+    def on_hand(self, product, lot=None):
+        """As the stock itself says it."""
+        self.env.flush_all()
+        self.env.cr.execute(
+            """SELECT COALESCE(SUM(quantity), 0) FROM stock_quant q JOIN stock_location l ON l.id = q.location_id
+               WHERE l.usage = 'internal' AND q.product_id = %s AND (%s IS NULL OR q.lot_id = %s)""",
+            [product.id, lot and lot.id, lot and lot.id],
+        )
+        return self.env.cr.fetchone()[0]
+
+    def finish(self, order, quantity, *yes):
+        """Done at every work order that is left, and closed."""
+        for workorder in order.workorder_ids:
+            if workorder.state not in ("done", "cancel"):
+                self.ok(workorder, "done", qty=quantity, seen=0)
+        self.ok(order.workorder_ids[-1:], "close", yes=list(yes))
+
     def tap(self, workorder, kind, user=None, uid=None, **values):
         """One tap; gives its result."""
         self.last = self.floor(user).run(
@@ -85,7 +106,7 @@ class ShopFloorCommon(TransactionCase):
                 {
                     "uid": uid or str(uuid.uuid4()),
                     "kind": kind,
-                    "workorder": workorder.id,
+                    "workorder": self.key(workorder),
                     **values,
                 }
             ]

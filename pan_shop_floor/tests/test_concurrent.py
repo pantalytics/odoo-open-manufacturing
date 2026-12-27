@@ -85,6 +85,55 @@ class TestConcurrent(ConcurrentCase):
         self.assertEqual(codes, ["changed", "ok"], results)
 
     @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_same_component_added_twice_at_once(self):
+        with self.transaction() as env:
+            screw = env["product.product"].create({"name": f"{self.name} screw"}).id
+        add = self._tap("add_component", 1, product=screw, qty=4)
+        try:
+            results = self.together(add, add)
+            self.assertEqual([r["ok"] for r in results], [True, True], results)
+            with self.transaction() as env:
+                moves = env["stock.move"].search([("product_id", "=", screw)])
+                self.assertEqual(moves.mapped("quantity"), [4])
+        finally:
+            with self.transaction() as env:
+                for table in ("stock_move_line", "stock_move"):
+                    env.cr.execute(
+                        f"DELETE FROM {table} WHERE product_id = %s", [screw]
+                    )
+                env["product.product"].browse(screw).active = False
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_undone_while_somebody_closes(self):
+        """Either it is closed with 5 made, or open with nothing done: never something in between."""
+        with self.transaction() as env:
+            done = self._tap("done", 1, qty=5, seen=0)(env)
+            self.assertTrue(done["ok"], done)
+        results = self.together(self._tap("undo_done", 2), self._tap("close", 3))
+        self.assertEqual(sorted(r["ok"] for r in results), [False, True], results)
+        with self.transaction() as env:
+            order = env["mrp.production"].browse(self.order)
+            made = sum(order.move_finished_ids.filtered("picked").mapped("quantity"))
+            got = (order.state == "done", order.workorder_ids.state == "done", made)
+            self.assertIn(got, [(True, True, 5), (False, False, 0)])
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_two_close_an_order_without_work_orders(self):
+        with self.transaction() as env:
+            order = env["mrp.production"].browse(self.order)
+            order.workorder_ids.unlink()
+        results = self.together(
+            *[
+                self._tap("close", n, workorder=f"mo-{self.order}", qty=5)
+                for n in (1, 2)
+            ]
+        )
+        self.assertEqual(sorted(r["ok"] for r in results), [False, True], results)
+        with self.transaction() as env:
+            order = env["mrp.production"].browse(self.order)
+            self.assertEqual((order.state, order.qty_produced), ("done", 5))
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
     def test_guesses_at_once(self):
         """Eight wrong PINs in eight requests at the same moment count as eight."""
         with self.transaction() as env:

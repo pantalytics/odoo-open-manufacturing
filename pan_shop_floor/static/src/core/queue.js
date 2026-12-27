@@ -14,7 +14,7 @@ export function makeUid(now = Date.now()) {
 }
 
 // Two of these are two things that happened; only a finger that hits twice within this time is one.
-const ADDS = ["scrap", "alert"];
+const ADDS = ["scrap", "alert", "add_component", "add_byproduct", "add_workorder", "note"];
 const TWICE = 2000;
 
 /** Whether this tap is the one before it again: nothing else happened to the work order in between. */

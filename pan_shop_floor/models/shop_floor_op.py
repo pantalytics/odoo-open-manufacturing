@@ -30,7 +30,13 @@ class PanShopFloorOp(models.Model):
     workorder_id = fields.Many2one(
         "mrp.workorder", readonly=True, ondelete="cascade", index="btree_not_null"
     )
+    production_id = fields.Many2one(
+        "mrp.production", readonly=True, ondelete="cascade", index="btree_not_null"
+    )
     result = fields.Json(readonly=True)
+    before = fields.Json(
+        readonly=True, help="How the work order was before Done, for Undo Done."
+    )
 
     _uid_uniq = models.Constraint("unique (uid)", "This tap was sent already.")
 

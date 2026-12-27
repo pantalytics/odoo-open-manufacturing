@@ -2,7 +2,8 @@ import { describe, expect, test } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import { ConnectionLostError } from "@web/core/network/rpc";
 import { makeUid, TapQueue } from "@pan_shop_floor/core/queue";
-import { missing, withWaiting } from "@pan_shop_floor/core/overlay";
+import { readScreen } from "@pan_shop_floor/app/app";
+import { isAvailable, missing, withWaiting } from "@pan_shop_floor/core/overlay";
 
 describe.current.tags("headless");
 
@@ -220,4 +221,40 @@ test("Done says what is still missing, one after another", () => {
     expect(missing(withWaiting(order, [step, half])).what).toBe("component");
     expect(missing(withWaiting(order, [step, half]), new Set([5]))).toBe(null); // the server asks
     expect(missing(withWaiting({ ...order, tracking: "lot" }, [step, lot])).what).toBe("lot");
+});
+
+test("adding the same twice is two, a finger that hits twice is one", async () => {
+    const { queue, server } = setup();
+    server.mode = "away";
+    for (const kind of ["add_component", "add_byproduct", "add_workorder", "note"]) {
+        queue.push(kind, 3, { product: 1, qty: 2 }, { at: 1000 });
+        queue.push(kind, 3, { product: 1, qty: 2 }, { at: 1500 });
+        queue.push(kind, 3, { product: 1, qty: 2 }, { at: 9000 });
+    }
+    expect(queue.entries).toHaveLength(8);
+});
+
+test("the taps on an order as a whole are not those of a work order", () => {
+    const { queue } = setup();
+    queue.push("close", "mo-3", { qty: 2 });
+    expect(queue.of("mo-3")).toHaveLength(1);
+    expect(queue.of(3)).toHaveLength(0);
+});
+
+test("a by-product that waits, and which screen an address is", () => {
+    const view = withWaiting({ ...order, byproducts: [{ id: 8, qty: 1 }] }, [tap("byproduct", { move: 8, qty: 4 })]);
+    expect(view.byproducts[0]).toEqual({ id: 8, qty: 4, waiting: true });
+    expect(readScreen("order-mo-12")).toEqual({ screen: "order", id: "mo-12" });
+    expect(readScreen("order-12")).toEqual({ screen: "order", id: 12 });
+    expect(readScreen("center-4")).toEqual({ screen: "center", id: 4 });
+    expect(readScreen("all")).toEqual({ screen: "all", id: "all" });
+    expect(readScreen("order-mo-x")).toEqual({ screen: "home", id: 0 });
+    expect(readScreen("")).toEqual({ screen: "home", id: 0 });
+});
+
+test("components that are there, or that are not needed", () => {
+    expect(isAvailable({ available: false })).toBe(true);
+    expect(isAvailable({ available: { state: "available" } })).toBe(true);
+    expect(isAvailable({ available: { state: "expected", date: "2026-01-01" } })).toBe(false);
+    expect(isAvailable({ available: { state: "missing" } })).toBe(false);
 });

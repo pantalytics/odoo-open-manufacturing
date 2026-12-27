@@ -168,3 +168,45 @@ class TestSteps(ShopFloorCommon):
             self.ok(paint, "done", qty=2, seen=0)
             self.ok(paint, "close")
             self.assertEqual(rest.state, "done")
+
+    def test_an_order_without_work_orders(self):
+        """Its checks are on the order itself, and hold back closing it."""
+        box = self.env["product.product"].create({"name": "Box", "is_storable": True})
+        self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": box.product_tmpl_id.id,
+                "bom_line_ids": [
+                    (0, 0, {"product_id": self.wood.id, "product_qty": 2})
+                ],
+            }
+        )
+        self.env["pan.quality.point"].create(
+            {
+                "title": "Closed well",
+                "test_type": "pass_fail",
+                "picking_type_ids": [(4, self.make.id)],
+                "product_ids": [(4, box.id)],
+            }
+        )
+        wood, order = self.on_hand(self.wood), self._order(box, 3)
+        steps = self.floor().workorder(self.key(order))["steps"]
+        self.assertEqual([step["title"] for step in steps], ["Closed well"])
+        self.refused("steps", order, "close", qty=3)
+        self.assertEqual(self.on_hand(self.wood), wood)
+        self.ok(order, "alert", title="Scratched")
+        self.assertEqual(order.pan_alert_ids.workorder_id.ids, [])
+        self.ok(order, "step", step=steps[0]["id"], result="pass")
+        self.ok(order, "close", qty=3)
+        self.assertEqual(order.state, "done")
+        self.assertEqual(self.on_hand(box), 3)
+        self.assertEqual(self.on_hand(self.wood), wood - 6)
+
+    def test_steps_after_an_undo(self):
+        """What was answered stays answered, and Done asks for the rest again."""
+        saw = self._order().workorder_ids[0]
+        self.ok(saw, "step", step=self._steps(saw)[0]["id"], measure=10)
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(saw, "undo_done")
+        self.assertEqual([step["state"] for step in self._steps(saw)], ["pass"])
+        self.ok(saw, "again", step=self._steps(saw)[0]["id"])
+        self.refused("steps", saw, "done", qty=5, seen=0)

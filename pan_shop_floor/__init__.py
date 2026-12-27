@@ -1,4 +1,4 @@
-from . import models
+from . import controllers, models
 
 
 def turn_on_work_orders(env):
