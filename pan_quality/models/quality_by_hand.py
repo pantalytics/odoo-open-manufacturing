@@ -172,21 +172,3 @@ class StockPicking(models.Model):
     def _pan_lot_names(self, product):
         lines = self.move_line_ids.filtered(lambda x: x.product_id == product)
         return {line._pan_lot_name() for line in lines} - {False}
-
-    def _create_backorder(self, backorder_moves=None):
-        """A check made by hand goes along with its product: no plan makes it again."""
-        backorders = super()._create_backorder(backorder_moves=backorder_moves)
-        for backorder in backorders.sudo():
-            old = backorder.backorder_id
-            left = (
-                backorder.move_ids.product_id
-                - old.move_ids.filtered(
-                    lambda m: m.quantity > 0 and m.state != "cancel"
-                ).product_id
-            )
-            old.pan_check_ids.filtered(
-                lambda c, left=left: (
-                    c.is_manual and c.state == "none" and c.product_id in left
-                )
-            ).picking_id = backorder
-        return backorders

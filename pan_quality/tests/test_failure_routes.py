@@ -5,8 +5,7 @@ from odoo.tests import tagged
 from .test_quality_failure import FailureCommon
 
 
-@tagged("post_install", "-at_install")
-class TestFailureRoutes(FailureCommon):
+class RoutesCommon(FailureCommon):
     """With the routes Odoo makes for a warehouse, where the next transfer is made when this one is done."""
 
     @classmethod
@@ -70,6 +69,9 @@ class TestFailureRoutes(FailureCommon):
             for one in todo:
                 self._done(one.with_user(self.worker))
 
+
+@tagged("post_install", "-at_install")
+class TestFailureRoutes(RoutesCommon):
     def test_failed_at_the_pick(self):
         for steps in ("pick_ship", "pick_pack_ship"):
             self.warehouse.delivery_steps = steps
@@ -227,6 +229,28 @@ class TestFailureRoutes(FailureCommon):
         self._done(back)
         self.assertFalse(back.backorder_ids)
         self._stock(self.product, Stock=98, Rejected=2)
+
+    def test_by_hand_at_the_pick(self):
+        """In two steps: what failed at the pick is never at the delivery without a new check."""
+        self.warehouse.delivery_steps = "pick_ship"
+        pick = self._deliver("pick_ship")
+        check = pick._pan_make_check({"title": "Look"}, self.product)
+        check.action_fail()
+        action = pick.button_validate()
+        wizard = self.env[action["res_model"]].browse(action["res_id"])
+        wizard = wizard.with_user(self.worker)
+        wizard.line_ids.good_qty = 4
+        wizard.action_rest()
+        ship = pick.move_ids.move_dest_ids.picking_id
+        self.assertEqual(ship.move_ids.product_uom_qty, 4)
+        self._done(ship.with_user(self.worker))
+        self.assertEqual(self._delivered(), 4)
+        backorder = pick.backorder_ids
+        self.assertEqual(backorder.pan_check_ids.origin_id, check)
+        self.assertIsInstance(backorder.button_validate(), dict)
+        self.assertNotEqual(backorder.state, "done")
+        self._finish(ship)
+        self.assertEqual(self._delivered(), 10)
 
     def test_sold(self):
         """Only with Sales. The order knows what is still to deliver, and asks for nothing twice."""
