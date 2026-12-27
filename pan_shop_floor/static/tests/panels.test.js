@@ -1,9 +1,13 @@
 import { expect, test } from "@odoo/hoot";
 import { click, queryOne } from "@odoo/hoot-dom";
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
-import { xml, Component } from "@odoo/owl";
+import { Component, xml } from "@odoo/owl";
+import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { Panel } from "@pan_shop_floor/app/panels";
+
+// What every screen of Odoo asks for.
+defineMailModels();
 
 test("the second tap of a finger is not one on the button of the panel", async () => {
     class Parent extends Component {

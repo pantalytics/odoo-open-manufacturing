@@ -19,6 +19,7 @@ class Job:
     def __init__(self, order, place, record):
         self.order, self.place, self.id = order, place, record.id
         self.done = False
+        self.done_at = None  # when that was tapped
         self.made = self.failed = 0
         self.before = 0  # made here in the order this one is a backorder of
         self.gone = False  # all of them were: there is nothing to do here
@@ -251,6 +252,7 @@ class Model(Extra):
         order.serials = [name for name in order.serials if name not in bad]
         order.failed_serials += bad
         job.done, job.made, job.failed = True, made, failed
+        job.done_at = at
         job.bad = bad
         if order.job_of("wood") is job:
             order.wood_before = order.wood
@@ -266,6 +268,8 @@ class Model(Extra):
             return "changed"
         if not job.place and order.jobs[1].done:
             return "later"
+        if job.done_at > at + timedelta(seconds=10):
+            return "later"  # not the Done this tap was about
         if order.job_of("wood") is job and order.wood_before is None:
             if order.wood == 2 * (job.out + job.failed):
                 order.wood = None  # nobody put it right
