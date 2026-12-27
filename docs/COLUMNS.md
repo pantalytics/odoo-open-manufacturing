@@ -147,3 +147,30 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 
 `sale_mrp_renting` and `stock_barcode_mrp` add no columns. The empty lines in the list (models a module extends without a stored
 column) have nothing to move.
+
+## Master Production Schedule
+
+By what the public documentation of Odoo 19 describes, not by column: the names in a database were not read. The places are fields of the OCA's
+modules in [FORECAST.md](FORECAST.md), which have to be installed first. A database that has no schedule needs none of this.
+
+| Enterprise | Here |
+|---|---|
+| Warehouse of a schedule | `mrp.area`: one per warehouse, `warehouse_id`, `location_id` its stock location, `estimate_demand_and_other_sources_strat` `ignore_overlapping`. The first warehouse has one already |
+| Product on the schedule | `product.mrp.area`: `product_id`, `mrp_area_id`, `group_estimate_days` 366. One per product and area. Also one for every component and semi-finished product that is not on the schedule and is to be planned: without it nothing is proposed for it or below it |
+| Safety Stock Target | `product.mrp.area` `mrp_minimum_stock` |
+| Minimum to Replenish | `product.mrp.area` `mrp_minimum_order_qty`. Per order, not per period: the same when a period is one demand |
+| Maximum to Replenish | Not kept. `mrp_maximum_order_qty` cuts the amount into more orders and still orders all of it. In the report of the migration when it was set |
+| Forecasted Demand of a product in a period | `stock.demand.estimate`: `product_id`, `location_id` that of the area, `product_uom_qty`, `product_uom` that of the product, `company_id`. Periods that run or are still to come. A period without a forecast gets no record, one with 0 does when 0 was meant: a record of 0 leaves the sales orders out |
+| Period | `date_range_id` with the grid installed, else `manual_date_from` and `manual_date_to`, both days included. With dates only it does not show in the grid, and is counted twice when typed again. Never write `date_from` `date_to` `duration` `product_qty`: they are worked out |
+| Time range (year, month, week, day) and number of periods | `date.range.type`, one, and `date.range` per period: `name`, `type_id`, `date_start`, `date_end`. Only with the grid |
+| Company | `company_id` of the estimate; an area has that of its warehouse |
+| Amount to replenish changed by hand in a period | Not kept: a plan is worked out again at each run. In the report |
+| What was ordered from the schedule | The orders are Odoo's own and are counted as supply. No link to a period |
+| Bill of materials, route and vendor of a schedule | Not kept: the first bill of materials, the routes and the first vendor of the product. In the report when the schedule had another |
+| Replenishment trigger: manual, automatic, never | Manual: as here. Automatic: not kept, somebody orders; in the report. Never: not a `product.mrp.area` with `mrp_exclude`, unless its components need no plan either |
+| Indirect Demand (hides a product in a filter) | Not kept |
+| Rows and filters shown, actual demand, sales of earlier years, available to promise | Not kept: views, worked out from orders |
+| Lead times | Odoo's: `mrp.bom` `produce_delay`, `product.supplierinfo` `delay` |
+| none | `res.partner` `group_rfq` `day` on the vendors of planned products, else periods are put together. A change to the way they work: ask |
+
+Reordering rules on a planned product stay as they are and are named in the report: both would order.
