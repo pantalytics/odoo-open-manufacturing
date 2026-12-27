@@ -128,11 +128,27 @@ leaves over it. The last column says how each was run:
 | E12 | Engineer | Changes a kit that open sales orders still deliver | Said at Start, refused at Apply | must | unit |
 | E13 | Engineer named as approver | Approves an own change | Allowed; not when the stage says so | | unit |
 
+## Planning from a forecast
+
+With the OCA's modules at the commits in [FORECAST.md](FORECAST.md), set up as it says.
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| P01 | Planner | A forecast for three months, two levels, stock, safety stock, minimums, multiples, lead times | Every amount and date as worked out by hand | must | unit |
+| P02 | Planner | Makes the orders from it | Manufacturing orders and requests for quotation of the same amounts and dates; a second run proposes nothing | must | unit; the orders also by hand in a browser, as Manufacturing User |
+| P03 | Planner | A component in grams that is kept in kg, a bill of materials per dozen, a kit | The amount in the unit of the component | must | unit; without `pan_mrp_forecast` 18,745 instead of 13.75 kg |
+| P04 | Planner | Random forecasts, stock and parameters | As a calculation of our own | must | hand: 60 plans, 0 different, with a component in grams that is kept in kg |
+| P05 | Planner | Types a forecast in the grid | Saved per product and period | | hand, in a browser at 1440 wide |
+| P06 | Planner | A sales order in a period with a forecast, and in one without | Not counted; counted | must | hand |
+| P07 | Planner | Plans two warehouses | Each its own forecast and proposals | | hand |
+| P08 | Two planners | Order the same line at once | ✗ both orders are made: the OCA's dialog does not look again | | hand |
+| P09 | Administrator | Installs it beside all our modules | Our tests and the OCA's stay green | must | hand: `tools/ci_test.sh` run all with them installed too, 275 tests; the 85 of the OCA in a database without demo data |
+
 ## Installing and leaving
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm and cost |
+| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm, cost and forecast |
 | S02 | Administrator | Uninstalls | Nothing of ours is left; transfers, orders and bills of materials stay as they were | must | `tools/ci_test.sh`, after making a transfer, an order and a change |
 | S03 | Dutch user | Uses it in Dutch | Every word is Dutch | must | hand: every term has a translation; Quality, a change and the shop floor looked at in Dutch. Not read by a Dutch factory |
 
