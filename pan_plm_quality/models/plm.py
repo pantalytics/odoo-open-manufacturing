@@ -6,6 +6,7 @@ STEP = (
     "title",
     "sequence",
     "test_type",
+    "test_report_type",
     "measure_on",
     "product_ids",
     "product_category_ids",

@@ -94,6 +94,12 @@ msgstr "%s moet nog gebeuren."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s prints no label."
+msgstr "%s print geen label."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s was checked again in the meantime."
@@ -113,10 +119,22 @@ msgstr "%s: kies bewerkingen."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: enter the lot or serial number first."
+msgstr "%s: vul eerst het partij- of serienummer in."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 #: code:addons/pan_quality/wizard/quality_check_wizard.py:0
 msgid "%s: enter the measure."
 msgstr "%s: vul de meting in."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: print the label first."
+msgstr "%s: print eerst het label."
 
 #. module: pan_quality
 #. odoo-python
@@ -141,6 +159,12 @@ msgstr "%s: het werkblad is geen pdf."
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s: there is nothing to accept."
 msgstr "%s: er is niets te accepteren."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: there is nothing to label."
+msgstr "%s: er is niets om te labelen."
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
@@ -844,6 +868,11 @@ msgid "Is Manual"
 msgstr "Is handmatig"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__label_made
+msgid "Label Made"
+msgstr "Label gemaakt"
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_uid
@@ -1158,6 +1187,12 @@ msgid "Other"
 msgstr "Overige"
 
 #. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__pdf
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__pdf
+msgid "PDF"
+msgstr "PDF"
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "Pass"
 msgstr "Goed"
@@ -1211,6 +1246,18 @@ msgstr "Positie"
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
 msgid "Preventive Action"
 msgstr "Preventieve maatregel"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Print"
+msgstr "Afdrukken"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__print_label
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__print_label
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+msgid "Print Label"
+msgstr "Label afdrukken"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__priority
@@ -1355,6 +1402,12 @@ msgstr "Reden"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__name
 msgid "Reference"
 msgstr "Referentie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__test_report_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__test_report_type
+msgid "Report Type"
+msgstr "Rapporttype"
 
 #. module: pan_quality
 #: model:ir.ui.menu,name:pan_quality.menu_report
@@ -1640,6 +1693,12 @@ msgstr "Werkinstructies"
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "Worksheet"
 msgstr "Werkblad"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__zpl
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__zpl
+msgid "ZPL"
+msgstr "ZPL"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form

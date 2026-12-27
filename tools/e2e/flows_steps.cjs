@@ -1,7 +1,7 @@
 // Copyright 2026 Pantalytics B.V.
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 // What a check can have and do, in the office and on the tablet: a worksheet, a label, a part that failed.
-const {check, open} = require("./lib.cjs");
+const {check, open, RUN} = require("./lib.cjs");
 const {floor, pdf} = require("./floor.cjs");
 
 module.exports = async ({f, shot}) => {
@@ -59,6 +59,32 @@ module.exports = async ({f, shot}) => {
         return second.includes("Second") || second;
     });
 
+    await check("F39", "a step that prints the label: passed when the file is there, not without network", async () => {
+        const stool = await f.product("Stool", {barcode: `ST${RUN}`});
+        const {operations} = await f.bom(stool, [[f.wood, 1]], ["Cutting"]);
+        await f.point("Label", {operation_id: operations[0], test_type: "print_label", test_report_type: "zpl"});
+        const order = await f.order(stool, 2);
+        await u.order(order.workorders[0]);
+        const state = async () => (await s.call("pan.quality.check", "search_read", [[["production_id", "=", order.id]], ["state"]]))[0].state;
+        await u.away();
+        await u.step("print");
+        await page.waitForSelector('.o_pan_floor_step:has-text("No network")');
+        await shot(page, "label");
+        await u.back();
+        let download = page.waitForEvent("download");
+        await u.step("print");
+        await download;
+        await u.booked();
+        await page.waitForSelector(".o_pan_floor_steps .text-success");
+        await page.click('.o_pan_floor_steps button:has-text("Label")');
+        const after = await state();
+        download = page.waitForEvent("download");
+        await u.step("print");
+        const text = require("fs").readFileSync(await (await download).path(), "utf8");
+        await shot(page, "label-printed");
+        return (after === "pass" && text.split("^XA").length === 3 && text.includes(`ST${RUN}`)) || `${after} ${text}`;
+    });
+
     const w = await open(f.worker.login);
     await check("Q23", "the worksheet of a check on a receipt", async () => {
         const resin = await f.product("Resin");
@@ -77,6 +103,21 @@ module.exports = async ({f, shot}) => {
         await w.go(`odoo/action-pan_quality.action_check/${one}`);
         await shown();
         await shot(w.page, "worksheet-check");
+    });
+    await check("Q24", "Validate asks for the label of what comes in, as PDF, and goes on after it", async () => {
+        const tile = await f.product("Tile");
+        await f.point("Tile label", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, tile]], test_type: "print_label", sequence: 1});
+        await f.point("Tile colour", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, tile]], sequence: 2});
+        const receipt = await f.receipt(tile, 2);
+        await w.go(`odoo/action-stock.action_picking_tree_all/${receipt}`);
+        await w.page.click("button[name=button_validate]");
+        await w.page.waitForSelector(".modal >> text=Tile label");
+        await shot(w.page, "label-receipt");
+        const download = w.page.waitForEvent("download");
+        await w.page.click(".modal footer:not(.d-none) button[name=action_print]:visible");
+        const file = require("fs").readFileSync(await (await download).path());
+        await w.page.waitForSelector(".modal >> text=Tile colour");
+        return file.subarray(0, 4).toString() === "%PDF";
     });
     await check("Q00", "no error in the browser", () => {
         const errors = [...u.errors, ...w.errors].filter((line) => !line.includes("ERR_INTERNET_DISCONNECTED"));

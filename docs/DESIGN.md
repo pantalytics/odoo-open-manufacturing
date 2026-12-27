@@ -91,7 +91,7 @@ test. Here that is several control points, shown one after the other.
     the list; of the rest the first 100, and search or a scan of the paper finds the others.
 
 **Quality**
-16. One control point is one question. Types: Instructions, Pass or Fail, Measure, Picture. Per transfer, per product, or per line (lot).
+16. One control point is one question. Types: Instructions, Pass or Fail, Measure, Picture, Print Label. Per transfer, per product, or per line (lot).
 17. Whoever may process a transfer or order answers its checks. Control points and accepting a failed check are for quality managers.
 18. A periodical point looks at the last check of that point. Every so many units: counted from the last check, per product, over transfers or over what a work order made. On demand: only when
     somebody makes the check from the document. What a subcontractor made is checked at its receipt: by the control points of the receipt, and by those of the manufacturing order behind it.
@@ -154,10 +154,12 @@ test. Here that is several control points, shown one after the other.
 50. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
     Instructions step with a worksheet, because Community has no document or Google Slides link on an operation. The tablet reads the worksheets when an order opens and keeps the last ten in memory;
     one that did not come says No network.
+51. A label is one of Community's own, for the product or lot the check is about, in the layout of the operation type. The check is passed after the browser had the file: a download that fails
+    leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
 
 ## Not built
 
-Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, mail aliases for alerts and changes.
+Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, mail aliases for alerts and changes.
 
 ## Known differences
 

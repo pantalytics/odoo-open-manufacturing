@@ -16,7 +16,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `active` `company_id` `name` `title` `sequence` `team_id` `user_id` `note` `reason` | The same name |
 | `picking_type_ids` `product_ids` `product_category_ids` `failure_location_ids` `failure_message` `check_ids` | The same name |
 | `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name |
-| `test_type_id` | `test_type`: instructions, pass_fail, measure, picture. Register production, consumed or by-products, print label: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet and worksheet: instructions, with the file attached |
+| `test_type_id` | `test_type`: instructions, pass_fail, measure, picture, print_label. Register production, consumed or by-products: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet and worksheet: instructions, with the file attached |
 | `measure_on` | `measure_on`: operation, product, move_line is per lot or line |
 | `measure_frequency_type` | `frequency`; `nth` (every so many units) is a kind of ours |
 | `measure_frequency_value` | `frequency_percentage` |
@@ -27,7 +27,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `component_id` | Not kept: which component a step registers. Components are on the shop floor's own list |
 | `worksheet_document` | The same name; only a PDF. Its file name goes in `worksheet_document_name` |
 | none | `worksheet_document_page`: the page it opens at. Starts at 1 |
-| `test_report_type` | Not kept: print label as a step is not built |
+| `test_report_type` | The same name: pdf or zpl |
 | `spreadsheet_template_id` | Not kept: Community has no spreadsheets to open it with |
 | none | `must_pass` comes in off: a failed check does not block in Enterprise |
 
@@ -43,6 +43,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); `qty_passed` of a failed check is `good_qty`, which goes on when the rest is processed; `qty_failed` goes in `additional_note` when both are there |
 | `production_id` `workorder_id` | The same name (with Manufacturing) |
 | `employee_id` | `employee_id` (with the shop floor) |
+| none | `test_report_type`: that of the control point. `label_made`: the label was asked. On for a print label check that was passed |
 | `component_id` `move_id` `finished_product_sequence` | Not kept: how the tablet of Enterprise split a registration. What was consumed and made is in Odoo's stock moves |
 | `next_check_id` `previous_check_id` | Not kept: the order comes from `sequence` of the control point and then the id |
 | `is_deleted` | A deleted step comes in as passed with the note "Deleted" when its order is closed; on an open order it is left out |

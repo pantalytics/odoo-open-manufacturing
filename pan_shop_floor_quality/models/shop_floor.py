@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.addons.pan_shop_floor.models.shop_floor import Refused
+from odoo.exceptions import UserError
 
 
 class PanShopFloor(models.AbstractModel):
@@ -73,6 +74,15 @@ class PanShopFloor(models.AbstractModel):
             if check.state == "fail"
             else [],
         }
+
+    @api.model
+    def label(self, step):
+        """The label of a step, for the screen to print. The step is passed with a tap after that."""
+        self._check_user()
+        check = self._readable("pan.quality.check", step)
+        if not check:
+            raise UserError(self.env._("This step is not there any more."))
+        return check.action_print_label()
 
     # -- taps ----------------------------------------------------------------------------------
 

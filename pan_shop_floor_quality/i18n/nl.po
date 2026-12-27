@@ -61,6 +61,7 @@ msgstr "Volgende pagina"
 
 #. module: pan_shop_floor_quality
 #. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/label.js:0
 #: code:addons/pan_shop_floor_quality/static/src/worksheet.js:0
 msgid "No network"
 msgstr "Geen netwerk"
@@ -75,6 +76,18 @@ msgstr "Operator"
 #: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
 msgid "Previous Page"
 msgstr "Vorige pagina"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/label.xml:0
+msgid "Print"
+msgstr "Afdrukken"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/label.xml:0
+msgid "Print Again"
+msgstr "Opnieuw afdrukken"
 
 #. module: pan_shop_floor_quality
 #: model:ir.model,name:pan_shop_floor_quality.model_pan_quality_check

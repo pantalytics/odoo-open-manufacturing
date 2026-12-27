@@ -26,6 +26,7 @@
                 <header>
                     <button name="action_open_wizard" type="object" string="Do Check" class="oe_highlight" invisible="not id or state != 'none' or not is_document_open" />
                     <button name="action_check_again_open" type="object" string="Check Again" invisible="state == 'none' or replaced_by_id or not is_document_open" />
+                    <button name="action_print_label" type="object" string="Print Label" invisible="test_type != 'print_label' or state == 'none'" />
                     <button name="action_open_accept" type="object" string="Accept" groups="pan_quality.group_manager" invisible="state != 'fail' or not is_blocking or not is_document_open" />
                     <button name="action_create_alert" type="object" string="Create Alert" invisible="not id" />
                     <field name="state" widget="statusbar" statusbar_visible="none,pass" />
@@ -66,7 +67,8 @@
                                 <span class="mx-1">to</span>
                                 <field name="tolerance_max" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                             </div>
-                            <field name="must_pass" readonly="id" />
+                            <field name="test_report_type" readonly="id" invisible="test_type != 'print_label'" />
+                            <field name="must_pass" readonly="id" invisible="test_type == 'print_label'" />
                         </group>
                         <group name="result" string="Result" invisible="state == 'none'">
                             <label for="measure" invisible="not has_measure" />

@@ -1,10 +1,10 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.addons.pan_quality.tests.common import QualityCommon
+from odoo.addons.pan_quality.tests.test_quality_label import LabelCommon
 from odoo.tests import new_test_user
 
 
-class QualityMrpCommon(QualityCommon):
+class QualityMrpCommon(LabelCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

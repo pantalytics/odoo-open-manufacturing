@@ -34,7 +34,7 @@
                             <field name="measure" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                             <field name="norm_unit" class="oe_inline ms-1" />
                         </div>
-                        <field name="picture" widget="image" options="{'size': [200, 200]}" />
+                        <field name="picture" invisible="test_type == 'print_label'" widget="image" options="{'size': [200, 200]}" />
                         <field name="additional_note" />
                     </group>
                     <group invisible="phase != 'failed' or not location_ids">
@@ -46,6 +46,7 @@
                     <button name="action_fail" type="object" string="Fail" class="btn-danger" invisible="test_type != 'pass_fail'" data-hotkey="w" />
                     <button name="action_pass" type="object" string="Confirm" class="btn-primary" invisible="test_type not in ('measure', 'picture')" data-hotkey="q" />
                     <button name="action_pass" type="object" string="Done" class="btn-primary" invisible="test_type != 'instructions'" data-hotkey="q" />
+                    <button name="action_print" type="object" string="Print" class="btn-primary" invisible="test_type != 'print_label'" data-hotkey="q" />
                     <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x" />
                 </footer>
                 <footer invisible="phase != 'failed'">

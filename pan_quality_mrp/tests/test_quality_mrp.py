@@ -184,3 +184,35 @@ class TestQualityMrp(QualityMrpCommon):
         )
         self.assertEqual(alert.workcenter_id, self.workcenter)
         self.assertEqual(order.pan_alert_ids, alert)
+
+    def test_label_of_what_is_made(self):
+        """Before the order is done: Odoo's own label of a finished product is there only after."""
+        self._point(
+            test_type="print_label",
+            test_report_type="zpl",
+            product_ids=False,
+            picking_type_ids=self.make.ids,
+        )
+        order = self._order(quantity=4)
+        check = order.pan_check_ids
+        text = self._printed(check.action_print_label(), self.operator)
+        self.assertEqual((text.count("^XA"), "Table" in text), (4, True))
+        order.qty_producing = 3
+        text = self._printed(check.action_print_label(), self.operator)
+        self.assertEqual(text.count("^XA"), 3)
+        for tracking, lots, labels in (("lot", ["L1"], 1), ("serial", ["S1", "S2"], 2)):
+            product = self.env["product.product"].create(
+                {"name": tracking, "is_storable": True, "tracking": tracking}
+            )
+            self._bom(product)
+            order = self._order(product, 2)
+            check = order.pan_check_ids
+            with self.assertRaisesRegex(UserError, "enter the lot"):
+                check.action_print_label()
+            order.lot_producing_ids = self.env["stock.lot"].create(
+                [{"name": name, "product_id": product.id} for name in lots]
+            )
+            text = self._printed(check.action_print_label(), self.operator)
+            self.assertEqual(text.count("^XA"), labels)
+            for name in lots:
+                self.assertIn(name, text)

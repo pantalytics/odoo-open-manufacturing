@@ -115,6 +115,18 @@ class PanQualityCheckWizard(models.TransientModel):
     def action_pass(self):
         return self._give("pass")
 
+    def action_print(self):
+        """Print the label; the browser passes the check after that."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "pan_quality_print_label",
+            "params": {
+                "report": self.check_id.action_print_label(),
+                "wizard_id": self.id,
+            },
+        }
+
     def action_fail(self):
         return self._give("fail")
 

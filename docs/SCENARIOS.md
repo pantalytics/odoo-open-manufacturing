@@ -38,6 +38,7 @@ leaves over it. The last column says how each was run:
 | Q21 | Warehouse | Changes the lot or amount of a done transfer that was checked | Refused | must | unit |
 | Q22 | Dutch receiver | Types 10,2 or 10.2 | Both are 10.2 | must | js |
 | Q23 | Receiver | Opens a check with a PDF | It is in the dialog and on the check, at the page the control point says. A colleague without Inventory, another company and nobody at all cannot read it; a file that is not a PDF is refused | must | unit, browser Q23 |
+| Q24 | Receiver | Has to print the label of what came in, as PDF or ZPL | One per unit, one per lot, also of a lot that is only a name yet; the check is passed after the download and not before; asked for the lot when there is none. Again from the check | must | unit, js, browser Q24. Not on a real label printer |
 
 ## Quality in manufacturing
 
@@ -91,6 +92,7 @@ leaves over it. The last column says how each was run:
 | F36 | Office | Never uses the tablet: uneven work orders, splits, kits, steps, own orders for components, subcontracting, unbuild | The same as without Shop Floor | must | hand: 70 random orders beside Community, nothing differs |
 | F37 | Manager | Archives or deletes the only Allowed Operator | The work center stays closed and says why; deleting is refused | must | unit |
 | F38 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F38 |
+| F39 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F39 |
 
 ## What goes wrong on the shop floor
 

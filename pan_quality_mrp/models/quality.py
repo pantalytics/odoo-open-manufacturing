@@ -94,6 +94,26 @@ class PanQualityCheck(models.Model):
             return self.production_id.move_finished_ids.move_line_ids
         return super()._document_lines()
 
+    def _label_rows(self):
+        """What the order makes, also before it is in stock."""
+        order = self.production_id
+        product = order.product_id
+        if not order or self.product_id not in (product, product.browse()):
+            return super()._label_rows()
+        quantity = order.product_uom_id._compute_quantity(
+            order.qty_producing or order.product_qty, product.uom_id
+        )
+        if product.tracking == "none":
+            return [(product, self.env["stock.lot"], False, quantity)]
+        lots = order.lot_producing_ids
+        if self.lot_name:
+            lots = lots.filtered(lambda lot: lot.name == self.lot_name)
+        if product.tracking == "serial" or len(lots) > 1:
+            quantity = 1
+        return [(product, lot, lot.name, quantity) for lot in lots] or [
+            (product, lots, False, quantity)
+        ]
+
     def _alert_values(self):
         return {
             **super()._alert_values(),

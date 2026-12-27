@@ -2,7 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo.addons.pan_quality.tests.common import pdf, png
 from odoo.addons.pan_shop_floor.tests.common import ShopFloorCommon
-from odoo.tests import tagged
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -62,6 +63,23 @@ class TestSteps(ShopFloorCommon):
         self.point.worksheet_document = pdf("C")
         second = self._steps(saw)[0]["worksheet"]
         self.assertNotEqual(first["url"], second["url"], "not the one in memory")
+
+    def test_print_label(self):
+        self.point.write({"test_type": "print_label", "test_report_type": "zpl"})
+        saw = self._order().workorder_ids[0]
+        step = self._steps(saw)[0]["id"]
+        said = self.refused("error", saw, "step", step=step, result="pass")
+        self.assertIn("print the label", said)
+        action = self.floor().label(step)
+        self.assertEqual(action["report_type"], "qweb-text")
+        self.ok(saw, "step", step=step, result="pass")
+        self.ok(saw, "done", qty=5, seen=0)
+        self.assertTrue(self.floor().label(step), "print again")
+        clerk = new_test_user(self.env, "sf_clerk", "stock.group_stock_user")
+        with self.assertRaises(AccessError):
+            self.floor(clerk).label(step)
+        with self.assertRaisesRegex(UserError, "not there"):
+            self.floor().label(-1)
 
     def test_failed_step_holds_back(self):
         saw = self._order().workorder_ids[0]
