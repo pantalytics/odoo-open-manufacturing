@@ -39,7 +39,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Undo Done | Take back Mark as Done or Close Production before the card is gone | missing | Only Start can be undone | 6 |
 | Install as an app | An icon on the tablet, only for Shop Floor | partly | Has the address Odoo needs for it, but no button on its own screen; not tried | 6 |
 | Request maintenance | A maintenance request from the card | missing | Needs the link between work centers and equipment, see Manufacturing | 7 |
-| Suggest other instructions | An operator proposes a change of a step, which becomes an engineering change | missing | | 8 |
+| Suggest other instructions | An operator proposes a change of a step, which becomes an engineering change | there | With Engineering Changes. A new step or other steps with Quality, else as text | |
 | Add a by-product | Register a by-product that was not planned | missing | | 9 |
 | Close orders on the tablet, on or off | A setting | not doing | Closing on the tablet is always possible and always asks first | |
 | Devices | Foot pedals, cameras, scales and printers over an IoT box | not doing | Needs Odoo's IoT box, which is Enterprise | |
@@ -77,13 +77,13 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Two changes at once | Solve what conflicts | there | A choice per line | |
 | Version | On the bill of materials and on the orders made with it | there | | |
 | Change from an order | Start a change from a manufacturing order | there | | |
-| Documents | Design files in a change, replacing the old ones when applied | missing | Files of a product have no version | 8 |
-| Suggestions from the shop floor | See Shop Floor | missing | | 8 |
-| Back to an old version | Make an earlier version current again | partly | The old version is kept, but no button makes it current; a new change by hand does | 8 |
-| Orders that are still draft | Move them to the new version | missing | Choose the bill of materials again on each order | 8 |
-| Overview | Types with the open changes, my approvals and all approvals | partly | Types with their open changes are in Configuration; My Approvals is a filter, all approvals is not | 9 |
-| Email address of a type | A mail to it becomes a change | missing | | 9 |
-| Changes on a time line | A Gantt view of changes | partly | Has a calendar. Our own Gantt view can serve here | 11 |
+| Documents | Design files in a change, replacing the old ones when applied | there | An old version keeps its own files | |
+| Suggestions from the shop floor | See Shop Floor | there | | |
+| Back to an old version | Make an earlier version current again | there | A change as any other, with approvals | |
+| Orders that are still draft | Move them to the new version | there | Also confirmed ones that nobody started. Only when somebody asks for it | |
+| Overview | Types with the open changes, my approvals and all approvals | there | | |
+| Email address of a type | A mail to it becomes a change | there | The product is chosen by an engineer | |
+| Changes on a time line | A Gantt view of changes | partly | Has a calendar. Our own Gantt view is in another repository, and a change has a date only when it is applied at one: a bar has nothing to show | 11 |
 | Approver who only comments | A third role | not doing | Optional does the same: it does not stop the change | |
 
 ## Manufacturing

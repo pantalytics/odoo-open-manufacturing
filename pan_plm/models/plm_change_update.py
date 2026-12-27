@@ -21,8 +21,7 @@ class PanPlmChange(models.Model):
         self.ensure_one()
         Snapshot = self.env["pan.plm.snapshot"].sudo()
         base = self.base or {}
-        current = Snapshot._take(self._current_bom().sudo(), base)
-        new = Snapshot._take(self.new_bom_id.sudo(), base)
+        current, new = self._take_current(base), self._take_new(base)
         result = []
         for key, row in Snapshot._keyed_difference(base, current):
             theirs = current.get(row["kind"], {}).get(key)
@@ -52,33 +51,30 @@ class PanPlmChange(models.Model):
     def _current_state(self):
         """What the dialog showed: to know whether it is still like that."""
         Snapshot = self.env["pan.plm.snapshot"].sudo()
-        return Snapshot._fingerprint(
-            Snapshot._take(self._current_bom().sudo()),
-            Snapshot._take(self.new_bom_id.sudo()),
-        )
+        return Snapshot._fingerprint(self._take_current(), self._take_new())
 
     def _bring_up_to_date(self, theirs=()):
         """`theirs`: the (kind, key, field) of what is taken over from the current version."""
         self.ensure_one()
         current = self._current_bom().sudo()
-        if not current.active:
+        if self.new_bom_id and not current.active:
             raise UserError(self.env._("%s is archived.", current.display_name))
         change = self.sudo()
         rows = change._undone()
-        there, here = change._by_key(current), change._by_key(change.new_bom_id)
-        change._match_parts(current, change.base or {})
+        documents = change._current_documents()
+        there = change._by_key(current, documents)
+        here = change._by_key(change.new_bom_id, change.document_ids)
+        change._match_parts(current, documents, change.base or {})
         change._take_theirs(there, here, theirs)
+        version = (current or change.product_tmpl_id).pan_version + 1
         change.new_bom_id.write(
-            {
-                "pan_version": current.pan_version + 1,
-                "pan_previous_bom_id": current.id,
-            }
+            {"pan_version": version, "pan_previous_bom_id": current.id}
         )
         change.write(
             {
                 "bom_id": current.id,
-                "base": self.env["pan.plm.snapshot"].sudo()._take(current),
-                "version": current.pan_version + 1,
+                "base": change._take_current(),
+                "version": version,
                 "state": "progress",
             }
         )
@@ -129,7 +125,10 @@ class PanPlmChange(models.Model):
             return bom
         return bom.with_context(active_test=False)[self._part_fields()[kind]]
 
-    def _by_key(self, bom):
+    def _part_kinds(self):
+        return ["bom", *self._part_fields()]
+
+    def _by_key(self, bom, documents):
         """The parts of a version, by the key they have in the difference."""
         Snapshot = self.env["pan.plm.snapshot"]
         known = self.base or {}
@@ -142,7 +141,7 @@ class PanPlmChange(models.Model):
 
     def _take_theirs(self, there, here, theirs):
         """Per part of the current version: the new version gets it, gets its value, or loses it."""
-        kinds = ["bom", *self._part_fields()]
+        kinds = self._part_kinds()
         for kind, key, field in sorted(theirs, key=lambda one: kinds.index(one[0])):
             part = there.get((kind, key))
             mine = here.get((kind, key))
@@ -152,7 +151,10 @@ class PanPlmChange(models.Model):
             elif not mine:
                 here[kind, key] = self._copy_part(part)
             elif field:
-                mine[field] = self._mapped(part, field)
+                self._take_value(mine, part, field)
+
+    def _take_value(self, mine, there, name):
+        mine[name] = self._mapped(there, name)
 
     def _copy_part(self, there):
         default = {

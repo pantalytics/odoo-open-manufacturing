@@ -52,6 +52,16 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
             {"title": "CI step", "operation_id": bom.operation_ids.id}
         )
     if "pan_plm" in names:
+        env["product.document"].create(
+            {
+                "name": "CI drawing",
+                "raw": b"one",
+                "res_model": "product.template",
+                "res_id": table.product_tmpl_id.id,
+                "attached_on_mrp": "bom",
+            }
+        )
+        env["pan.plm.type"].create({"name": "CI", "alias_name": "ci-changes"})
         change = env["pan.plm.change"].create(
             {
                 "name": "CI",
@@ -65,6 +75,7 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
         )
         change.action_start()
         change.new_bom_id.bom_line_ids.product_qty = 3
+        change.document_ids.raw = b"two"
         change.stage_id = change._stages().filtered("allow_apply")[:1]
         change.action_apply()
         assert change.state == "done" and change.line_ids
@@ -86,6 +97,9 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
         center.pan_employee_ids = workorder.pan_assigned_employee_ids = person
         if "pan_shop_floor_cost" in names:
             person.hourly_cost, center.pan_employee_cost = 30, True
+        if "pan_shop_floor_plm" in names:
+            tap("suggest", what="new", title="CI look", note="Twice")
+            assert env["pan.plm.suggestion"].search([]).change_id.bom_id == bom
         tap("start")
         for step in floor.workorder(workorder.id)["steps"]:
             tap("step", step=step["id"], result="pass")
@@ -120,6 +134,9 @@ for query in (
     "SELECT count(*) FROM mail_message WHERE model LIKE 'pan.%'",
     "SELECT count(*) FROM mail_followers WHERE res_model LIKE 'pan.%'",
     "SELECT count(*) FROM ir_attachment WHERE res_model LIKE 'pan.%'",
+    "SELECT count(*) FROM ir_attachment WHERE res_field LIKE 'pan\\_%'",
+    "SELECT count(*) FROM mail_alias a LEFT JOIN ir_model m ON m.id = a.alias_model_id WHERE m.id IS NULL OR m.model LIKE 'pan.%'",
+    "SELECT count(*) FROM product_document d JOIN ir_attachment a ON a.id = d.ir_attachment_id WHERE a.name = 'CI drawing' AND a.res_model NOT IN ('product.template', 'product.product', 'mrp.bom')",
     "SELECT count(*) FROM ir_sequence WHERE code LIKE 'pan.%'",
     "SELECT count(*) FROM ir_cron c JOIN ir_act_server a ON a.id = c.ir_actions_server_id WHERE a.name->>'en_US' LIKE 'Engineering Changes%'",
     "SELECT count(*) FROM res_groups WHERE name->>'en_US' = 'CI'",

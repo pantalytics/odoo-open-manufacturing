@@ -2,6 +2,7 @@
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 // An engineering change from the idea to the version that is used, by an engineer and an approver.
 const {check, open, RUN} = require("./lib.cjs");
+const {floor} = require("./floor.cjs");
 
 module.exports = async ({f, shot}) => {
     const s = f.admin;
@@ -19,6 +20,19 @@ module.exports = async ({f, shot}) => {
     await stage("Review", 2, {role_ids: [[0, 0, {name: "Production", user_ids: [[4, approver.id]]}]]});
     await stage("Ready", 3, {allow_apply: true});
     await stage("Applied", 4, {is_final: true});
+    const template = await s.get("product.product", f.table, "product_tmpl_id");
+    const file = (name, text) => ({name, mimeType: "text/plain", buffer: Buffer.from(text)});
+    await s.create("product.document", {
+        name: "drawing.txt",
+        raw: Buffer.from("one").toString("base64"),
+        res_model: "product.template",
+        res_id: template[0],
+        attached_on_mrp: "bom",
+    });
+    // Two orders with the version of now: one is started, the other waits.
+    const waits = await f.order(f.table, 2);
+    const started = await f.order(f.table, 2);
+    await s.call("mrp.workorder", "button_start", [[started.workorders[0]]]);
     const e = await open(engineer.login);
     const {page} = e;
     let id;
@@ -54,6 +68,19 @@ module.exports = async ({f, shot}) => {
         await shot(page, "change");
         const text = await page.innerText(".o_field_widget[name=line_ids]");
         return (text.includes("Oak plank") && text.includes("4") && text.includes("5")) || text;
+    });
+    await check("E14", "a design file is added in the change", async () => {
+        await go(e);
+        await page.click("button[name=action_documents]");
+        await page.waitForSelector(".o_kanban_view >> text=drawing.txt");
+        await page.setInputFiles(".o_control_panel input[type=file], .o_kanban_view input[type=file]", file("photo.txt", "two"));
+        await page.waitForSelector(".o_kanban_view >> text=photo.txt");
+        await e.settle();
+        await shot(page, "documents");
+        await go(e);
+        await page.click(".nav-link[name=changed]");
+        const text = await page.innerText(".o_field_widget[name=line_ids]");
+        return (text.includes("photo.txt") && !text.includes("drawing.txt")) || text;
     });
     await check("E03", "not to the next stage without the approval", async () => {
         await toStage("Review");
@@ -112,6 +139,86 @@ module.exports = async ({f, shot}) => {
         const [change] = await s.call("pan.plm.change", "read", [[id], ["state", "new_bom_id"]]);
         const boms = await s.call("mrp.bom", "search", [[["product_tmpl_id.product_variant_ids", "in", [f.table]]]]);
         return (change.state === "done" && boms.join() === String(change.new_bom_id[0])) || `${change.state} ${boms}`;
+    });
+    await check("E20", "orders to the new version: the started one stays and is named", async () => {
+        await go(e);
+        await page.click("button[name=action_old_orders]");
+        await page.waitForSelector(`.o_data_row:has-text("${started.name}"):has-text("Work order started")`);
+        await shot(page, "old-orders");
+        await page.click("thead .o_list_record_selector input");
+        await page.click("button[name=action_pan_new_version]");
+        await page.waitForSelector(`.o_notification:has-text("${started.name}")`);
+        await shot(page, "orders-moved");
+        const now = (await s.get("pan.plm.change", id, "new_bom_id"))[0];
+        const boms = await Promise.all([waits, started].map((order) => s.get("mrp.production", order.id, "bom_id")));
+        const moves = await s.call("stock.move", "search_read", [
+            [["raw_material_production_id", "=", waits.id], ["state", "!=", "cancel"]],
+            ["product_uom_qty"],
+        ]);
+        const needed = moves.map((move) => move.product_uom_qty).join();
+        return (boms[0][0] === now && boms[1][0] === f.tableBom.id && needed === "12") || `${JSON.stringify(boms)} ${needed}`;
+    });
+    await check("E16", "an operator suggests a new step and a change of one, without network", async () => {
+        const order = await f.order(f.shelf, 2);
+        const shelf = (await s.get("mrp.production", order.id, "bom_id"))[0];
+        const cutting = await s.call("mrp.routing.workcenter", "search", [[["bom_id", "=", shelf]]]);
+        await f.point("Look", {operation_id: cutting[0], test_type: "instructions", note: "<p>Straight?</p>"});
+        const again = await f.order(f.shelf, 2);
+        const u = await floor(f.operator.login);
+        await u.order(again.workorders[0]);
+        await u.away();
+        await u.press("suggest");
+        await u.page.fill(".o_pan_floor_sheet textarea[name=note]", "Hold it to the light");
+        await u.picture();
+        await u.page.waitForSelector(".o_pan_floor_sheet img");
+        await shot(u.page, "suggest");
+        await u.confirm();
+        await u.press("suggest");
+        await u.press("what_new", ".o_pan_floor_sheet");
+        await shot(u.page, "suggest-new");
+        await u.page.fill(".o_pan_floor_sheet input[name=title]", "Sand the edge");
+        await u.confirm();
+        const waiting = await u.waiting();
+        await u.back();
+        await u.booked();
+        const errors = u.errors.filter((line) => !line.includes("ERR_INTERNET_DISCONNECTED"));
+        await u.close();
+        const made = await s.call("pan.plm.change", "search_read", [[["bom_id", "=", shelf]], ["suggestion_ids", "line_ids", "user_id"]]);
+        if (!waiting || errors.length || made.length !== 1 || made[0].suggestion_ids.length !== 2 || made[0].line_ids.length !== 2) {
+            return `${waiting} ${errors} ${JSON.stringify(made)}`;
+        }
+        await e.go(`odoo/engineering-changes/${made[0].id}`);
+        await page.click(".nav-link[name=suggestions]");
+        await shot(page, "suggestions");
+        return (await page.innerText(".o_field_widget[name=suggestion_ids]")).includes("Hold it to the light");
+    });
+    await check("E19", "back to the old version", async () => {
+        await e.go(`odoo/action-mrp.mrp_bom_form_action/${f.tableBom.id}`);
+        await shot(page, "old-version");
+        await page.click("button[name=action_pan_restore]");
+        await page.waitForSelector(".o_field_widget[name=source_bom_id]");
+        await page.click(".nav-link[name=changed]");
+        await shot(page, "back-to");
+        const text = await page.innerText(".o_field_widget[name=line_ids]");
+        return (text.includes("Oak plank") && text.includes("photo.txt")) || text;
+    });
+    await check("E21", "the overview counts, and a number opens what it counts", async () => {
+        const number = await s.create("pan.plm.change", {name: "Rounder", type_id: kind, product_tmpl_id: template[0], bom_id: (await s.get("pan.plm.change", id, "new_bom_id"))[0]});
+        await s.call("pan.plm.change", "action_start", [[number]]);
+        const review = await s.call("pan.plm.stage", "search", [[["type_ids", "=", kind], ["name", "=", "Review"]]]);
+        await s.call("pan.plm.change", "write", [[number], {stage_id: review[0]}]);
+        const a = await open(approver.login);
+        await a.go("odoo/engineering-overview");
+        const card = `.o_kanban_record:has-text("Improvement ${RUN}")`;
+        await a.page.waitForSelector(card);
+        await shot(a.page, "overview");
+        const text = await a.page.innerText(card);
+        await a.page.click(`${card} a:has-text("My Approvals")`);
+        await a.page.waitForSelector(".o_kanban_record >> text=Rounder");
+        const count = await a.page.locator(".o_kanban_record:not(.o_kanban_ghost)").count();
+        const errors = a.errors.join(" | ");
+        await a.close();
+        return errors || (count === 1 && /My Approvals\s*1/.test(text)) || `${count} ${text}`;
     });
     await check("E00", "every screen opens, no error in the browser", async () => {
         await e.go("odoo/engineering-changes");

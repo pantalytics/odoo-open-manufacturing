@@ -55,6 +55,28 @@ class PanQualityPoint(models.Model):
         self.sudo()._pan_bom()._pan_ask_again()
 
 
+class MrpProduction(models.Model):
+    _inherit = "mrp.production"
+
+    def _pan_why_not_moved(self):
+        reason = super()._pan_why_not_moved()
+        if not reason and self.sudo().pan_check_ids.filtered(
+            lambda c: c.state != "none"
+        ):
+            return self.env._("Checks done")
+        return reason
+
+    def _pan_move_to(self, bom):
+        """The open checks of the steps of the old version go with it, those of the new one come."""
+        steps = self.sudo().pan_check_ids.filtered("point_id.operation_id")
+        super()._pan_move_to(bom)
+        steps.exists().filtered(
+            lambda c: c.point_id.operation_id not in bom.operation_ids
+        ).unlink()
+        if self.state != "draft":
+            self._pan_sync_checks()
+
+
 class PanPlmSnapshot(models.AbstractModel):
     _inherit = "pan.plm.snapshot"
 
@@ -118,8 +140,8 @@ class PanPlmChange(models.Model):
             if field == "worksheet_document" and part and mine:
                 mine.worksheet_document_name = part.worksheet_document_name
 
-    def _match_parts(self, current, known):
-        result = super()._match_parts(current, known)
+    def _match_parts(self, current, documents, known):
+        result = super()._match_parts(current, documents, known)
         self._match(
             current.operation_ids.pan_point_ids,
             self.new_bom_id.operation_ids.pan_point_ids,

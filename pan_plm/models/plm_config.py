@@ -26,13 +26,17 @@ class PanPlmType(models.Model):
             kind.change_count = counts.get(kind, 0)
 
     def action_changes(self):
+        """Its changes; with `pan_filter` only those of a number on its card."""
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id("pan_plm.action_change")
+        context = {"default_type_id": self.id}
+        if name := self.env.context.get("pan_filter"):
+            context[f"search_default_{name}"] = 1
         return dict(
             action,
             name=self.name,
             domain=[("type_id", "=", self.id)],
-            context={"default_type_id": self.id},
+            context=context,
         )
 
 

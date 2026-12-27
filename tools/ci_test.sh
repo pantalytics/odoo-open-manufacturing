@@ -5,6 +5,7 @@
 #   quality   pan_quality alone, without Manufacturing
 #   floor     pan_shop_floor alone, without Quality
 #   plm       pan_plm alone, without Quality
+#   suggest   pan_shop_floor_plm, without Quality
 #   cost      pan_shop_floor_cost, without Quality
 #   forecast  pan_mrp_forecast, with the modules of the OCA it needs, fetched from GitHub at the commits below
 #
@@ -178,11 +179,12 @@ run() {
 
 # What ours only meets when somebody has it: subcontracting, kits in sales orders, purchase orders and batches.
 with=",mrp_subcontracting,sale_mrp,purchase,stock_picking_batch"
-runs=" ${RUNS:-all quality floor plm cost forecast} "
+runs=" ${RUNS:-all quality floor plm suggest cost forecast} "
 [[ "$runs" != *" all "* ]] || run all "$list" "$with" --with-demo
 [[ "$runs" != *" quality "* ]] || run quality pan_quality ""
 [[ "$runs" != *" floor "* ]] || run floor pan_shop_floor ""
 [[ "$runs" != *" plm "* ]] || run plm pan_plm ""
+[[ "$runs" != *" suggest "* ]] || run suggest pan_shop_floor_plm ""
 [[ "$runs" != *" cost "* ]] || run cost pan_shop_floor_cost ""
 if [[ "$runs" == *" forecast "* ]]; then
   oca manufacture "$oca_manufacture" mrp_multi_level mrp_multi_level_estimate mrp_warehouse_calendar

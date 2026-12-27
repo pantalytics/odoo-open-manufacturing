@@ -16,5 +16,6 @@ access_bom_user,bom user,mrp.model_mrp_bom,group_user,1,1,0,0
 access_bom_line_user,bom line user,mrp.model_mrp_bom_line,group_user,1,1,1,1
 access_bom_byproduct_user,by-product user,mrp.model_mrp_bom_byproduct,group_user,1,1,1,1
 access_operation_user,operation user,mrp.model_mrp_routing_workcenter,group_user,1,1,1,1
+access_document_user,document user,product.model_product_document,group_user,1,1,1,1
 access_update_wizard,update wizard,model_pan_plm_update_wizard,group_user,1,1,1,0
 access_update_line,update line,model_pan_plm_update_line,group_user,1,1,1,1

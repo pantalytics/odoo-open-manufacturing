@@ -144,6 +144,15 @@ leaves over it. The last column says how each was run:
 | E11 | Engineer | Applies a change on a bill of materials that is not the first of the product | It takes the same place: the default does not change | must | unit |
 | E12 | Engineer | Changes a kit that open sales orders still deliver | Said at Start, refused at Apply | must | unit |
 | E13 | Engineer named as approver | Approves an own change | Allowed; not when the stage says so | | unit |
+| E14 | Engineer | Replaces, adds and removes a design file in a change, and applies it | In what changed and in the approvals; the product has the new files, an order of the old version shows the old ones | must | unit, browser E14 |
+| E15 | Two engineers | Two changes with files of one product | The second is told, also when they are for two bills of materials | must | unit, two real transactions |
+| E16 | Operator | Suggests a change of a step, a new step or something else, with a picture, also without network | Made once, on one change for the engineers; production goes on as it was | must | unit, js, browser E16 |
+| E17 | Two operators | Suggest something about one bill of materials at once | One change with both | must | unit, two real transactions |
+| E18 | Operator | Sends a step of another work order, a file that is no picture, or an order of another company | Refused | must | unit |
+| E19 | Engineer | Goes back to an old version | A change compared with the current version, with approvals and conflicts as always | must | unit, browser E19 |
+| E20 | Planner | Moves orders to the new version after Apply | Components, by-products, work orders and what is reserved are those of the new version, also what is booked after it; a started order stays and is named | must | unit, counted by hand; browser E20 |
+| E21 | Approver | Opens the overview | Open changes, own approvals, all approvals and what can be applied, per type | | unit, browser E21 |
+| E22 | Customer | Mails the address of a type | A change with the text and files of the mail; an answer goes to the same change | | unit |
 
 ## Planning from a forecast
 
@@ -165,7 +174,7 @@ With the OCA's modules at the commits in [FORECAST.md](FORECAST.md), set up as i
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm, cost and forecast |
+| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm, suggest, cost and forecast |
 | S02 | Administrator | Uninstalls | Nothing of ours is left; transfers, orders and bills of materials stay as they were | must | `tools/ci_test.sh`, after making a transfer, an order and a change |
 | S03 | Dutch user | Uses it in Dutch | Every word is Dutch | must | hand: every term has a translation; Quality, a change and the shop floor looked at in Dutch. Not read by a Dutch factory |
 

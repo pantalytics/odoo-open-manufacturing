@@ -49,6 +49,29 @@ class MrpBom(models.Model):
             if bom.pan_version > 1 or bom.pan_change_id:
                 bom.display_name = f"{bom.display_name} (V{bom.pan_version})"
 
+    def _pan_now(self):
+        """The version that is used now, when another change was applied since."""
+        bom = seen = self
+        while bom and not bom.active:
+            newer = (
+                self.env["pan.plm.change"]
+                .sudo()
+                .search(
+                    [
+                        ("bom_id", "=", bom.id),
+                        ("state", "=", "done"),
+                        ("new_bom_id", "!=", False),
+                    ],
+                    order="done_date desc, id desc",
+                    limit=1,
+                )
+            )
+            if not newer or newer.new_bom_id in seen:
+                break
+            bom = newer.new_bom_id.sudo(self.env.su)
+            seen |= bom
+        return bom
+
     def _is_not_applied(self):
         """A version that waits for its change."""
         return self.sudo().filtered(

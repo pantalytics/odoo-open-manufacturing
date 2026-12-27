@@ -27,6 +27,9 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 **Engineering Changes**
 - A change makes the next version of a bill of materials. Production goes on with the current one until the change is applied, now or at a date.
 - What changed, line by line. Approvals per stage; they count for what was seen, so a later edit asks again.
+- Design files are a part of it: an order made with an old version still shows the files of that version.
+- Operators suggest a change from the shop floor, also without network. A mail to the address of a type is a change too.
+- Back to an old version, and orders that nobody started to the new one.
 
 In English and Dutch.
 
@@ -41,6 +44,7 @@ In English and Dutch.
 | `pan_shop_floor_cost` | What people cost in the cost of an order; installs itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | Quality steps in an engineering change; installs itself | `pan_plm`, `pan_quality_mrp` |
+| `pan_shop_floor_plm` | Suggest a change from the shop floor; installs itself | `pan_shop_floor`, `pan_plm` |
 | `pan_mrp_forecast` | Planning from a forecast with MRP Multi Level of the OCA; installs itself next to it | `mrp_multi_level_estimate` of the OCA, see [docs/FORECAST.md](docs/FORECAST.md) |
 
 ## Installing

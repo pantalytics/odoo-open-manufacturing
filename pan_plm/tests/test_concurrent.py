@@ -46,12 +46,13 @@ class TestConcurrent(ConcurrentCase):
             for change in changes:
                 change.action_start()
             self.kind, self.stage, self.bom = kind.id, stage.id, bom.id
-            self.changes, self.products = changes.ids, (table | wood).ids
+            self.changes, self.products = list(changes.ids), (table | wood).ids
+            self.boms = [bom.id]
 
     def clean(self):
         with self.transaction() as env:
             changes = env["pan.plm.change"].browse(self.changes)
-            boms = env["mrp.bom"].browse(self.bom) | changes.new_bom_id
+            boms = env["mrp.bom"].browse(self.boms) | changes.new_bom_id
             changes.state = "draft"
             env.flush_all()
             env.cr.execute(
@@ -135,3 +136,33 @@ class TestConcurrent(ConcurrentCase):
             self.assertTrue(change.has_conflict, "whoever was first: it is asked again")
             with self.assertRaises(UserError):
                 change.action_apply()
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_two_files_at_once(self):
+        """Two bills of materials of one product: both changes add a file, and neither touches a row of the other."""
+        with self.transaction() as env:
+            bom = env["mrp.bom"].browse(self.bom)
+            other = bom.copy()
+            changes = env["pan.plm.change"].browse(self.changes)
+            changes[1].action_cancel()
+            change = changes[1].copy({"bom_id": other.id, "stage_id": self.stage})
+            change.action_start()
+            pair = (changes[0] | change).ids
+            for one in pair:
+                env["product.document"].create(
+                    {
+                        "name": str(one),
+                        "raw": b"x",
+                        "res_model": "pan.plm.change",
+                        "res_id": one,
+                    }
+                )
+            self.changes.append(change.id)
+            self.boms.append(other.id)
+
+        def apply(which):
+            return lambda env: env["pan.plm.change"].browse(pair[which]).action_apply()
+
+        results = self.together(apply(0), apply(1))
+        failed = [r for r in results if isinstance(r, Exception)]
+        self.assertEqual([type(r) for r in failed], [UserError], results)
