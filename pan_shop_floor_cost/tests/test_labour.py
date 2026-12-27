@@ -165,6 +165,9 @@ class TestLabour(LabourCommon):
         self.assertAlmostEqual(self.saw._cal_cost(), 120)
         self.saw_center.pan_employee_ids = self.ann | self.bob
         self.assertAlmostEqual(self.saw._cal_cost(), 120 + 50)
+        self.bob.active = False
+        self.assertAlmostEqual(self.saw._cal_cost(), 120 + 60, msg="who is there")
+        self.bob.active = True
         self.saw.pan_assigned_employee_ids = self.ann
         self.assertAlmostEqual(self.saw._cal_cost(), 120 + 60)
         self._time(self.saw, self.ann, 0, 1)

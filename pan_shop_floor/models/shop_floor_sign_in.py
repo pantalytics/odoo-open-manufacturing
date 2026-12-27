@@ -4,7 +4,7 @@ import hmac as hmac_module
 import time
 
 from odoo import api, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools.misc import hmac
 
 from .shop_floor import Refused
@@ -36,14 +36,15 @@ class PanShopFloor(models.AbstractModel):
         self._check_user()
         center = self._readable("mrp.workcenter", workcenter_id)
         companies = self._companies_here(center)
-        employees = center.sudo().pan_employee_ids if center else None
+        # When all of them are archived everybody is shown: who signs in reads why it is closed.
+        employees = center and center.sudo().pan_employee_ids.filtered("active")
         if not employees:
             employees = (
                 self.env["hr.employee"]
                 .sudo()
                 .search([("company_id", "in", companies.ids)], limit=500)
             )
-        employees = employees.filtered(lambda e: e.active and e.company_id in companies)
+        employees = employees.filtered(lambda e: e.company_id in companies)
         return [
             {"id": employee.id, "name": employee.name, "pin": bool(employee.pin)}
             for employee in employees.sorted("name")
@@ -221,6 +222,11 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _not_allowed_text(self, center, employee):
+        if not center.sudo().pan_employee_ids.filtered("active"):
+            return self.env._(
+                "Nobody can work at %s: its Allowed Operators are archived. A manager can change them on the work center.",
+                center.name,
+            )
         return self.env._(
             "%(name)s cannot work at %(workcenter)s.",
             name=employee.name or self.env.user.name,
@@ -239,6 +245,24 @@ class PanShopFloor(models.AbstractModel):
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_only_allowed(self):
+        """A work center without Allowed Operators is open to everybody: that is for a manager to say."""
+        centers = (
+            self.env["mrp.workcenter"]
+            .sudo()
+            .with_context(active_test=False)
+            .search([("pan_employee_ids", "in", self.ids)])
+        )
+        closed = centers.filtered(lambda c: c.pan_employee_ids <= self)
+        if closed:
+            raise UserError(
+                self.env._(
+                    "Nobody else is an Allowed Operator of %s. Change it on the work center first.",
+                    ", ".join(closed.mapped("name")),
+                )
+            )
 
     def write(self, vals):
         ends = self.browse()

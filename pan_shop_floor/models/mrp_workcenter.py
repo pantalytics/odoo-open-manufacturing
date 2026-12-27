@@ -15,6 +15,8 @@ class MrpWorkcenter(models.Model):
         string="Allowed Operators",
         help="Who can work here on the shop floor. Empty: everybody.",
         check_company=True,
+        # Without the only one, who left, it would be open to everybody.
+        context={"active_test": False},
     )
 
     def write(self, vals):

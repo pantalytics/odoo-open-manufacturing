@@ -113,7 +113,7 @@ class MrpWorkorder(models.Model):
             return cost / duration
         people = (
             workorder.pan_assigned_employee_ids
-            or workorder.workcenter_id.pan_employee_ids
+            or workorder.workcenter_id.pan_employee_ids.filtered("active")
         )
         rates = [workorder._pan_rate_of(employee) for employee in people]
         return sum(rates) / len(rates) if rates else 0.0

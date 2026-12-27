@@ -5,7 +5,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import ShopFloorCommon
@@ -223,6 +223,32 @@ class TestOperators(ShopFloorCommon):
         with patch(module, lambda: later):
             self.refused("operator", workorder, "start", operator=ann)
             self.ok(workorder, "start", operator=ann, age=120)
+
+    def test_the_only_allowed_operator_left(self):
+        """The work center stays closed, and the screen says what a manager can do."""
+        self.saw_center.pan_employee_ids = self.bob
+        workorder = self._order().workorder_ids[0]
+        self.bob.active = False
+        ann = self.floor().sign_in(badge="BADGE1")["pass"]
+        text = self.refused("not_allowed", workorder, "start", operator=ann)
+        self.assertIn("archived", text)
+        names = [e["name"] for e in self.floor().operators(self.saw_center.id)]
+        self.assertIn("Ann", names)
+        self.assertNotIn("Bob", names)
+        # A manager sees who it was, and changes it.
+        center = self.saw_center.with_user(self.boss)
+        shown = center.web_read({"pan_employee_ids": {"fields": {"display_name": {}}}})
+        self.assertEqual(shown[0]["pan_employee_ids"][0]["display_name"], "Bob")
+        center.pan_employee_ids = [(3, self.bob.id), (4, self.ann.id)]
+        self.ok(workorder, "start", operator=ann)
+
+    def test_the_only_allowed_operator_deleted(self):
+        self.saw_center.pan_employee_ids = self.bob
+        with self.assertRaisesRegex(UserError, "Saw"):
+            self.bob.unlink()
+        self.saw_center.pan_employee_ids = self.ann | self.bob
+        self.bob.unlink()
+        self.assertEqual(self.saw_center.pan_employee_ids, self.ann)
 
     def test_allowed_work_center(self):
         self.saw_center.pan_employee_ids = self.bob
