@@ -134,9 +134,11 @@ class PanPlmChange(models.Model):
         known = self.base or {}
         result = {("bom", "bom"): bom}
         for kind in self._part_fields():
-            for record in self._parts(bom, kind):
-                if "active" not in record._fields or record.active:
-                    result[kind, Snapshot._key(record, known.get(kind, {}))] = record
+            records = self._parts(bom, kind)
+            if "active" in records._fields:
+                records = records.filtered("active")
+            for record, key in Snapshot._keys(records, known.get(kind, {})).items():
+                result[kind, key] = record
         return result
 
     def _take_theirs(self, there, here, theirs):

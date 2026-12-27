@@ -17,6 +17,12 @@ class PanPlmChange(models.Model):
     is_ready = fields.Boolean(
         "To Apply", compute="_compute_waits", search="_search_is_ready"
     )
+    approval_state = fields.Selection(
+        [("open", "To Approve"), ("approved", "Approved"), ("rejected", "Rejected")],
+        "Approval",
+        compute="_compute_approval_state",
+        search="_search_approval_state",
+    )
 
     @api.depends("state", "stage_id", "has_conflict", "approval_ids.state")
     @api.depends_context("uid")
@@ -27,13 +33,29 @@ class PanPlmChange(models.Model):
             change.waits_for_approval = bool(asked)
             change.is_ready = change._is_ready()
 
+    @api.depends("state", "stage_id", "approval_ids.state", "approval_ids.is_required")
+    def _compute_approval_state(self):
+        """Of what has to be approved to go on. A rejected change is rejected in every stage, until it is changed or
+        approved."""
+        for change in self:
+            state, seen = False, change.sudo()
+            required = seen.approval_ids.filtered("is_required").mapped("state")
+            if change.state in ("progress", "scheduled"):
+                if "rejected" in required:
+                    state = "rejected"
+                elif seen._missing_roles():
+                    state = "open"
+                elif "approved" in required:
+                    state = "approved"
+            change.approval_state = state
+
     def _asked(self):
-        """Whose answer is waited for."""
+        """Whose answer is waited for. Who rejected it can still approve it: it stays with them until it is changed."""
         change = self.sudo()
         nobody = self.env["res.users"]
         if change.state not in ("progress", "scheduled"):
             return nobody
-        waits = change.approval_ids.filtered(lambda a: a.state in ("open", "outdated"))
+        waits = change.approval_ids.filtered(lambda a: a.state != "approved")
         return nobody.union(*map(change._approvers, waits.role_id))
 
     def _is_ready(self):
@@ -51,6 +73,16 @@ class PanPlmChange(models.Model):
             return NotImplemented
         changes = self.search([("state", "in", ("progress", "scheduled"))])
         return [("id", operator, changes.filtered(wanted).ids)]
+
+    def _search_approval_state(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        changes = self.search([("state", "in", ("progress", "scheduled"))])
+        found = changes.filtered(lambda c: c.approval_state in value)
+        if False in value:
+            named = changes.filtered("approval_state")
+            return ["|", ("id", "in", found.ids), ("id", "not in", named.ids)]
+        return [("id", "in", found.ids)]
 
     def _search_waits_for_me(self, operator, value):
         me = self.env.user

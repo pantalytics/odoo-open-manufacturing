@@ -97,3 +97,53 @@ class PlmCommon(TransactionCase):
         change = change.with_user(user)
         change = change.with_context(pan_seen=change.fingerprint)
         return getattr(change, f"action_{answer}")()
+
+    def _apply(self, change):
+        change.stage_id = self.ready
+        change.action_apply()
+        self.assertEqual(change.state, "done")
+
+
+class DocumentCommon(PlmCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.product = cls.table.product_tmpl_id
+        cls.drawing = cls._file(cls.product, "drawing.pdf", b"one")
+        cls.manual = cls._file(cls.product, "manual.pdf", b"read")
+
+    @classmethod
+    def _file(cls, record, name, raw, user=None, **vals):
+        return (
+            cls.env["product.document"]
+            .with_user(user or cls.env.user)
+            .create(
+                {
+                    "name": name,
+                    "raw": raw,
+                    "res_model": record._name,
+                    "res_id": record.id,
+                    "attached_on_mrp": "bom",
+                    **vals,
+                }
+            )
+        )
+
+    def _of(self, change, name):
+        return change.document_ids.filtered(lambda d: d.name == name)
+
+    def _now(self, documents):
+        return {d.name: d.raw for d in documents}
+
+    def _bom_files(self, bom):
+        """Of the bill of materials itself."""
+        found = self.env["product.document"].search(
+            [("res_model", "=", "mrp.bom"), ("res_id", "=", bom.id)]
+        )
+        return self._now(found)
+
+    def _product_files(self):
+        found = self.env["product.document"].search(
+            [("res_model", "=", "product.template"), ("res_id", "=", self.product.id)]
+        )
+        return self._now(found)

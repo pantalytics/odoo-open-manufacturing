@@ -16,9 +16,11 @@ CLOSED = dict.fromkeys(("create", "edit", "delete"), False)
 
 
 class ProductDocument(models.Model):
-    """A design file: of the product as it is made now, of a change, or of the version that a change replaced."""
+    """A design file: of the product as it is made now, of one bill of materials of it, of a change, or of the version
+    that a change replaced."""
 
-    _inherit = "product.document"
+    _name = "product.document"
+    _inherit = ["product.document", "pan.plm.origin"]
 
     pan_change_id = fields.Many2one(
         CHANGE,
@@ -28,8 +30,8 @@ class ProductDocument(models.Model):
         index="btree_not_null",
         ondelete="cascade",
     )
-    # As on the parts of a bill of materials, see pan.plm.part.
-    pan_origin_ref = fields.Integer("Copied from", copy=False, readonly=True)
+    # A copy of a file of the product: applied, it goes back there. The others are of the bill of materials alone.
+    pan_of_product = fields.Boolean("File of the Product", copy=False, readonly=True)
 
     @api.depends("res_model", "res_id")
     def _compute_pan_change_id(self):
@@ -39,13 +41,17 @@ class ProductDocument(models.Model):
             )
 
     @api.model
-    def _pan_current(self, product, variants, company):
-        """The design files a product is made with now."""
+    def _pan_current(self, product, variants, bom, company):
+        """The design files a product is made with now: its own, and those of this bill of materials. Without a company:
+        of all companies."""
+        seen = [("company_id", "in", [False, *company.sudo().parent_ids.ids])]
         return self.sudo().search(
             [
                 ("attached_on_mrp", "=", "bom"),
-                ("company_id", "in", [False, *company.sudo().parent_ids.ids]),
+                *(seen if company else []),
                 "|",
+                "|",
+                *("&", ("res_model", "=", BOM), ("res_id", "in", bom.ids)),
                 *("&", ("res_model", "=", PRODUCTS[0]), ("res_id", "=", product.id)),
                 *("&", ("res_model", "=", PRODUCTS[1]), ("res_id", "in", variants.ids)),
             ]
@@ -56,26 +62,35 @@ class ProductDocument(models.Model):
         copies = self.browse()
         for document in self.sudo().with_context(**{COPYING: True}):
             copies |= document.copy(
-                {"res_model": record._name, "res_id": record.id, "active": True, **vals}
+                {
+                    "res_model": record._name,
+                    "res_id": record.id,
+                    "active": True,
+                    "attached_on_mrp": "bom",
+                    "pan_of_product": document._pan_is_of_product(),
+                    **vals,
+                }
             )
         return copies
+
+    def _pan_is_of_product(self):
+        self.ensure_one()
+        return self.res_model in PRODUCTS or self.pan_of_product
 
     def _pan_file(self):
         """What makes a file another file."""
         self.ensure_one()
         return {name: self[name] for name in ("name", "type", "url", "mimetype", "raw")}
 
-    def copy_data(self, default=None):
-        result = super().copy_data(default)
-        if self.env.context.get(COPYING):
-            for document, vals in zip(self, result, strict=True):
-                vals["pan_origin_ref"] = document.id
-        return result
+    @api.model
+    def _origin_fields(self):
+        return [*super()._origin_fields(), "pan_of_product"]
 
     # -- who may, and who has to know -----------------------------------------------------------
 
     def _pan_check_open(self):
-        """The files of a change are written while it is in progress; those of an old version never."""
+        """The files of a change are written while it is in progress, those of an old version never, and those of a bill of
+        materials by who may write it."""
         for document in () if self.env.su else self.sudo():
             change = document.pan_change_id
             if change and change.state != "progress":
@@ -83,7 +98,19 @@ class ProductDocument(models.Model):
                     self.env._("%s is not in progress.", change.display_name)
                 )
             if document.res_model == BOM:
-                raise UserError(self.env._("The files of an old version stay."))
+                bom = self.env[BOM].browse(document.res_id).exists()
+                if bom and bom._pan_is_replaced():
+                    raise UserError(self.env._("The files of an old version stay."))
+                bom.check_access("write")
+
+    def _pan_take_boms(self):
+        """A change that is applied at the same moment takes these rows too: the second one looks again."""
+        boms = [d.res_id for d in self.sudo() if d.res_model == BOM and d.res_id]
+        if boms:
+            self.env.cr.execute(
+                "UPDATE mrp_bom SET write_date = write_date WHERE id IN %s",
+                [tuple(boms)],
+            )
 
     def _pan_changes(self):
         """The open changes that are compared with these files."""
@@ -95,6 +122,9 @@ class ProductDocument(models.Model):
             elif document.res_model == PRODUCTS[1]:
                 variant = self.env[PRODUCTS[1]].sudo().browse(document.res_id)
                 products |= variant.exists().product_tmpl_id
+            elif document.res_model == BOM:
+                bom = self.env[BOM].sudo().browse(document.res_id)
+                products |= bom.exists().product_tmpl_id
         changes = documents.pan_change_id
         if products:
             changes |= changes.search(
@@ -108,14 +138,22 @@ class ProductDocument(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("res_model") == CHANGE:
+            if vals.get("res_model") == BOM:
+                bom = self.env[BOM].sudo().browse(vals.get("res_id")).exists()
+                vals.setdefault("company_id", bom.company_id.id)
+                if bom and bom._pan_waits():
+                    # A version that waits has no files of its own yet: they are with its change.
+                    vals.update(res_model=CHANGE, res_id=bom.pan_change_id.id)
+            if vals.get("res_model") in (CHANGE, BOM):
                 vals["attached_on_mrp"] = "bom"
         documents = super().create(vals_list)
+        documents._pan_take_boms()
         documents._pan_check_open()
         documents._pan_changes()._documents_changed()
         return documents
 
     def write(self, vals):
+        self._pan_take_boms()
         self._pan_check_open()
         changes = self._pan_changes()
         result = super().write(vals)
@@ -124,6 +162,7 @@ class ProductDocument(models.Model):
         return result
 
     def unlink(self):
+        self._pan_take_boms()
         self._pan_check_open()
         changes = self._pan_changes()
         result = super().unlink()
@@ -153,6 +192,7 @@ class IrAttachment(models.Model):
         if not counts & vals.keys():
             return super().write(vals)
         documents = self._pan_documents()
+        documents._pan_take_boms()
         documents._pan_check_open()
         result = super().write(vals)
         documents._pan_changes()._documents_changed()
@@ -160,21 +200,12 @@ class IrAttachment(models.Model):
 
     def unlink(self):
         documents = self._pan_documents()
+        documents._pan_take_boms()
         documents._pan_check_open()
         changes = documents._pan_changes()
         result = super().unlink()
         changes._documents_changed()
         return result
-
-    def _post_add_create(self, **kwargs):
-        """A file added to a version that waits for its change belongs to that change, not to the product yet."""
-        if self.res_model == BOM:
-            waiting = self.env[BOM].browse(self.res_id)._is_not_applied()
-            if waiting:
-                change = waiting.pan_change_id
-                self.write({"res_model": CHANGE, "res_id": change.id})
-                self.env["product.document"].create({"ir_attachment_id": self.id})
-        return super()._post_add_create(**kwargs)
 
 
 class PanPlmSnapshot(models.AbstractModel):
@@ -184,8 +215,9 @@ class PanPlmSnapshot(models.AbstractModel):
     def _take_documents(self, documents, known=()):
         """The files as a part of a version, see _take."""
         before = (known or {}).get("document", {})
+        keys = self._keys(documents, before)
         return {
-            self._key(document, before): {
+            keys[document]: {
                 "label": document.name or "",
                 "values": {
                     "name": [document.name or "", document.name or ""],
@@ -231,14 +263,19 @@ class PanPlmChange(models.Model):
         changes.modified(["base"])
         changes.filtered(lambda c: c.approval_ids.filtered("answer"))._ask_approvers()
 
-    def _current_documents(self):
-        product = self.product_tmpl_id
+    def _current_documents(self, everybody=False):
+        """What this change is compared with: the files its company sees. With `everybody` those of all companies."""
+        product, bom = self.product_tmpl_id, self.env[BOM]
         if self.apply_on == "bom":
+            bom = self._current_bom()
             variants = self.bom_id.product_id
         else:
             variants = product.with_context(active_test=False).product_variant_ids
         return self.env["product.document"]._pan_current(
-            product, variants, self.company_id
+            product,
+            variants,
+            bom,
+            self.env["res.company"] if everybody else self.company_id,
         )
 
     def _take_current(self, known=()):
@@ -278,8 +315,8 @@ class PanPlmChange(models.Model):
         result = super()._by_key(bom, documents)
         Snapshot = self.env["pan.plm.snapshot"]
         known = (self.base or {}).get("document", {})
-        for document in documents:
-            result["document", Snapshot._key(document, known)] = document
+        for document, key in Snapshot._keys(documents, known).items():
+            result["document", key] = document
         return result
 
     def _match_parts(self, current, documents, known):
@@ -301,24 +338,37 @@ class PanPlmChange(models.Model):
     # -- applying -------------------------------------------------------------------------------
 
     def _apply_documents(self):
-        """The current files get the content of this change. What they were goes with the old version."""
+        """The current files of the product get the content of this change; what they were goes with the old version. The
+        files of the bill of materials itself stay with the old version, and the new one gets its own."""
         self.ensure_one()
         product, base = self.product_tmpl_id, self.base or {}
         known = base.get("document", {})
-        key = self.env["pan.plm.snapshot"]._key
-        current = {key(d, known): d for d in self._current_documents()}
-        ours = {key(d, known): d for d in self.document_ids}
-        if not current and not ours:
+        Snapshot = self.env["pan.plm.snapshot"]
+
+        def by_key(documents):
+            return {key: d for d, key in Snapshot._keys(documents, known).items()}
+
+        current, ours = by_key(self._current_documents()), by_key(self.document_ids)
+        # A bill of materials for all companies: the files of another one are not in this change, and go along as they are.
+        everybody = not self.bom_id.company_id
+        others = self._current_documents(everybody) - self._current_documents()
+        if not current and not ours and not others:
             return
-        # Two changes that both add a file write nothing the other one reads: this makes the second one look again.
+        # Two changes with another file of the product each write nothing the other one reads: this makes the second one look again.
         self.env.cr.execute(
             "UPDATE product_template SET write_date = write_date WHERE id = %s",
             [product.id],
         )
+        shared = {
+            one: document
+            for one, document in current.items()
+            if document.res_model != BOM
+        }
         if self.bom_id:
-            for document in current.values():
-                document._pan_copy(self.bom_id)
-        for one, document in current.items():
+            for document in [*shared.values(), *others]:
+                home = self.new_bom_id if document.res_model == BOM else self.bom_id
+                document._pan_copy(home)
+        for one, document in shared.items():
             new = ours.get(one)
             if not new:
                 document.active = False
@@ -331,80 +381,14 @@ class PanPlmChange(models.Model):
                 document.write(new._pan_file())
         home = self.bom_id.product_id or product
         for one, document in ours.items():
-            if one not in current:
+            if one in shared:
+                continue
+            if self.new_bom_id and (one in current or not document.pan_of_product):
+                company = current.get(one, self.new_bom_id).company_id
+                document._pan_copy(self.new_bom_id, company_id=company.id)
+            else:
                 copy = document._pan_copy(home, company_id=product.company_id.id)
                 copy.pan_origin_ref = 0
-
-
-class MrpBom(models.Model):
-    _inherit = "mrp.bom"
-
-    pan_document_count = fields.Integer(
-        "Documents", compute="_compute_pan_document_count"
-    )
-
-    def _compute_pan_document_count(self):
-        for bom in self:
-            bom.pan_document_count = len(bom._pan_documents())
-
-    def _pan_is_replaced(self):
-        self.ensure_one()
-        bom = self.sudo()
-        return not bom.active and any(c.state == "done" for c in bom.pan_change_ids)
-
-    def _pan_waits(self):
-        """Never used, or not yet: its files are still with its change."""
-        self.ensure_one()
-        change = self.sudo().pan_change_id
-        return change.new_bom_id == self and change.state != "done"
-
-    def _pan_documents(self):
-        """The design files of this version: of the change that makes it, of the product, or as they were when it was
-        replaced."""
-        self.ensure_one()
-        bom = self.sudo()
-        Document = self.env["product.document"].sudo()
-        if bom._pan_waits():
-            return bom.pan_change_id.document_ids
-        if bom._pan_is_replaced():
-            return Document.search([("res_model", "=", BOM), ("res_id", "=", bom.id)])
-        return Document._pan_current(
-            bom.product_tmpl_id,
-            bom.product_id,
-            bom.company_id or self.env.company,
-        )
-
-    def _get_extra_attachments(self):
-        """Odoo shows the files of the product with every version."""
-        ours = self.filtered(lambda b: b._pan_waits() or b._pan_is_replaced())
-        result = super(MrpBom, self - ours)._get_extra_attachments()
-        for bom in ours:
-            result |= bom._pan_documents().ir_attachment_id.sudo(self.env.su)
-        return result
-
-    def action_pan_documents(self):
-        self.ensure_one()
-        if self._pan_waits():
-            return self.pan_change_id.action_documents()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Documents"),
-            "res_model": "product.document",
-            "view_mode": "kanban,list,form",
-            "domain": [("id", "in", self._pan_documents().ids)],
-            "context": CLOSED,
-        }
-
-
-class MrpProduction(models.Model):
-    _inherit = "mrp.production"
-
-    pan_document_count = fields.Integer(related="bom_id.pan_document_count")
-
-    def action_pan_documents(self):
-        """The files of the version this order was made with."""
-        self.ensure_one()
-        return self.bom_id.action_pan_documents()
 
 
 class PanPlmChangeLine(models.Model):

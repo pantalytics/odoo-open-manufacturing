@@ -52,16 +52,33 @@ MODELS = {
 }
 
 
+# What another module adds and an approver has to see.
+MORE = {
+    "bom": ("subcontractor_ids",),
+    "operation": ("pan_employee_ratio",),
+}
+
+
+def _with_more(env, kind, names):
+    fields = env[MODELS[kind]]._fields
+    return (*names, *(name for name in MORE.get(kind, ()) if name in fields))
+
+
 def head(env):
-    """With what another module adds to a bill of materials and an approver has to see."""
-    more = ("subcontractor_ids",)
-    return (*HEAD, *(name for name in more if name in env["mrp.bom"]._fields))
+    return _with_more(env, "bom", HEAD)
+
+
+def parts(env):
+    return {
+        kind: (field, _with_more(env, kind, names))
+        for kind, (field, names) in PARTS.items()
+    }
 
 
 def watched(prefix, env):
     """The fields a change follows, for @api.depends."""
     names = [f"{prefix}.{name}" for name in head(env)]
-    for field, fields in PARTS.values():
+    for field, fields in parts(env).values():
         names += [f"{prefix}.{field}", f"{prefix}.{field}.pan_origin_ref"]
         names += [f"{prefix}.{field}.{name}" for name in fields]
     return [*names, f"{prefix}.operation_ids.active"]
@@ -82,10 +99,9 @@ class PanPlmSnapshot(models.AbstractModel):
             return {}
         keys = {}
         result = {"bom": {"bom": self._one(bom, head(self.env), keys)}}
-        for kind, (field, names) in PARTS.items():
+        for kind, (field, names) in parts(self.env).items():
             records = self._records(bom, field)
-            for record in records:
-                keys[record] = self._key(record, (known or {}).get(kind, {}))
+            keys.update(self._keys(records, (known or {}).get(kind, {})))
             result[kind] = {keys[r]: self._one(r, names, keys) for r in records}
         return result
 
@@ -93,6 +109,18 @@ class PanPlmSnapshot(models.AbstractModel):
     def _records(self, bom, field):
         records = bom[field]
         return records.filtered("active") if "active" in records._fields else records
+
+    @api.model
+    def _keys(self, records, known):
+        """The key of each. Two parts are never one: of two copies of the same part the second is a part of its own, or it
+        would hide the first one from who approves."""
+        keys = {record: str(record.id) for record in records if str(record.id) in known}
+        used = set(keys.values())
+        for record in (records - records.browse([one.id for one in keys])).sorted("id"):
+            key = self._key(record, known)
+            keys[record] = str(record.id) if key in used else key
+            used.add(keys[record])
+        return keys
 
     @api.model
     def _key(self, record, known):

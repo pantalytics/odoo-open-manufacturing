@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:56+0000\n"
-"PO-Revision-Date: 2026-12-27 06:56+0000\n"
+"POT-Creation-Date: 2026-12-27 09:10+0000\n"
+"PO-Revision-Date: 2026-12-27 09:10+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -56,6 +56,7 @@ msgstr ""
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "%s is not in progress."
 msgstr ""
@@ -271,7 +272,13 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__state__done
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Applied"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__applied_user_id
+msgid "Applied By"
 msgstr ""
 
 #. module: pan_plm
@@ -293,6 +300,11 @@ msgstr ""
 #. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
 msgid "Apply Changes"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__approval_state
+msgid "Approval"
 msgstr ""
 
 #. module: pan_plm
@@ -322,6 +334,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__is_approved
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__answer__approved
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__approved
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__approval_state__approved
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Approved"
 msgstr ""
 
@@ -568,9 +582,15 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_routing_workcenter__pan_origin_ref
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_origin__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_product_document__pan_origin_ref
 msgid "Copied from"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model,name:pan_plm.model_pan_plm_origin
+msgid "Copy in a version"
 msgstr ""
 
 #. module: pan_plm
@@ -638,6 +658,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_origin__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_role__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_snapshot__display_name
@@ -659,6 +680,7 @@ msgstr ""
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_document_count
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_production__pan_document_count
@@ -761,6 +783,7 @@ msgid "Engineering Changes"
 msgstr ""
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_change_count
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__pan_change_count
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__pan_change_count
 msgid "Engineering Changes Count"
@@ -787,6 +810,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "File"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_product_document__pan_of_product
+msgid "File of the Product"
 msgstr ""
 
 #. module: pan_plm
@@ -856,6 +884,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__id
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_origin__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_role__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_snapshot__id
@@ -1168,7 +1197,6 @@ msgid "Open"
 msgstr ""
 
 #. module: pan_plm
-#: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_change_count
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__change_count
 msgid "Open Changes"
 msgstr ""
@@ -1258,6 +1286,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_previous_bom_id
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_history_list
 msgid "Previous Version"
 msgstr ""
 
@@ -1312,6 +1341,8 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__answer__rejected
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__rejected
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__approval_state__rejected
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Rejected"
 msgstr ""
 
@@ -1447,6 +1478,7 @@ msgstr ""
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "The files of an old version stay."
 msgstr ""
@@ -1499,6 +1531,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__open
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__approval_state__open
 msgid "To Approve"
 msgstr ""
 
@@ -1580,6 +1613,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_version
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__pan_version
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__pan_version
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_history_list
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_list
 msgid "Version"
 msgstr ""
@@ -1625,6 +1659,11 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields,help:pan_plm.field_pan_plm_stage__is_final
 msgid "Where a change goes when it is applied."
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_change__applied_user_id
+msgid "Who applied it, or who planned it for its date."
 msgstr ""
 
 #. module: pan_plm
