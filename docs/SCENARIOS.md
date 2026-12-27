@@ -40,9 +40,9 @@ leaves over it. The last column says how each was run:
 | Q23 | Receiver | Opens a check with a PDF | It is in the dialog and on the check, at the page the control point says. A colleague without Inventory, another company and nobody at all cannot read it; a file that is not a PDF is refused | must | unit, browser Q23 |
 | Q24 | Receiver | Has to print the label of what came in, as PDF or ZPL | One per unit, one per lot, also of a lot that is only a name yet; the check is passed after the download and not before; asked for the lot when there is none. Again from the check | must | unit, js, browser Q24. Not on a real label printer |
 | Q25 | Receiver | Two of ten failed, sends those to the failure location | Eight on the shelf and two there, in one validation, without a backorder. Right with lots, serial numbers, packages, reservations, another unit, a part that comes in, two checks, a batch, and with the location or number changed after; compared with a count of the stock table | must | unit, browser Q25 |
-| Q26 | Shipper | Two of ten failed on a delivery | Eight are delivered on the sales order, two are on the backorder | must | unit |
+| Q26 | Shipper | Two of ten failed on a delivery | Eight are delivered on the sales order, two are on the backorder. Also when they fail at the pick or the pack of a delivery in two or three steps, by the dozen, and with a kit; more ordered after that asks for nothing twice | must | unit |
 | Q27 | Receiver | Two of ten failed and the goods go on to a next transfer | The next transfer is for eight and never takes the failed ones | must | unit |
-| Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned | must | unit |
+| Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned. With Control per Lot or Line of a product without lots, a part that failed stays with the check of its line: nothing is asked twice | must | unit |
 | Q29 | Receiver | Two people say how many failed while a third validates | One of the two counts, and all ten are there | must | unit, three transactions |
 | Q30 | Quality manager | Opens Quality | A card per team with its checks to do and open alerts; the number is the list behind it, for the companies of the user | must | unit, browser Q30 |
 | Q31 | Vendor | Mails the address of a team | An alert of that team, in its company and its first stage, with the subject, the sender and the mail; its members have an activity. Whoever Accept Emails From keeps out makes nothing. A real mail server was not used | must | unit |
@@ -113,7 +113,7 @@ leaves over it. The last column says how each was run:
 | F47 | Operator | Closes an order without work orders that has a quality check | Refused until the check is answered | must | unit |
 | F48 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F48 |
 | F49 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F49 |
-| F50 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F50. The subcontractor: run `all` |
+| F50 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps, with a backorder, and by the dozen: the quantity produced, the cost and an unbuild stay right | must | unit, js, browser F50. The subcontractor: run `all` |
 | F51 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure fails the step and it is done again | must | unit, js, browser F51 |
 
 ## What goes wrong on the shop floor

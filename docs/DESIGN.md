@@ -206,7 +206,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
 57. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
     because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
-    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
+    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder. For a pick or a pack the final location says so: Odoo makes the
+    next transfer only after it. A move in another unit goes to the unit of the product when a part of it fails, because two pieces are no round number of dozens.
 58. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
 59. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
 60. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.

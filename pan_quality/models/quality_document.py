@@ -62,6 +62,8 @@ class PanQualityDocument(models.AbstractModel):
                 )
             )
         if line is not None:
+            # A part that was split off because it failed was checked with the line it comes from.
+            lines = line | line.pan_split_from_id
             if lot:
                 same = found.filtered(lambda c: c.lot_name == lot)
                 # The lot was entered after the check was made.
@@ -73,7 +75,8 @@ class PanQualityDocument(models.AbstractModel):
             else:
                 found = found.filtered(
                     lambda c: (
-                        c.move_line_id == line and (not c.lot_name or c.state == "none")
+                        (c.move_line_id in lines or c.move_line_id == line)
+                        and (not c.lot_name or c.state == "none")
                     )
                 )
         return found

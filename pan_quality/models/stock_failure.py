@@ -22,6 +22,16 @@ class StockMoveLine(models.Model):
         "stock.package", "Planned Package", readonly=True, copy=False
     )
 
+    pan_split_from_id = fields.Many2one(
+        "stock.move.line",
+        "Split From",
+        readonly=True,
+        copy=False,
+        index="btree_not_null",
+        ondelete="set null",
+        help="The line this part was taken from. What was checked on that line was checked on this one.",
+    )
+
     def _pan_split_off(self, quantity):
         """A new line for this quantity, in the unit of the product, that this line has less."""
         self.ensure_one()
@@ -39,6 +49,7 @@ class StockMoveLine(models.Model):
                 "quantity": quantity,
                 "product_uom_id": unit.id,
                 "picked": picked,
+                "pan_split_from_id": (self.pan_split_from_id or self).id,
             }
         )
 
@@ -113,19 +124,21 @@ class StockMove(models.Model):
             and unit.compare(quantity, wanted) >= 0
         ):
             return self._pan_redirect(location, lines)
-        new = self.create(
-            self.copy_data(self._pan_failed_move_values(location, quantity))
-        )
+        left = {} if owed else {"product_uom_qty": max(wanted - quantity, 0)}
+        if self.product_uom != unit:
+            # A part of a dozen is no round number of dozens: what is left of it is counted in pieces from here on.
+            left = {"product_uom": unit.id, "product_uom_qty": wanted, **left}
+        if left:
+            digits = self.env["decimal.precision"].precision_get("Product Unit")
+            left["product_uom_qty"] = round(left["product_uom_qty"], digits)
+            self.with_context(do_not_unreserve=True).write(left)
+        vals = self._pan_failed_move_values(location, quantity)
+        if owed and "to_refund" in self._fields:
+            # A field of stock_account. It never left, so it is no return: that would be taken off what was ordered.
+            vals["to_refund"] = False
+        new = self.create(self.copy_data(vals))
         lines.write({"move_id": new.id})
         new.write({"state": "assigned", "picked": True})
-        if not owed:
-            left = unit._compute_quantity(
-                max(wanted - quantity, 0), self.product_uom, round=False
-            )
-            digits = self.env["decimal.precision"].precision_get("Product Unit")
-            self.with_context(do_not_unreserve=True).product_uom_qty = round(
-                left, digits
-            )
         self._recompute_state()
         if not self.move_line_ids:
             self.picked = False
@@ -162,6 +175,16 @@ class StockMove(models.Model):
         """Whether somebody still waits for what failed: it stays on the demand, and so on the backorder. What came in
         or was made is there, and only goes to another place."""
         stays = ("internal", "transit")
-        if self.location_dest_id.usage not in stays:
+        dest = self.location_dest_id
+        if dest.usage not in stays or dest._is_outgoing():
             return True
-        return self.location_id.usage in stays and bool(self.move_dest_ids)
+        if self.location_id.usage not in stays:
+            return False
+        if self.sudo().move_dest_ids.filtered(
+            lambda m: m.state not in ("done", "cancel")
+        ):
+            return True
+        # The transfer after a pick or a pack is only made when this one is done. Until then the final location says
+        # that a customer or another warehouse waits.
+        final = self.location_final_id or dest
+        return final.usage not in ("internal", self.location_id.usage)
