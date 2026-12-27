@@ -114,6 +114,12 @@ msgstr "%s heeft geen vragen."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_team.py:0
+msgid "%s has quality checks to do, and there is no other team."
+msgstr "%s heeft nog kwaliteitscontroles te doen en er is geen ander team."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%s is about more than one product: only all of it can fail."
 msgstr ""
@@ -453,6 +459,7 @@ msgstr "Meldingsfases"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__alert_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__alert_ids
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_alert_count
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_picking_form
@@ -843,6 +850,7 @@ msgid "Discard"
 msgstr "Negeren"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__display_name
@@ -1158,6 +1166,7 @@ msgid "How many of the products to look at."
 msgstr "Hoeveel van de producten je bekijkt."
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__id
@@ -1424,6 +1433,11 @@ msgstr ""
 "Minimum en maximum allebei nul: geen grenzen, wie meet kiest goed of fout."
 
 #. module: pan_quality
+#: model:ir.model,name:pan_quality.model_ir_module_module
+msgid "Module"
+msgstr "Module"
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__month
 msgid "Months"
 msgstr "Maanden"
@@ -1460,6 +1474,11 @@ msgstr "Mijn meldingen"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__name
 msgid "Name"
 msgstr "Naam"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__needs_alert
+msgid "Needs Alert"
+msgstr "Melding nodig"
 
 #. module: pan_quality
 #: model:pan.quality.alert.stage,name:pan_quality.stage_new
@@ -1820,6 +1839,8 @@ msgid "Products"
 msgstr "Producten"
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_team.py:0
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_state
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_state
 #: model:ir.ui.menu,name:pan_quality.menu_root

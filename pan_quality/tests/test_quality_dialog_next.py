@@ -131,6 +131,21 @@ class TestDialogGoesOn(QualityCommon):
         dialog = self._failed(wizard.action_next())
         self.assertEqual(dialog.line_ids.check_id, second)
 
+    def test_failed_goods_that_left(self):
+        """They are on another transfer, with a check there: here they hold nothing back."""
+        picking, first, second = self._two_products()
+        wizard = self._wizard(picking.button_validate())
+        wizard.action_fail()
+        gone = picking.move_ids.filtered(lambda m: m.product_id == first.product_id)
+        other = picking.copy({"move_ids": []})
+        gone.picking_id = other
+        self.assertEqual(other.pan_check_ids.state, "none")
+        self.assertTrue(first.is_blocking and first.picking_id == picking)
+        wizard = self._wizard(picking.button_validate())
+        self.assertEqual(wizard.check_id, second)
+        action = wizard.action_pass()
+        self.assertNotEqual(action.get("res_model"), "pan.quality.failed.wizard")
+
     def test_the_rest_failed_too(self):
         """A dialog about one check while another one failed: nothing is written before both are in it."""
         picking, first, second = self._two_products()

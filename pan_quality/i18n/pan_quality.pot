@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 10:37+0000\n"
-"PO-Revision-Date: 2026-12-27 10:37+0000\n"
+"POT-Creation-Date: 2026-12-27 11:00+0000\n"
+"PO-Revision-Date: 2026-12-27 11:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -107,6 +107,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_quality/models/quality_question.py:0
 msgid "%s has no questions."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_team.py:0
+msgid "%s has quality checks to do, and there is no other team."
 msgstr ""
 
 #. module: pan_quality
@@ -444,6 +450,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__alert_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__alert_ids
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_alert_count
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_picking_form
@@ -834,6 +841,7 @@ msgid "Discard"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__display_name
@@ -1149,6 +1157,7 @@ msgid "How many of the products to look at."
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__id
@@ -1412,6 +1421,11 @@ msgid ""
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model,name:pan_quality.model_ir_module_module
+msgid "Module"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__month
 msgid "Months"
 msgstr ""
@@ -1447,6 +1461,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__name
 msgid "Name"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__needs_alert
+msgid "Needs Alert"
 msgstr ""
 
 #. module: pan_quality
@@ -1800,6 +1819,8 @@ msgid "Products"
 msgstr ""
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_team.py:0
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_state
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_state
 #: model:ir.ui.menu,name:pan_quality.menu_root

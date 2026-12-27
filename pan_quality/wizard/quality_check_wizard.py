@@ -153,11 +153,12 @@ class PanQualityCheckWizard(models.TransientModel):
         return failed._open_failed() if failed else CLOSE
 
     def _failed_left(self):
-        """The failed checks that hold the document back, also those that failed before this dialog was opened."""
+        """The failed checks that hold the document back, also those that failed before this dialog was opened.
+        Not those whose goods are on another transfer by now: they have a check there."""
         checks = self._ordered().exists().sudo()
         for check in checks:
             if document := check._document():
-                checks |= document.pan_check_ids
+                checks |= document.pan_check_ids.filtered(document._pan_still_has)
         # Of the others that failed the good ones were chosen already.
         return checks.filtered(
             lambda c: c.state == "fail" and c.is_blocking and not c.good_qty

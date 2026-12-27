@@ -21,6 +21,15 @@
     }
 }
 
+// What it is about is read in full.
+.o_field_pan_stacked_list .o_data_row {
+    > td[name="name"], > td[name="check_id"], > td[name="product_id"] {
+        &, * {
+            white-space: normal !important;
+        }
+    }
+}
+
 @include media-breakpoint-down(md) {
     .o_field_pan_stacked_list .o_list_table {
         &, tbody {
