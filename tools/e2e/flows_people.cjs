@@ -123,7 +123,7 @@ module.exports = async ({f, shot}) => {
                 await w.page.click("button:has-text('Overview')");
                 await w.page.waitForSelector(".o_mrp_report_mo_overview, .o_mo_overview, table");
                 await w.settle(800);
-                await w.page.waitForSelector(".fa-caret-right:visible");
+                await w.page.waitForSelector(".o_action_manager .fa-caret-right, .o_action_manager .fa-caret-down");
                 for (const fold of await w.page.locator(".fa-caret-right:visible").all()) {
                     await fold.click().catch(() => {});
                 }
