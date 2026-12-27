@@ -140,8 +140,11 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     has no rights on changes: the server checks what the tablet sent and writes it.
 52. Back to an old version is a change with a copy of that version, compared with the current one. It gets the next number, with approvals and conflicts as always.
 53. **Orders never go to a new version by themselves.** It is offered on the change and on the order, for draft and confirmed orders of every older version. Not when a work order was started, something
-    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again, the same lots first.
-    Nor when a work order, component or by-product was added, removed or changed on the order by hand: that would be thrown away. Work orders of kits are made again too, which Update BoM of Odoo leaves out.
+    was consumed, scrapped or picked, or a check was answered: the list says which. An order that went has what a new order of that version has, with the operation type and locations of the order, and what was
+    reserved is reserved again, the same lots first.
+    Whatever differs from a new order of its old version was done by hand and would be thrown away, so such an order keeps its version: a work order, component or by-product added or removed, another
+    amount, cost share, location, operation or expected duration. Only an expected duration that Odoo takes from tracked time goes along, because it is another one after every order. Also kept: when the
+    new version has another operation type, or needs another amount of what was bought or made for the order. It is checked afterwards too: an order that is not like a new one is put back, with the reason.
 54. A mail to the address of a type makes a change without a product. It can be read and assigned, and starts when an engineer chose the product.
 86. **A file that is attached to a bill of materials is of that one.** Odoo makes it a file of the product, and so of its other bills of materials too. Here Attach Files on the bill of materials keeps it
     there, on a new version it goes to the change, and on an old version it is refused. A file that is added in a change is of its bill of materials; one for all of them is added on the product, or in a

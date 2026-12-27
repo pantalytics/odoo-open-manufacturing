@@ -267,6 +267,12 @@ msgid "An approver can also approve a change of their own."
 msgstr "Een goedkeurder kan ook een eigen wijziging goedkeuren."
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Another operation type"
+msgstr "Andere bewerkingssoort"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__answer
 msgid "Answer"
 msgstr "Antwoord"
@@ -578,6 +584,12 @@ msgstr "Onderdeel"
 #: code:addons/pan_plm/models/plm_order_parts.py:0
 msgid "Components changed"
 msgstr "Componenten gewijzigd"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Components ordered"
+msgstr "Componenten besteld"
 
 #. module: pan_plm
 #. odoo-python

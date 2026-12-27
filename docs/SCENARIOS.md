@@ -194,7 +194,7 @@ leaves over it. The last column says how each was run:
 | E26 | Approver | Rejects a change | Rejected on the card, in the list and the form and in both filters of approvals, until it is edited or approved | must | unit, browser E26 |
 | E27 | Engineer | Makes a part look like the copy of another one over RPC, to keep it out of what changed | Left out or refused; one that is there already is shown as added | must | unit |
 | E28 | Engineers of two companies | One applies a change on a bill of materials for both | The old and the new version have the files of both; each sees its own | must | unit |
-| E29 | Planner | Presses Use New Version on an order with a work order, component, by-product or amount changed by hand | It keeps its version, and the list says what was changed | must | unit |
+| E29 | Planner | Presses Use New Version on an order with a work order, component, by-product, amount, cost share, location or expected duration changed by hand | It keeps its version, and the list says what was changed | must | unit |
 | E30 | Planner | The same with a kit in it, or lots that were chosen | The work orders of the kit are there; the chosen lots stay as far as they are needed | must | unit |
 | E31 | Engineer | Sends a state, a version or an origin along as a default or in a call | Ignored or refused, also in what the screen shows before saving | must | unit |
 | E32 | Operator | Opens an engineering change from a bill of materials | Opens, read only | must | unit |
@@ -207,6 +207,7 @@ leaves over it. The last column says how each was run:
 | E39 | Manufacturing manager | Deletes a file of an old version or of an applied or scheduled change with the bin in the messages | Refused; of a change in progress it goes | must | unit, over HTTP |
 | E40 | Engineer | Applies an archived change | Refused, also without a date | must | unit |
 | E41 | Administrator | Updates a database with open, scheduled and applied changes: in Apps with Upgrade on Quality or on Engineering Changes, on the command line, or after an update that stopped halfway | The same result each way: no change says Changed Meanwhile by itself, approvals count, planned changes are applied, files and Applied By are filled in. `-u pan_plm` alone is refused with the right command | must | unit; hand: a database of 58e10d3 with data, six ways |
+| E42 | Planner | Presses Use New Version on an order with a component that was bought or made for it, lots typed on the receipt | The receipt and its lots stay as they are; when the new version needs another amount of it, the order keeps its version | must | unit |
 
 ## Reporting
 
