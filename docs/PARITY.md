@@ -90,12 +90,12 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 
 | Feature | Enterprise | Here | What is missing or why not | Order |
 |---|---|---|---|---|
-| Planning by work center | Work orders on a Gantt, moved by dragging | missing | Community has the dates, the check on overlap and a calendar that is in no menu. Our own Gantt view can serve here | 3 |
-| Planning by order | The same per manufacturing order, with arrows between work orders | missing | Same | 3 |
-| Moving what depends on it | Later work orders move along, with or without the time between them | missing | Same | 3 |
-| Manufacturing orders on a Gantt | The orders themselves on a time line | missing | Same | 4 |
+| Planning by work center | Work orders on a Gantt, moved by dragging | there | `pan_mrp_timeline` of Open Planning, which installs itself next to Manufacturing | |
+| Planning by order | The same per manufacturing order, with arrows between work orders | there | Same: arrows, and red when one starts before the one it waits for is finished | |
+| Moving what depends on it | Later work orders move along, with or without the time between them | partly | Moving an order plans its work orders again; moving one work order moves nothing else and marks the conflict. Belongs in Open Planning | |
+| Manufacturing orders on a Gantt | The orders themselves on a time line | there | Same module | |
 | Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | missing | Community has the cost of one order at a time | 4 |
 | Equipment of a work center | Equipment and maintenance requests on the work center, time between failures | missing | Community has Maintenance and Manufacturing, and nothing between them | 7 |
 | Employee cost | What operators cost, in the cost of an order | partly | Of who worked, at their own hourly cost. No amount per work center, and not in the expected cost of a bill of materials | 10 |
-| Orders in Barcode | Components and products of an order in the Barcode app | missing | Belongs with Open Barcode | 10 |
-| Master Production Schedule | Forecast per product and period, and what to make or buy for it | missing | Large, and mostly for companies that make to stock from a forecast. Reordering rules do for most small ones | 12 |
+| Orders in Barcode | Components and products of an order in the Barcode app | there | `pan_barcode_mrp` of Open Barcode | |
+| Master Production Schedule | Forecast per product and period, and what to make or buy for it | not doing | Few companies of this size make to stock from a forecast; reordering rules do for the rest. Who needs it: `mrp_multi_level` with `mrp_multi_level_estimate` of the OCA is on 19.0 (LGPL-3) | |
