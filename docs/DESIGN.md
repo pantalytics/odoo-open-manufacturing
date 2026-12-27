@@ -295,6 +295,16 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     each part. The backorder of an order that is closed gets none: what failed is in its failure location, and the backorder makes others.
 93. What failed on a delivery or between two locations never left, so Return does not offer it: it is taken from the failure location by hand. What failed on a receipt came in, and can go back to the vendor.
     The quantity of a done order can be corrected after it is unlocked: what failed stays, the good ones take the difference, and fewer than failed is refused.
+98. A button of a check's dialog answers the check that was on the screen when it was clicked: the browser sends which one, and the server only shows what is there now when that is another. So a double click
+    never answers a check nobody read, without an error. On top the buttons do nothing in the first half second a dialog is there. A caller over RPC that does not say what was shown is answered as before.
+99. **After the last check comes everything that failed and still holds the document back**, also from an earlier time. Process the Rest first asks about other checks of what it would move, and writes nothing
+    before that. A failed check whose goods are on another transfer by now is not there: they have a check of their own there (92).
+100. **Every check to do has a team that is there**, else no card of the overview counts it: that of its control point, else the usual one, the first team of the company, and Quality is made when there is none.
+    A team that is archived, deleted or moves to another company hands its open checks over; the last team cannot. An update fills the empty teams, but not of the control points of a product with an
+    engineering change that is not applied: that would be a difference nobody made, and void approvals (91). Their checks do have a team.
+101. A measure in a worksheet is read as in the measure field of a check: a point and a comma are both the decimal sign, and there is no sign for thousands.
+102. An update of `pan_quality` or `pan_quality_mrp` alone stops before it changes anything, with the command that works, and Upgrade in Apps takes the rest along, as in 97. The few lines are in `pan_quality` too,
+    as it does not need `pan_plm`.
 
 ## Not built
 
