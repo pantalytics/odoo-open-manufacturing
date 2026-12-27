@@ -317,36 +317,47 @@ class TestMaintenance(MaintenanceCase):
             self.new.pan_confirmed = confirmed
             request, own = self._of_technician(recurring_maintenance=True)
             before = self.env["maintenance.request"].search([])
+            self.env.invalidate_all()  # as in a request of its own
             own.stage_id = self.done
             following = self.env["maintenance.request"].search([]) - before
             self.assertEqual(len(following), 1)
             self.assertTrue(following.pan_block_workcenter)
             self.assertEqual(bool(following.pan_leave_id), confirmed)
             self.assertFalse(request.pan_leave_id)
-        with self.assertRaises(AccessError):
+        with self.assertRaisesRegex(AccessError, "not allowed to block"):
             own.copy()
 
     def test_marker_cannot_be_sent(self):
         """As over RPC: whatever is in the context, any other value than ours says nothing."""
         for value in (True, 1, "OURS", {}):
-            with self.assertRaises(AccessError):
+            with self.assertRaisesRegex(AccessError, "not allowed to block"):
                 self.env["maintenance.request"].with_user(self.clerk).with_context(
                     pan_repeat=value
-                ).create({"name": "Mine", "pan_block_workcenter": True})
+                ).create(
+                    {
+                        "name": "Mine",
+                        "user_id": self.clerk.id,
+                        "pan_block_workcenter": True,
+                    }
+                )
 
     def test_default_blocks_as_well(self):
         model = self.env["maintenance.request"].with_user(self.clerk)
-        with self.assertRaises(AccessError):
+        with (
+            self.assertRaisesRegex(AccessError, "not allowed to block"),
+            self.cr.savepoint(),
+        ):
             model.with_context(default_pan_block_workcenter=True).create(
                 {
                     "name": "Mine",
+                    "user_id": self.clerk.id,
                     "pan_workcenter_id": self.saw.id,
                     "schedule_date": MONDAY,
                     "schedule_end": MONDAY + timedelta(days=300),
                 }
             )
         self.assertFalse(self.saw.pan_maintenance_ids)
-        self.assertTrue(model.create({"name": "Mine"}))
+        self.assertTrue(model.create({"name": "Mine", "user_id": self.clerk.id}))
 
     def test_technician_does_not_move_a_block(self):
         blade = self.env["maintenance.equipment"].create(
@@ -354,34 +365,49 @@ class TestMaintenance(MaintenanceCase):
         )
         blade.message_subscribe(self.clerk.partner_id.ids)
         request, own = self._of_technician()
-        for values in (
-            {"schedule_date": MONDAY},
-            {"schedule_end": MONDAY + timedelta(days=300)},
-            {"pan_workcenter_id": self.saw_2.id},
-            {"equipment_id": blade.id},
-            {"recurring_maintenance": True},
+        why = "not allowed to block"
+        for values, message in (
+            ({"schedule_date": MONDAY}, why),
+            ({"schedule_end": MONDAY + timedelta(days=300)}, why),
+            ({"recurring_maintenance": True}, why),
+            ({"equipment_id": blade.id}, ""),  # may not read work centers either
+            ({"pan_workcenter_id": self.saw_2.id}, ""),
         ):
-            with self.assertRaises(AccessError), self.cr.savepoint():
+            self.env.invalidate_all()
+            with (
+                self.assertRaisesRegex(AccessError, message),
+                self.cr.savepoint(),
+            ):
                 own.write(values)
         own.write({"description": "Sharp again"})
         own.stage_id = self.done
         self.assertFalse(request.pan_leave_id)
-        with self.assertRaises(AccessError), self.cr.savepoint():
+        with (
+            self.assertRaisesRegex(AccessError, "not allowed to block"),
+            self.cr.savepoint(),
+        ):
             own.stage_id = self.busy  # blocks again
         plain = self._request(user_id=self.clerk.id).with_user(self.clerk)
+        self.env.invalidate_all()
         plain.schedule_date = MONDAY
         plain.stage_id = self.new
         plain.stage_id = self.busy
 
     def test_technician_does_not_confirm_a_block(self):
         request, own = self._of_technician(stage_id=self.new.id)
-        with self.assertRaises(AccessError), self.cr.savepoint():
+        with (
+            self.assertRaisesRegex(AccessError, "not allowed to block"),
+            self.cr.savepoint(),
+        ):
             own.stage_id = self.busy
         self.assertFalse(request.pan_leave_id)
         request.with_user(self.mechanic).stage_id = self.busy
         self.assertTrue(request.pan_leave_id)
         request.archive_equipment_request()
-        with self.assertRaises(AccessError), self.cr.savepoint():
+        with (
+            self.assertRaisesRegex(AccessError, "not allowed to block"),
+            self.cr.savepoint(),
+        ):
             own.archive = False
 
     def test_companies_apart(self):

@@ -336,8 +336,7 @@ class MaintenanceRequest(models.Model):
 
     def _get_activity_note(self):
         note = super()._get_activity_note()
-        if note or not self.pan_workcenter_id:
+        center = self.sudo().pan_workcenter_id  # a technician may not read those
+        if note or not center:
             return note
-        return self.env._(
-            "Request planned for %s", self.pan_workcenter_id._get_html_link()
-        )
+        return self.env._("Request planned for %s", center._get_html_link())
