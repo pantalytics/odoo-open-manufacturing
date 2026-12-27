@@ -3,7 +3,7 @@
 {
     "name": "Open Production Analysis",
     "summary": "What orders cost, how long they took and what they yielded, per product and month",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",

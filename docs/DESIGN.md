@@ -215,11 +215,12 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     pictures per line and an offline store of their own, and Quality would then need them. Signatures, a picture per question and a layout are not there: one picture and one note per check.
 
 **Production Analysis**
-62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once and nothing can differ. The cost of a
-    subcontractor is in the total too: the overview leaves it out, the value of the product has it in. Of a group the cost of one is all cost divided by all that was made, not the average of
-    the orders.
-63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for officers of Employees (48); for others it is
-    in no total and no cost per unit.
+62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once. Where the overview and the value of the
+    product differ, it follows the value, in two places. The cost of a subcontractor is in the total, as it was billed: the price of the purchase order for what has no bill. A by-product
+    that was not made takes no part of the cost. Of a group the cost of one is all cost divided by all that was made, not the average of the orders. Landed costs, and a value somebody typed
+    on the move, are in no amount.
+63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for
+    officers of Employees (48); for others it is in no total and no cost per unit.
 
 **What people cost, planned**
 64. A work center with Employee Cost can have a Cost per Employee, and an operation says how many Employees it takes (1 for a new one). That is what people cost in a bill of materials and
@@ -264,6 +265,7 @@ What a user of Enterprise can run into. The number is the decision above.
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
 | Taking back Close Production | Not on the tablet (73) | An unbuild order |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
+| A by-product that was planned and not made | Takes no part of the cost in Production Analysis, as in the value of the product. Odoo's overview of the order still gives it its part (62) | The value on stock is the one to compare with |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 
 ## Rules
