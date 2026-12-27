@@ -42,6 +42,72 @@ class TestCheck(QualityCommon):
             check.with_user(self.manager).create({"title": "x", "state": "pass"})
         self.assertEqual(check.state, "none")
 
+    def test_result_is_not_a_default(self):
+        """Something in the context is not a way around it, also not where the server makes the check."""
+        point = self._point(test_type="measure", tolerance_min=9, tolerance_max=11)
+        company = self.env["res.company"].create({"name": "Other"})
+        defaults = {
+            "default_state": "pass",
+            "default_is_manual": False,
+            "default_name": "x",
+            "default_answers": [{"name": "x", "value": "pass", "state": "pass"}],
+            "default_accepted_by_id": self.manager.id,
+            "default_good_qty": 10,
+            "default_measure": 10,
+            "default_has_measure": True,
+            "default_failure_location_id": self.stock.id,
+        }
+        quality = self.env["pan.quality.check"].with_user(self.quality_user)
+        check = quality.with_context(
+            **defaults, default_point_id=point.id, default_tolerance_max=99
+        ).create({"title": "x"})
+        self.assertEqual((check.state, check.is_manual), ("none", True))
+        self.assertEqual((check.point_id, check.tolerance_max), (point, 11))
+        self.assertNotEqual(check.name, "x")
+        self.assertFalse(check.answers or check.accepted_by_id or check.good_qty)
+        self.assertFalse(check.failure_location_id or check.has_measure)
+        with self.assertRaises(AccessError):
+            quality.with_context(default_company_id=company.id).create({"title": "x"})
+        with self.assertRaises(AccessError):
+            quality.with_user(self.worker).with_context(**defaults).create(
+                {"title": "x"}
+            )
+        picking = self._receipt(confirm=False).with_context(
+            **defaults,
+            default_must_pass=False,
+            default_replaced_by_id=check.id,
+            default_company_id=company.id,
+        )
+        picking.action_confirm()
+        made = picking.sudo().pan_check_ids
+        self.assertEqual((made.state, made.must_pass), ("none", True))
+        self.assertTrue(made.is_blocking)
+        self.assertFalse(made.accepted_by_id or made.replaced_by_id or made.is_manual)
+        made.with_user(self.worker).action_fail()
+        again = made.with_user(self.worker).with_context(**defaults)
+        self.assertEqual(again.action_check_again().state, "none")
+
+    def test_rights_are_not_a_default(self):
+        """Alerts and control points: another company, and what somebody may not make."""
+        company = self.env["res.company"].create({"name": "Other"})
+        for user, model, vals in (
+            (self.worker, "pan.quality.alert", {"title": "x"}),
+            (self.quality_user, "pan.quality.alert", {"title": "x"}),
+            (
+                self.manager,
+                "pan.quality.point",
+                {"title": "x", "picking_type_ids": [(4, self.receipts.id)]},
+            ),
+        ):
+            records = self.env[model].with_user(user)
+            with self.assertRaises((AccessError, UserError)):
+                records.with_context(default_company_id=company.id).create(vals)
+        for user in (self.worker, self.quality_user):
+            with self.assertRaises(AccessError):
+                self.env["pan.quality.point"].with_user(user).with_context(
+                    default_title="x"
+                ).create({"picking_type_ids": [(4, self.receipts.id)]})
+
     def test_not_answered_twice(self):
         check = self._check()
         check.action_fail()

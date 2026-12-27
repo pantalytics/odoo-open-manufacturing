@@ -246,8 +246,28 @@ class PanQualityCheck(models.Model):
             if name in self._fields and not self._fields[name].copy
         } - {"name", "is_manual"}
 
+    def _take_defaults(self, vals_list):
+        """`default_...` in the context goes past the values that `create` looks at. For who makes a check by hand they
+        count as values, but never as a result; for the server itself they are not there: it says all it means."""
+        given = {
+            key.removeprefix("default_"): value
+            for key, value in self.env.context.items()
+            if key.startswith("default_")
+        }
+        if not self.env.su:
+            hidden = self._result_fields() | {"name", "is_manual"}
+            own = {k: v for k, v in given.items() if k in self._fields.keys() - hidden}
+            vals_list = [{**own, **vals} for vals in vals_list]
+        context = {
+            key: value
+            for key, value in self.env.context.items()
+            if not key.startswith("default_")
+        }
+        return self.with_context(context), vals_list
+
     @api.model_create_multi
     def create(self, vals_list):
+        self, vals_list = self._take_defaults(vals_list)
         for vals in vals_list:
             if not self.env.su:
                 # Made by hand: a question, never an answer.

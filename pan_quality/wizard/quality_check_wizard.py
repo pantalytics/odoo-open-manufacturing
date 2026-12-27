@@ -10,6 +10,7 @@ class PanQualityCheckWizard(models.TransientModel):
     """The open checks of a document, one after the other."""
 
     _name = "pan.quality.check.wizard"
+    _inherit = "pan.quality.dialog"
     _description = "Do Quality Checks"
 
     check_ids = fields.Many2many("pan.quality.check", string="Checks", required=True)
@@ -18,21 +19,23 @@ class PanQualityCheckWizard(models.TransientModel):
         [("ask", "Ask"), ("failed", "Failed")], default="ask", readonly=True
     )
     position = fields.Char(compute="_compute_position")
-    title = fields.Char(related="check_id.title")
-    test_type = fields.Selection(related="check_id.test_type")
-    note = fields.Html(related="check_id.note")
-    has_worksheet = fields.Boolean(related="check_id.has_worksheet")
-    worksheet_document_page = fields.Integer(related="check_id.worksheet_document_page")
-    product_id = fields.Many2one(related="check_id.product_id")
-    lot_name = fields.Char(related="check_id.lot_name")
-    sample = fields.Char(related="check_id.sample")
-    norm_unit = fields.Char(related="check_id.norm_unit")
-    limits = fields.Char("Allowed", compute="_compute_limits")
-    failure_message = fields.Html(related="check_id.failure_message")
-    must_pass = fields.Boolean(related="check_id.must_pass")
-    location_ids = fields.Many2many(
-        "stock.location", compute="_compute_location_ids", compute_sudo=True
+    title = fields.Char(related="check_id.title", related_sudo=False)
+    test_type = fields.Selection(related="check_id.test_type", related_sudo=False)
+    note = fields.Html(related="check_id.note", related_sudo=False)
+    has_worksheet = fields.Boolean(related="check_id.has_worksheet", related_sudo=False)
+    worksheet_document_page = fields.Integer(
+        related="check_id.worksheet_document_page", related_sudo=False
     )
+    product_id = fields.Many2one(related="check_id.product_id", related_sudo=False)
+    lot_name = fields.Char(related="check_id.lot_name", related_sudo=False)
+    sample = fields.Char(related="check_id.sample", related_sudo=False)
+    norm_unit = fields.Char(related="check_id.norm_unit", related_sudo=False)
+    limits = fields.Char("Allowed", compute="_compute_limits")
+    failure_message = fields.Html(
+        related="check_id.failure_message", related_sudo=False
+    )
+    must_pass = fields.Boolean(related="check_id.must_pass", related_sudo=False)
+    location_ids = fields.Many2many("stock.location", compute="_compute_location_ids")
     measure = fields.Float(digits=(16, 6))
     picture = fields.Image(max_width=1920, max_height=1920)
     additional_note = fields.Text("Note")
@@ -40,7 +43,7 @@ class PanQualityCheckWizard(models.TransientModel):
         "stock.location", "Move to", domain="[('id', 'in', location_ids)]"
     )
     failed_qty = fields.Float("Failed Quantity", digits="Product Unit")
-    failed_unit = fields.Char(compute="_compute_failed_unit", compute_sudo=True)
+    failed_unit = fields.Char(compute="_compute_failed_unit")
     failed_line_ids = fields.One2many(
         "pan.quality.check.wizard.lot", "wizard_id", "Failed Lots/Serial Numbers"
     )
@@ -69,12 +72,14 @@ class PanQualityCheckWizard(models.TransientModel):
     @api.depends("check_id")
     def _compute_location_ids(self):
         for wizard in self:
-            wizard.location_ids = wizard.check_id.point_id.failure_location_ids
+            points = self._read(wizard.check_id).point_id
+            wizard.location_ids = points.failure_location_ids.sudo(self.env.su)
 
     @api.depends("check_id")
     def _compute_failed_unit(self):
         for wizard in self:
-            wizard.failed_unit = wizard.check_id._failed_product().uom_id.name
+            check = self._read(wizard.check_id)
+            wizard.failed_unit = check._failed_product().uom_id.name
 
     def _failed_values(self):
         """All of it, for who failed the check to make less."""
@@ -191,6 +196,7 @@ class PanQualityCheckWizard(models.TransientModel):
 
 class PanQualityCheckWizardLot(models.TransientModel):
     _name = "pan.quality.check.wizard.lot"
+    _inherit = "pan.quality.dialog"
     _description = "Failed Lot or Serial Number"
 
     wizard_id = fields.Many2one("pan.quality.check.wizard", ondelete="cascade")
@@ -201,6 +207,7 @@ class PanQualityCheckWizardLot(models.TransientModel):
 
 class PanQualityAcceptWizard(models.TransientModel):
     _name = "pan.quality.accept.wizard"
+    _inherit = "pan.quality.dialog"
     _description = "Accept a Failed Quality Check"
 
     check_id = fields.Many2one("pan.quality.check", required=True, readonly=True)

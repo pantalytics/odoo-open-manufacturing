@@ -5,6 +5,7 @@ from . import test_quality_failure
 from . import test_quality_failure_next
 from . import test_quality_point
 from . import test_quality_check
+from . import test_quality_dialog
 from . import test_quality_question
 from . import test_quality_team
 from . import test_quality_transfer
