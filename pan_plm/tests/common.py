@@ -1,7 +1,10 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from importlib import util
+
 from odoo.fields import Command
 from odoo.tests import TransactionCase, new_test_user
+from odoo.tools import file_path
 
 
 class PlmCommon(TransactionCase):
@@ -97,6 +100,16 @@ class PlmCommon(TransactionCase):
         change = change.with_user(user)
         change = change.with_context(pan_seen=change.fingerprint)
         return getattr(change, f"action_{answer}")()
+
+    def _migrate(self, version):
+        """The script at the end of an update, from this version."""
+        path = file_path("pan_plm/migrations/19.0.1.4.0/end-migration.py")
+        spec = util.spec_from_file_location("plm_migration", path)
+        module = util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.env.flush_all()
+        module.migrate(self.env.cr, version)
+        self.env.invalidate_all()
 
     def _apply(self, change):
         change.stage_id = self.ready

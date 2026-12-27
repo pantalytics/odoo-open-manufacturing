@@ -1,12 +1,12 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import json
-from importlib import util
+from datetime import timedelta
 
-from odoo import http
+from odoo import fields, http
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import HttpCase, new_test_user, tagged
-from odoo.tools import file_path
+from odoo.tests import HttpCase, JsonRpcException, new_test_user, tagged
+from odoo.tools import mute_logger
 
 from .common import DocumentCommon
 
@@ -293,18 +293,62 @@ class TestBomDocument(DocumentCommon):
         change.sudo().base = base
         change.sudo().approval_ids.fingerprint = change.fingerprint
         self.assertFalse(change.line_ids)
-        path = file_path("pan_plm/migrations/19.0.1.3.0/end-migration.py")
-        spec = util.spec_from_file_location("plm_migration", path)
-        module = util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        self.env.flush_all()
-        module.migrate(self.env.cr, "19.0.1.2.0")
-        self.env.invalidate_all()
+        self._migrate("19.0.1.2.0")
         self.assertTrue(attachment._pan_documents())
         self.assertEqual(self._now(change.document_ids)["jig.pdf"], b"jig")
         self.assertFalse(change.line_ids or change.has_conflict)
         self.assertTrue(change.is_approved)
         self.assertEqual(applied.applied_user_id, self.manager)
+
+    def test_migration_again(self):
+        """After an update that stopped halfway people went on: what they did stays, and a file that was removed earlier
+        is no conflict."""
+        self._role(self.new, self.approver)
+        gone = self._file(self.product, "gone.pdf", b"gone")
+        gone.active = False
+        applied = self._change(bom_id=self.other.id)
+        self._answer(applied, self.approver)
+        self._apply(applied)
+        applied.sudo().applied_user_id = self.approver
+        change = self._change()
+        self._answer(change, self.approver)
+        change.sudo().has_conflict = True
+        jig = self._of(change, "jig.pdf")
+        self.assertTrue(jig.pan_origin_ref)
+        self._migrate("19.0.1.3.0")
+        self.assertFalse(jig.pan_of_product, "of the bill of materials")
+        self.assertFalse(change.has_conflict or change.conflict_line_ids)
+        self.assertTrue(change.is_approved)
+        self.assertEqual(applied.applied_user_id, self.approver)
+
+    def test_files_that_were_taken_out(self):
+        """A screen that shows archived versions does not bring back archived files."""
+        gone = self._file(self.product, "gone.pdf", b"gone")
+        gone.active = False
+        change = self._change()
+        self._of(change, "manual.pdf").with_user(self.engineer).active = False
+        count = change.document_count
+        context = change.action_open_version()["context"]
+        new = change.new_bom_id.with_user(self.engineer).with_context(**context)
+        line = self._line(new, self.wood)
+        new.web_save({"bom_line_ids": [(1, line.id, {"product_qty": 7})]}, {"id": {}})
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertFalse(change.conflict_line_ids or change.has_conflict)
+        self.assertIn(
+            ("document", "remove", "manual.pdf", ""), self._rows(change.line_ids)
+        )
+        shown = change.with_context(**context)
+        self.assertEqual(shown.document_count, count)
+        for bom in (self.bom, change.new_bom_id):
+            self.assertEqual(
+                bom.with_context(**context)._pan_documents().ids,
+                bom._pan_documents().ids,
+            )
+        change.stage_id = self.ready
+        shown.action_apply()
+        self.assertNotIn("manual.pdf", self._product_files())
+        self.assertNotIn("gone.pdf", self._bom_files(self.bom))
 
 
 @tagged("post_install", "-at_install")
@@ -345,6 +389,42 @@ class TestChatter(HttpCase, DocumentCommon):
         old = len(self._bom_files_all(self.bom))
         self.assertIn("error", self._upload("plm-manager", self.bom))
         self.assertEqual(len(self._bom_files_all(self.bom)), old)
+
+    def _bin(self, login, document):
+        """The bin icon next to a file in the messages."""
+        attachment = document.ir_attachment_id
+        self.authenticate(login, login)
+        self.make_jsonrpc_request(
+            "/mail/attachment/delete", {"attachment_id": attachment.id}
+        )
+        return attachment
+
+    def test_bin(self):
+        """Not for the files of an old version, or of a change that is applied or scheduled."""
+        groups = "pan_plm.group_user,mrp.group_mrp_manager"
+        new_test_user(self.env, "plm-both", groups=groups)
+        change = self._change()
+        self._file(change, "extra.pdf", b"extra")
+        extra = self._of(change, "extra.pdf")
+        self.assertFalse(self._bin("plm-engineer", extra).exists())
+        later = self._change(
+            effectivity="date",
+            effectivity_date=fields.Datetime.now() + timedelta(days=2),
+        )
+        self._apply(change)
+        later.action_up_to_date()
+        later.stage_id = self.ready
+        later.action_apply()
+        self.assertEqual(later.state, "scheduled")
+        old = self.env["product.document"].search(
+            [("res_model", "=", "mrp.bom"), ("res_id", "=", self.bom.id)]
+        )
+        self.assertTrue(old and change.document_ids and later.document_ids)
+        for document in (old[0], change.document_ids[0], later.document_ids[0]):
+            with mute_logger("odoo.http"), self.assertRaises(JsonRpcException) as said:
+                self._bin("plm-both", document)
+            self.assertRegex(str(said.exception), "UserError")
+            self.assertTrue(document.ir_attachment_id.exists())
 
     def _bom_files_all(self, bom):
         return self.env["ir.attachment"].search(

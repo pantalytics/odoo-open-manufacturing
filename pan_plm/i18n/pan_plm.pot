@@ -668,6 +668,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__display_name
@@ -894,6 +895,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_ir_attachment__id
+#: model:ir.model.fields,field_description:pan_plm.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__id
@@ -1078,6 +1080,11 @@ msgstr ""
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__message_ids
 msgid "Messages"
+msgstr ""
+
+#. module: pan_plm
+#: model:ir.model,name:pan_plm.model_ir_module_module
+msgid "Module"
 msgstr ""
 
 #. module: pan_plm
