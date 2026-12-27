@@ -59,7 +59,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Failure location | What failed goes to a chosen location | there | All of it, a number, or the lots and serial numbers that failed, in one validation | |
 | Print Label | A step that prints the label of the product or lot | there | With the labels and layouts of Community. No choice of printer: that is what the browser or a printer module does | |
 | Worksheet in PDF | A document on a check | there | | |
-| Overview per team | Teams with the number of open checks and alerts | there | | |
+| Overview per team | Teams with the number of open checks and alerts | there | Every check to do has a team, so it is on a card | |
 | Reports | Pivot and graph of checks and of alerts | there | | |
 | Email address of a team | A mail to it becomes an alert | there | With Odoo's own mail alias, and its choice of who may send | |
 | Worksheet | A template with several questions, for more control points and checks, and a rule for when it passes | partly | Pass or fail, measures with limits, and text; no pictures, signature or other fields in it. Passes when every answer is good: no own rule per template, no designer for the page | |

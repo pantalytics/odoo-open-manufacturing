@@ -60,6 +60,13 @@ leaves over it. The last column says how each was run:
 | Q43 | Shipper | A check by hand on lot B is open or failed, ships lot A | A goes; B is on the backorder with a check | must | unit |
 | Q44 | Warehouse | Return All, or Return for Exchange, of a delivery of which 4 of 10 failed | The 6 that were delivered come back; nothing is delivered in the end, and the 4 stay rejected. Of a receipt all 10 go back | must | unit |
 | Q45 | Quality manager | Gives a shared worksheet template to one company while another uses it | Refused, with the control point that uses it | must | unit |
+| Q50 | Receiver | Clicks twice on Pass, Fail or Confirm Measure while there is another check behind it | One check is answered, the next one is shown and still to do; no error | must | unit, js, browser Q50 |
+| Q51 | Receiver | Fails a check of one product, closes, later does the others and makes an alert in between | Stays in the dialog, with the alert in it. At the end all that failed is there, and Create Alert makes only the ones that are missing. Not what failed and is on another transfer by now | must | unit, browser Q51 |
+| Q52 | Quality manager | Makes a control point without choosing a team, archives a team, or updates with control points without one | Every check to do is on a card of the overview; approvals of engineering changes stay | must | unit, browser Q52; hand: an update of a database with the old version |
+| Q53 | Receiver | Makes a check by hand with a measure, on a computer and on a phone | It fits: nothing scrolls sideways | | browser Q53 |
+| Q54 | Receiver | Fills in a worksheet on a phone, with 10.5 in Dutch or 10,5 in English | The whole question and its limits can be read, and both are 10.5 | must | unit, browser Q54 |
+| Q55 | Receiver | Sees what failed on a phone and types how many are good | Check, product, Good Quantity and Open are there, and the good ones go on | must | browser Q55 |
+| Q57 | Administrator | Updates only `pan_quality`, on the command line or in Apps | On the command line it stops before anything changes, with the command that works; Apps takes the others along | must | unit; hand: updates of a database with the old version |
 
 ## Quality in manufacturing
 

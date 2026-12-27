@@ -1,11 +1,28 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from functools import wraps
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 from ..models.quality_check_answer import OutsideLimits
 
 CLOSE = {"type": "ir.actions.act_window_close"}
+
+
+def on_screen(method):
+    """A button of the check that the screen shows. The dialog went on meanwhile, as with the second click of a double
+    click: nothing is done, and the screen gets what is asked now."""
+
+    @wraps(method)
+    def button(self):
+        self.ensure_one()
+        shown = self.env.context.get("pan_shown")
+        if shown and shown != self._shown():
+            return self._reopen()
+        return method(self)
+
+    return button
 
 
 class PanQualityCheckWizard(models.TransientModel):
@@ -51,6 +68,9 @@ class PanQualityCheckWizard(models.TransientModel):
     )
     failed_qty = fields.Float("Failed Quantity", digits="Product Unit")
     failed_unit = fields.Char(compute="_compute_failed_unit")
+    alert_ids = fields.Many2many(
+        "pan.quality.alert", string="Alerts", compute="_compute_alert_ids"
+    )
     failed_line_ids = fields.One2many(
         "pan.quality.check.wizard.lot", "wizard_id", "Failed Lots/Serial Numbers"
     )
@@ -89,6 +109,16 @@ class PanQualityCheckWizard(models.TransientModel):
             unit = check._failed_product().uom_id if check else None
             wizard.failed_unit = unit.name if unit else False
 
+    @api.depends("check_id.alert_ids")
+    def _compute_alert_ids(self):
+        for wizard in self:
+            alerts = self._read(wizard.check_id).alert_ids
+            wizard.alert_ids = alerts.sudo(self.env.su)
+
+    def _shown(self):
+        """What the buttons in the view send along."""
+        return [self.check_id.id, self.phase]
+
     def _failed_values(self):
         """All of it, for who failed the check to make less."""
         there = self.check_id.sudo()._failed_from() if self.location_ids else {}
@@ -119,8 +149,20 @@ class PanQualityCheckWizard(models.TransientModel):
         todo = self._ordered().exists().filtered(lambda c: c.state == "none")
         if todo:
             return self._ask(todo[0])
-        failed = self._ordered().filtered(lambda c: c.is_blocking and c.state == "fail")
+        failed = self._failed_left()
         return failed._open_failed() if failed else CLOSE
+
+    def _failed_left(self):
+        """The failed checks that hold the document back, also those that failed before this dialog was opened.
+        Not those whose goods are on another transfer by now: they have a check there."""
+        checks = self._ordered().exists().sudo()
+        for check in checks:
+            if document := check._document():
+                checks |= document.pan_check_ids.filtered(document._pan_still_has)
+        # Of the others that failed the good ones were chosen already.
+        return checks.filtered(
+            lambda c: c.state == "fail" and c.is_blocking and not c.good_qty
+        ).sudo(self.env.su)
 
     def _ask(self, check):
         return self._reopen(**self._ask_values(check))
@@ -142,7 +184,6 @@ class PanQualityCheckWizard(models.TransientModel):
         return {}
 
     def _give(self, result=None):
-        self.ensure_one()
         confirmed = self.phase == "confirm"
         measure = None
         if self.test_type == "measure" and (result != "fail" or not self.has_limits):
@@ -174,32 +215,37 @@ class PanQualityCheckWizard(models.TransientModel):
             return self._reopen(phase="failed", **self._failed_values())
         return self._next()
 
+    @on_screen
     def action_pass(self):
         return self._answer_first("pass")
 
     def _ask_confirm(self, result, text):
         return self._reopen(phase="confirm", result=result, asked=text)
 
+    @on_screen
     def action_correct_measure(self):
         return self._reopen(phase="ask")
 
+    @on_screen
     def action_confirm_measure(self):
         if self.phase != "confirm":
             raise UserError(self.env._("%s: enter the measure.", self.title))
         return self._give(self.result)
 
+    @on_screen
     def action_print(self):
         """Print the label; the browser passes the check after that."""
-        self.ensure_one()
         return {
             "type": "ir.actions.client",
             "tag": "pan_quality_print_label",
             "params": {
                 "report": self.check_id.action_print_label(),
                 "wizard_id": self.id,
+                "shown": self._shown(),
             },
         }
 
+    @on_screen
     def action_fail(self):
         return self._answer_first("fail")
 
@@ -208,6 +254,7 @@ class PanQualityCheckWizard(models.TransientModel):
         self.phase = "ask"
         return self._give(result)
 
+    @on_screen
     def action_next(self):
         if self.failure_location_id:
             lines = self.failed_line_ids
@@ -223,13 +270,17 @@ class PanQualityCheckWizard(models.TransientModel):
             )
         return self._next()
 
+    @on_screen
     def action_check_again(self):
         again = self.check_id.action_check_again()
         self.check_ids |= again
         return self._ask(again)
 
+    @on_screen
     def action_create_alert(self):
-        return self.check_id.action_create_alert()
+        """Filled in, and the dialog goes on: there can be more checks."""
+        self.check_id._create_alerts()
+        return self._reopen()
 
 
 class PanQualityCheckWizardLot(models.TransientModel):

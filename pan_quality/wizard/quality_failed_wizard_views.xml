@@ -3,17 +3,18 @@
     <record id="view_failed_wizard_form" model="ir.ui.view">
         <field name="model">pan.quality.failed.wizard</field>
         <field name="arch" type="xml">
-            <form>
+            <form js_class="pan_quality_dialog">
                 <field name="has_rest" invisible="1" />
                 <field name="is_open" invisible="1" />
                 <field name="alert_count" invisible="1" />
-                <field name="line_ids">
+                <field name="needs_alert" invisible="1" />
+                <field name="line_ids" widget="pan_stacked_list">
                     <list create="0" delete="0" editable="bottom" no_open="1">
                         <field name="check_id" widget="many2one" options="{'no_open': True}" force_save="1" />
                         <field name="product_id" />
                         <field name="lot_name" column_invisible="not parent.has_rest" />
                         <field name="quantity" />
-                        <field name="good_qty" column_invisible="not parent.has_rest" />
+                        <field name="good_qty" width="150px" column_invisible="not parent.has_rest" />
                         <button name="action_open" type="object" string="Open" icon="fa-external-link" />
                         <button name="action_accept" type="object" string="Accept" icon="fa-check" groups="pan_quality.group_manager" column_invisible="not parent.is_open" />
                     </list>
@@ -22,7 +23,7 @@
                     <field name="who" invisible="not who or not is_open" />
                 </group>
                 <footer>
-                    <button name="action_create_alerts" type="object" string="Create Alert" class="btn-primary" invisible="alert_count" data-hotkey="q" />
+                    <button name="action_create_alerts" type="object" string="Create Alert" class="btn-primary" invisible="not needs_alert" data-hotkey="q" />
                     <button name="action_view_alerts" type="object" string="View Alert" class="btn-secondary" invisible="not alert_count" />
                     <button name="action_rest" type="object" string="Process the Rest" class="btn-secondary" invisible="not has_rest" data-hotkey="w" />
                     <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x" />
