@@ -233,27 +233,26 @@ class TestAlongMrp(FailureCommon, QualityMrpCommon):
         self.assertEqual(new.pan_check_ids.origin_id, failed)
 
     def test_update_of_a_split_order(self):
-        """A part whose goods were on the way to the failure location while nothing failed there."""
-        order = self._asked("all", "product")
-        self._fail(order.pan_check_ids, 3)
-        rest = self._parts("split", order) - order
-        lines = rest.move_finished_ids.move_line_ids
-        self.assertEqual(lines.location_dest_id, self.stock)
-        lines.location_dest_id = self.rejected
-        self.env.flush_all()
+        """A part whose goods were on the way to the failure location, with the check of its plan or without any."""
         path = "pan_quality_mrp/migrations/19.0.1.4.0/post-migration.py"
         with file_open(path) as file:
             code = {}
             exec(compile(file.read(), path, "exec"), code)  # noqa: S102
-        code["migrate"](self.env.cr, "19.0.1.3.0")
-        self.env.invalidate_all()
-        self.assertEqual(lines.location_dest_id, self.stock)
-        self.assertEqual(
-            order.move_finished_ids.move_line_ids.filtered(
-                "pan_failed_check_id"
-            ).location_dest_id,
-            self.rejected,
-        )
+        for frequency in ("all", "random"):
+            order = self._asked(frequency, "product")
+            self._fail(order.pan_check_ids, 3)
+            rest = self._parts("split", order) - order
+            lines = rest.move_finished_ids.move_line_ids
+            self.assertEqual(lines.location_dest_id, self.stock)
+            lines.location_dest_id = self.rejected
+            if frequency == "random":
+                rest.pan_check_ids.sudo().unlink()
+            self.env.flush_all()
+            code["migrate"](self.env.cr, "19.0.1.3.0")
+            self.assertEqual(lines.location_dest_id, self.stock)
+            self._todo(rest).action_pass()
+            self._close(order | rest)
+            self._made(order.product_id, 10, 3)
 
     def test_team_in_an_engineering_change(self):
         """Only with Engineering Changes: the team of a step in a change stays, its checks get the usual one."""
