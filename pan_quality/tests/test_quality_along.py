@@ -283,6 +283,25 @@ class TestAlong(AlongCommon):
             self.assertEqual(backorder.pan_check_ids.lot_name, "B")
             self._refused(backorder)
 
+    def test_rest_of_dozens(self):
+        """Five pieces are good: five go, and not 0.42 of a dozen for ever."""
+        product = self._goods("none")
+        self.env["stock.quant"]._update_available_quantity(product, self.stock, 14)
+        dozen = self.env.ref("uom.product_uom_dozen")
+        picking = self._transfer(self.out, self.stock, self.customer, [(product, 24)])
+        picking.sudo().do_unreserve()
+        picking.sudo().move_ids.write({"product_uom": dozen.id, "product_uom_qty": 2})
+        picking.sudo().action_assign()
+        picking.sudo().move_line_ids.write({"product_uom_id": dozen.id, "quantity": 2})
+        self._by_hand(picking, product).action_fail()
+        self._rest(picking, good=5)
+        self.assertEqual(self._gone(product), 5)
+        rest = picking.backorder_ids.move_ids
+        self.assertEqual(
+            (rest.product_qty, sum(picking.move_ids.mapped("product_qty"))), (19, 5)
+        )
+        self._refused(picking.backorder_ids)
+
     def test_line_is_gone(self):
         """A check by hand on a line that is reserved again: it is about the goods on the new line."""
         product = self._goods("none")

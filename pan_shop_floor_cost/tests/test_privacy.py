@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import json
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from .common import LabourCommon
@@ -123,3 +123,31 @@ class TestPrivacy(LabourCommon):
         order.qty_producing = 5
         order.button_mark_done()
         self.assertAlmostEqual(self.order.move_finished_ids.value, 100)
+
+    def test_operator_of_another_company(self):
+        """Booking time for somebody they cannot see would show in the cost of the product what that person costs."""
+        other = self.env["res.company"].create({"name": "Other"})
+        self.env.user.company_ids |= other
+        dan = self.env["hr.employee"].create(
+            {"name": "Dan", "company_id": other.id, "hourly_cost": 77}
+        )
+        time = self._time(self.saw.with_user(self.operator), self.ann, 2, 3)
+        with self.assertRaisesRegex(ValidationError, "Choose an operator of"):
+            time.with_user(self.operator).pan_employee_id = dan
+        Time = self.env["mrp.workcenter.productivity"].with_user(self.operator)
+        with self.assertRaises(ValidationError) as refused:
+            Time.create(
+                {
+                    "workorder_id": self.saw.id,
+                    "workcenter_id": self.saw_center.id,
+                    "pan_employee_id": dan.id,
+                    "date_start": self.begin,
+                    "loss_id": self.env.ref("mrp.block_reason7").id,
+                }
+            )
+        self.assertNotIn("Dan", str(refused.exception))
+        self.assertEqual(self.saw.time_ids, time)
+        # Who has both companies may let Dan help out.
+        self.operator.company_ids |= other
+        time.with_user(self.operator).pan_employee_id = dan
+        self.assertEqual(time.pan_employee_id, dan)

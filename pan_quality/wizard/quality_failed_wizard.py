@@ -187,7 +187,8 @@ class PanQualityFailedLine(models.TransientModel):
             if unit.compare(left, 0) <= 0:
                 behind |= line
             elif unit.compare(line.quantity_product_uom, left) > 0:
-                line.quantity = unit._compute_quantity(left, line.product_uom_id)
+                line.move_id._pan_count_in_pieces()
+                line._pan_keep(left)
                 left = 0
             else:
                 left -= line.quantity_product_uom

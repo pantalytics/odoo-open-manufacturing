@@ -230,6 +230,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 48. **Who sees it is as in Odoo: officers of Employees.** The cost per hour is on no screen or RPC for others, and for them the cost report of an order is without the people. What is left
     is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
+    So whoever may book time can pick a colleague and see in the cost of the product what that person costs. That stays, also for somebody of a
+    sister company who helps out, but only who has that company themselves can book it.
 
 **What a check can have and do**
 55. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
@@ -314,7 +316,7 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     a split, a wave) takes the open and failed checks of it along, whatever the control point's frequency says there (`quality_along.py`). An open check moves when its goods have left altogether, else
     there is a new one beside it; a failed check stays where it was, with a new one on the other transfer that names it. A check that passed, was accepted, or does not have to pass is not asked again.
     A check about a lot is about that lot only, also when it was made by hand; while nothing is reserved the check waits on the transfer for it. An order that is split gives its open and failed checks to
-    each part. The backorder of an order that is closed gets none: what failed is in its failure location, and the backorder makes others.
+    each part. The backorder of an order that is closed gets none: what failed is in its failure location, and the backorder makes others (but see 104).
 93. What failed on a delivery or between two locations never left, so Return does not offer it: it is taken from the failure location by hand. What failed on a receipt came in, and can go back to the vendor.
     The quantity of a done order can be corrected after it is unlocked: what failed stays, the good ones take the difference, and fewer than failed is refused.
 98. A button of a check's dialog answers the check that was on the screen when it was clicked: the browser sends which one, and the server only shows what is there now when that is another. So a double click
@@ -327,6 +329,14 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 101. A measure in a worksheet is read as in the measure field of a check: a point and a comma are both the decimal sign, and there is no sign for thousands.
 102. An update of `pan_quality` or `pan_quality_mrp` alone stops before it changes anything, with the command that works, and Upgrade in Apps takes the rest along, as in 97. The few lines are in `pan_quality` too,
     as it does not need `pan_plm`.
+103. **A team of one company looks after nothing of another.** When a shared team gets a company, the control points, checks and alerts other companies have at it go to the usual team there, results too: the team
+    is no part of a result, and Odoo refuses what is of two companies. A control point in an engineering change that is not applied keeps it (100), and its new checks get the usual team.
+104. **An order that is split sends elsewhere per part.** The goods go back to where they were planned, the order is split, and what was said is worked out again: 8 of 10 failed and 5 are left here, then all 5 go
+    to the failure location, and the other part has a check where somebody says which 3. The first check keeps saying 8, as that is what was seen. When an order closes with a backorder and more failed than it
+    made, or all of it failed, the backorder has a check too. A lot is not known yet on a new part, so its check is about the product.
+105. **Orders that are merged give their open and failed checks to the new one**, as in 92: an open check moves, a failed one stays with the cancelled order and names the new one. Every one goes, also when two
+    orders had the same question by hand. Transfers cannot be merged in Community; merging batches leaves every transfer as it is.
+106. When fewer are good than are on a line in dozens, line and move are counted in pieces from there on, as in 57: 5 good ones go and 19 are on the backorder.
 
 ## Not built
 

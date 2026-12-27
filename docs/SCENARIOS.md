@@ -67,6 +67,8 @@ leaves over it. The last column says how each was run:
 | Q54 | Receiver | Fills in a worksheet on a phone, with 10.5 in Dutch or 10,5 in English | The whole question and its limits can be read, and both are 10.5 | must | unit, browser Q54 |
 | Q55 | Receiver | Sees what failed on a phone and types how many are good | Check, product, Good Quantity and Open are there, and the good ones go on | must | browser Q55 |
 | Q57 | Administrator | Updates only `pan_quality`, on the command line or in Apps | On the command line it stops before anything changes, with the command that works; Apps takes the others along | must | unit; hand: updates of a database with the old version |
+| Q58 | Quality manager | Gives the shared team to one company while another one uses it | What the other company has at it goes to its own usual team; its receipts and orders go on, and Check Again works | must | unit; hand: an update of a database with the old version |
+| Q59 | Shipper | Two dozen, five pieces are good, processes the rest | Five are delivered and 19 are on the backorder with a check | must | unit |
 
 ## Quality in manufacturing
 
@@ -81,6 +83,9 @@ leaves over it. The last column says how each was run:
 | M07 | Production | Makes a check from the manufacturing order or the work order | It is on that one, and has to be done before it is finished; on the tablet it is a step. The control points on demand of its operation can be chosen | must | unit, browser M07 |
 | M08 | Production | Splits an order with an open or failed check | Every part has the check, a step at the same work order | must | unit |
 | M09 | Production | Corrects the quantity of a done order of which 3 failed, from 10 to 9, or by the dozen | 6 good and 3 rejected; fewer than 3 is refused. In the form and over RPC, with lots and serial numbers | must | unit |
+| M10 | Production | Splits an order, merges two, or makes a backorder, while a check is open or failed | No part closes without a check: for every frequency and by hand, per order, product, lot and step, with and without a failure location | must | unit, every combination |
+| M11 | Production | The same after 3, 8 or all 10 of 10 failed and go to the failure location | As many are there as was said, all others are in stock | must | unit, every combination |
+| M12 | Manager | Corrects the quantity of a done order of which a part failed, also one that was split, merged or a backorder | What failed stays and the good ones take the difference; fewer than failed is refused | must | unit; hand: units, dozens, lots, serial numbers, two failure locations, a by-product, after an unbuild |
 
 ## The shop floor
 
@@ -108,7 +113,7 @@ leaves over it. The last column says how each was run:
 | F21 | Planner | Assigns somebody who is not allowed at the work center, or changes the work center after it | Refused with the name; taken off with a note on the order | must | unit, browser F27 |
 | F22 | Owner | Counts what people cost at a work center | In the cost report, the value of the product and the labour entry, once; two people at once count twice and the machine once | must | unit, random, browser F22 |
 | F23 | Owner | Gives somebody a raise, or corrects time after an order was closed | The closed order keeps its cost per hour; the report follows the corrected time | must | unit, random |
-| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo | must | unit, browser F22 |
+| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo. Time for somebody of a company they do not have is refused | must | unit, browser F22 |
 | F25 | Operator | Types a wrong serial number and takes it off | It can be used for the piece it belongs to | must | unit, random |
 | F26 | Operator | Everything is done, then a step is asked again or a serial number taken off | The order does not close before it is right | must | unit, random |
 | F27 | Planner | Assigns people from the work order, its list, and the order | On the tablet it is on top under My Work for them, over all work centers; somebody else can still take it | must | unit, random, browser F27 |

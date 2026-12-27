@@ -128,7 +128,10 @@ class MrpProduction(models.Model):
 
     def _action_cancel(self):
         res = super()._action_cancel()
-        cancelled = self.filtered(lambda p: p.state == "cancel").sudo()
+        merging = self.env.context.get("pan_merging") or []
+        cancelled = self.filtered(
+            lambda p: p.state == "cancel" and p.id not in merging
+        ).sudo()
         cancelled.pan_check_ids.filtered(lambda c: c.state == "none").unlink()
         return res
 
@@ -165,6 +168,9 @@ class MrpProduction(models.Model):
 
     def _split_productions(self, *args, **kwargs):
         """An order that is split before it was made: what is asked of it is asked of each part."""
+        checks = self.sudo().pan_check_ids
+        # Odoo copies the lines, and what goes elsewhere is worked out per part.
+        checks._sent_lines()._pan_take_back()
         orders = super()._split_productions(*args, **kwargs)
         old = self.browse()
         for order in orders:
@@ -172,16 +178,40 @@ class MrpProduction(models.Model):
                 old = order
             else:
                 order._pan_take_checks(old)
+        checks._send_to_failure_location()
         return orders
 
+    def action_merge(self):
+        """What nobody looked at yet, or what failed, is in the new order."""
+        merging = self.with_context(pan_merging=self.ids)
+        action = super(MrpProduction, merging).action_merge()
+        order = self.browse(action["res_id"])
+        for old in self:
+            order._pan_take_checks(old)
+        checks = self.sudo().pan_check_ids
+        checks.filtered(lambda c: c.state == "none").unlink()
+        return action
+
     def _pan_goes_along(self, check):
-        """What failed went to its failure location, and a backorder makes others."""
-        return check.is_blocking
+        """When it closes with a backorder, what failed goes to its failure location now and the backorder makes others.
+        Unless more failed than is made now, or all of it: the rest is what the backorder is about."""
+        closing = self.id in (self.env.context.get("mo_ids_to_backorder") or [])
+        if closing and check.failure_location_id and check.failed_qty:
+            failed = check.failed_lots or {None: check.failed_qty}
+            there = check._failed_from()
+            there[None] = sum(there.values())
+            unit = check._failed_product().uom_id
+            if all(unit.compare(q, there.get(n, 0)) <= 0 for n, q in failed.items()):
+                return False
+        return super()._pan_goes_along(check)
+
+    def _pan_still_has(self, check):
+        return self.state != "cancel"
 
     def _pan_has_goods(self, check, old):
-        return not check.lot_name or check.lot_name in self._pan_lot_names(
-            check.product_id
-        )
+        """Without a lot yet, nobody knows which ones these are."""
+        names = self._pan_lot_names(check.product_id)
+        return not check.lot_name or not names or check.lot_name in names
 
     def _pan_has_operation(self, point):
         return bool(point.operation_id & self.workorder_ids.operation_id)
@@ -191,8 +221,10 @@ class MrpProduction(models.Model):
         same = self.workorder_ids.filtered(
             lambda w: w.operation_id == old.operation_id and w.name == old.name
         )
+        names = self._pan_lot_names(check.product_id)
         return {
             **super()._pan_along_values(check),
+            "lot_name": check.lot_name if check.lot_name in names else False,
             "workorder_id": same[:1].id if old else False,
         }
 
