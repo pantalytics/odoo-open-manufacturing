@@ -385,6 +385,10 @@ class Run(Factory):
         if abs(left) > 0.02 * closed:
             same("work in progress", left, 0)
 
+    def note(self, person, kind, what):
+        op = {"kind": kind, "at": self.now}
+        self.log.append((self.now - BEGIN, person, op, "ok", what))
+
     def office(self):
         """A planner cancels an order, or puts a time right."""
         waits = {op["workorder"] for tablet in self.tablets for op in tablet.queue}
@@ -395,15 +399,7 @@ class Run(Factory):
                 record.action_cancel()
                 self.model.cancel(order, self.now)
                 self.env.invalidate_all()
-                self.log.append(
-                    (
-                        self.now - BEGIN,
-                        0,
-                        {"kind": "cancel", "at": self.now},
-                        "ok",
-                        order.name,
-                    )
-                )
+                self.note(0, "cancel", order.name)
             return
         for job in order.jobs:
             for person, times in job.times.items():
@@ -420,15 +416,7 @@ class Run(Factory):
                 )
                 rows.date_end = times[0][1]
                 self.env.invalidate_all()
-                self.log.append(
-                    (
-                        self.now - BEGIN,
-                        person,
-                        {"kind": "correct", "at": self.now},
-                        "ok",
-                        job.id,
-                    )
-                )
+                self.note(person, "correct", job.id)
                 return
 
     def go(self):
