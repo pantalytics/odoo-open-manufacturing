@@ -149,10 +149,42 @@ class TestConfirmed(MaintenanceCase):
             late = self._blocked(8, 9, stage_id=self.new.id)
             late.stage_id = self.busy
             self.assertEqual(self._hours(late), (10, 11))
+            self.assertIn("The planned time was over", late.message_ids[0].body)
+            self.assertNotIn("not free", "".join(late.message_ids.mapped("body")))
             self.assertEqual(self._hours(self._blocked(8, 9)), (8, 9))
             busy = self._blocked(9.5, 10.5, stage_id=self.new.id)
             busy.stage_id = self.busy
             self.assertEqual(self._hours(busy), (9.5, 10.5))
+
+    def test_reopened_too_late(self):
+        """Preventive maintenance that was cancelled and comes back after its time is planned from now, as long as it was."""
+        with freeze_time("2035-01-01 10:25:00"):
+            request = self._blocked(11, 11.75)
+            request.archive_equipment_request()
+        with freeze_time("2035-01-01 14:35:00"):
+            request.reset_equipment_request()
+            self.assertFalse(request.pan_leave_id)
+            request.stage_id = self.busy
+            leave = request.pan_leave_id
+            self.assertEqual(leave.date_from, MONDAY + timedelta(hours=14, minutes=35))
+            self.assertEqual(leave.date_to - leave.date_from, timedelta(minutes=45))
+
+    def test_moved_twice(self):
+        """Two hours over the night stay two hours."""
+        with freeze_time("2035-01-01 14:25:00"):
+            request = self._blocked(15, 17)
+            self._blocked(15, 16, pan_workcenter_id=self.saw_2.id)
+            request.write(
+                {
+                    "schedule_date": MONDAY + timedelta(hours=16),
+                    "schedule_end": MONDAY + timedelta(hours=33),
+                }
+            )
+            self.assertEqual(self._hours(request), (16, 33))
+            request.schedule_date = False
+            self.assertEqual(
+                request.schedule_end - request.schedule_date, timedelta(hours=2)
+            )
 
     def test_no_working_hours(self):
         self.saw.resource_calendar_id = False

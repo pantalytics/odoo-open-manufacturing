@@ -120,7 +120,10 @@ class TestDowntime(MaintenanceCase):
             self.assertEqual(self._down(), [(8, 10)])
         with freeze_time("2035-01-03 09:00:00"):
             request.stage_id = self.done
-            self.assertEqual(self._down(), [(8, 10)], "noted two days later")
+            self.assertEqual(self._down(), [(8, 57)], "down until it was finished")
+            self.assertEqual(self.saw.blocked_time, 8 + 8 + 1)
+            request.schedule_end = MONDAY + timedelta(hours=10)
+            self.assertEqual(self._down(), [(8, 10)], "corrected: noted too late")
 
     def test_never_confirmed(self):
         """From new to repaired in one go: it was broken all the same."""
@@ -151,7 +154,85 @@ class TestDowntime(MaintenanceCase):
             Request._pan_cron_downtime()
             self.assertEqual(self._down(), [(8, 10)])
             request.stage_id = self.done
+            self.assertEqual(self._down(), [(8, 17)])
+
+    def test_noted_afterwards(self):
+        """At 10:25: the saw was down from 9:00 to 9:45."""
+        for steps in ((self.busy, self.done), (self.done,)):
+            with freeze_time("2035-01-01 10:25:30"):
+                request = self._broken(9, 9.75, stage_id=self.new.id)
+                self.assertFalse(self._down())
+                messages = request.message_ids
+                for stage in steps:
+                    self.env.invalidate_all()
+                    request.stage_id = stage
+                    self.assertEqual(self._down(), [(9, 9.75)])
+                self.assertEqual(request.pan_downtime_ids.duration, 45)
+                self.assertEqual(
+                    (request.schedule_date, request.schedule_end),
+                    (
+                        MONDAY + timedelta(hours=9),
+                        MONDAY + timedelta(hours=9, minutes=45),
+                    ),
+                )
+                bodies = "".join((request.message_ids - messages).mapped("body"))
+                self.assertNotIn("first free moment", bodies)
+                self.assertNotIn("planned from now", bodies)
+                request.unlink()
+
+    def test_planned_and_confirmed_too_late(self):
+        """Broken at 9:10, an hour was thought to do, confirmed at 10:25 and finished at 10:50."""
+        with freeze_time("2035-01-01 09:05:00"):
+            request = self._broken(9 + 1 / 6, 10 + 1 / 6, stage_id=self.new.id)
+        with freeze_time("2035-01-01 10:25:00"):
+            request.stage_id = self.busy
+            self.assertEqual(request.pan_downtime_ids.duration, 60)
+        with freeze_time("2035-01-01 10:50:00"):
+            request.stage_id = self.done
+            self.assertEqual(request.pan_downtime_ids.duration, 100)
+
+    def test_cancelled_and_reopened(self):
+        """Reopened it is a new request; confirmed again the breakdown is when it was."""
+        with freeze_time("2035-01-01 10:25:00"):
+            request = self._broken(9, 9.75)
+            request.archive_equipment_request()
+            self.assertFalse(self._down())
+            request.reset_equipment_request()
+            self.assertFalse(self._down())
+            request.stage_id = self.busy
+            self.assertEqual(self._down(), [(9, 9.75)])
+
+    def test_reopened_after_it_was_finished(self):
+        with freeze_time("2035-01-01 08:30:00"):
+            request = self._broken()
+        with freeze_time("2035-01-01 10:25:00"):
+            request.stage_id = self.done
+            self.assertEqual(request.pan_downtime_ids.duration, 145)
+            request.reset_equipment_request()
+            self.assertFalse(self._down())
+            request.stage_id = self.busy
             self.assertEqual(self._down(), [(8, 10)])
+        with freeze_time("2035-01-01 11:40:00"):
+            request.stage_id = self.done
+            self.assertEqual(request.pan_downtime_ids.duration, 220)
+
+    def test_date_cleared(self):
+        """Not as it was after all: planned again, and down from then."""
+        with freeze_time("2035-01-01 10:25:00"):
+            request = self._broken(9, 9.75)
+            request.schedule_date = False
+            self.assertEqual(
+                (request.schedule_date, request.schedule_end),
+                (
+                    MONDAY + timedelta(hours=10, minutes=25),
+                    MONDAY + timedelta(hours=11, minutes=10),
+                ),
+            )
+            self.assertEqual(request.pan_downtime_ids.duration, 45)
+            self.assertIn("first free moment", request.message_ids[0].body)
+        with freeze_time("2035-01-01 10:40:00"):
+            request.stage_id = self.done
+            self.assertEqual(request.pan_downtime_ids.duration, 15)
 
     def test_blocked_by_hand_first(self):
         """Still blocked: all of it is counted there. Unblocked: the rest is the request's."""

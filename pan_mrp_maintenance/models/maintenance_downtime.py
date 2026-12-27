@@ -15,9 +15,21 @@ class MaintenanceRequest(models.Model):
     _inherit = "maintenance.request"
 
     pan_done_date = fields.Datetime("Finished At", copy=False, readonly=True)
+    pan_time_over = fields.Boolean(
+        "Time Was Over", copy=False, readonly=True, help="When it was given."
+    )
     pan_downtime_ids = fields.One2many(
         "mrp.workcenter.productivity", "pan_maintenance_id", "Downtime", readonly=True
     )
+
+    def _pan_note_over(self):
+        """A time that is over when somebody gives it is what happened. Any other is a plan, and ends when it is finished."""
+        now = fields.Datetime.now()
+        for request in self.sudo():
+            end = request.schedule_date and request.schedule_end
+            over = bool(end and end <= now)
+            if request.pan_time_over != over:
+                request.pan_time_over = over
 
     def _pan_note_done(self):
         """When it was finished: Odoo keeps only the day."""
@@ -85,9 +97,9 @@ class MaintenanceRequest(models.Model):
                 for time in by_hand
             )
             for request in requests:
-                end = min(
-                    request.schedule_end, request.pan_done_date or request.schedule_end
-                )
+                end = request.schedule_end
+                if request.pan_done_date and not request.pan_time_over:
+                    end = request.pan_done_date
                 down = Intervals([(request.schedule_date, end, center)])
                 lines = booked.filtered(
                     lambda t, request=request: t.pan_maintenance_id == request

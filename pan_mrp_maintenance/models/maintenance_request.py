@@ -146,6 +146,7 @@ class MaintenanceRequest(models.Model):
         # Of the repeat of a request somebody decided already that it blocks: any technician can finish the one before it.
         if self.env.context.get("pan_repeat") is not OURS:
             requests._pan_check_block()
+        requests._pan_note_over()
         requests._pan_note_done()
         requests._pan_plan_time_off()
         requests._pan_book_downtime(requests.sudo().pan_workcenter_id)
@@ -162,7 +163,10 @@ class MaintenanceRequest(models.Model):
         if follow:
             if "stage_id" in vals:
                 self._pan_note_done()
-            self._pan_plan_time_off({"schedule_date", "schedule_end"} & vals.keys())
+            chosen = {"schedule_date", "schedule_end"} & vals.keys()
+            if chosen:
+                self._pan_note_over()
+            self._pan_plan_time_off(chosen)
             self._pan_book_downtime(centers | self.sudo().pan_workcenter_id)
         return result
 
@@ -259,19 +263,32 @@ class MaintenanceRequest(models.Model):
                 )
 
     def _pan_find_time(self, chosen):
-        """At the planned time, or the first free moment after it. What began already stays: it is what happened."""
+        """At the planned time, or the first free moment after it. What began already stays: it is what happened. Of
+        preventive maintenance whose time went by before it was confirmed nothing happened: that is planned from now."""
         now = fields.Datetime.now()
         leave, center = self.pan_leave_id, self.pan_workcenter_id
         planned, end = self.schedule_date, self.schedule_end
-        if planned and end and planned < end:
-            length = end - planned
-        else:
-            length = timedelta(hours=1)
-            end = planned and planned + length
-        start = planned
-        if not planned or (not chosen and not leave and end <= now):
+        if planned and (not end or end <= planned):
+            end = planned + timedelta(hours=1)
+        start, why = planned, False
+        missed = (
+            planned
+            and end <= now
+            and not chosen
+            and not leave
+            and self.maintenance_type != "corrective"
+        )
+        if not planned or missed:
             center._pan_lock()
+            length = self._pan_length(
+                planned or leave.date_from, end if planned else leave.date_to
+            )
             start, end = self._pan_first_free(now.replace(second=0), length)
+            why = (
+                self.env._("The planned time was over: planned from now.")
+                if missed
+                else self.env._("Planned at the first free moment.")
+            )
         elif planned > now and (leave.resource_id, leave.date_from, leave.date_to) != (
             center.resource_id,
             planned,
@@ -279,20 +296,33 @@ class MaintenanceRequest(models.Model):
         ):
             center._pan_lock()
             if self._pan_taken(planned, end):
-                start, end = self._pan_first_free(planned, length)
-        if (start, end) == (self.schedule_date, self.schedule_end):
-            return
-        self.with_context(pan_planned=OURS).write(
-            {"schedule_date": start, "schedule_end": end}
-        )
-        if planned and start != planned:
-            self._message_log(
-                body=self.env._(
+                start, end = self._pan_first_free(
+                    planned, self._pan_length(planned, end)
+                )
+                why = self.env._(
                     "%(center)s was not free at %(date)s: planned at the first free moment.",
                     center=center.name,
                     date=format_datetime(self.env, planned, dt_format="short"),
                 )
+        if (start, end) != (self.schedule_date, self.schedule_end):
+            self.with_context(pan_planned=OURS).write(
+                {"schedule_date": start, "schedule_end": end}
             )
+        if why:
+            self._message_log(body=why)
+
+    def _pan_length(self, start, end):
+        """How long it takes. Over a night only the working hours: that is how it was planned, or it would get longer
+        each time it is moved."""
+        if not start or not end:
+            return timedelta(hours=1)
+        length = end - start
+        if start.date() != end.date():
+            center = self.pan_workcenter_id
+            days = center._get_work_days_data_batch(start, end, compute_leaves=False)
+            hours = days[center.id]["hours"]
+            length = timedelta(minutes=round(hours * 60)) or length
+        return length
 
     def _pan_taken(self, start, end):
         """What is planned at the work center in this time: work orders, time off, other maintenance that blocks it."""

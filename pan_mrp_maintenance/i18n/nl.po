@@ -275,3 +275,25 @@ msgstr "Werkplek effectiviteitslog"
 #: model:ir.model,name:pan_mrp_maintenance.model_mrp_workcenter_productivity_loss
 msgid "Workcenter Productivity Losses"
 msgstr "Werkplek productiviteitsverliezen"
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+msgid "Planned at the first free moment."
+msgstr "Gepland op het eerste vrije moment."
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+msgid "The planned time was over: planned from now."
+msgstr "De geplande tijd was voorbij: gepland vanaf nu."
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_time_over
+msgid "Time Was Over"
+msgstr "Tijd was voorbij"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,help:pan_mrp_maintenance.field_maintenance_request__pan_time_over
+msgid "When it was given."
+msgstr "Toen die werd opgegeven."

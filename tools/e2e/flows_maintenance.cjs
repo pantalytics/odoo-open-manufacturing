@@ -10,12 +10,25 @@ module.exports = async ({f, shot, check}) => {
     const {page} = desk;
     const field = (name) => page.locator(`.o_field_widget[name=${name}]`).first();
     const pick = async (name, text) => {
+        if (page.viewportSize().width < 768) {
+            await field(name).locator("input").click();
+            await desk.dialog().locator(".o_kanban_record", {hasText: text}).first().click();
+            return desk.settle();
+        }
         await field(name).locator("input").fill(text);
         await page.locator(".o-autocomplete--dropdown-item", {hasText: text}).first().click();
     };
     const save = async () => {
         await page.click(".o_form_button_save");
         await desk.settle();
+    };
+    const stage = async (name) => {
+        const button = page.locator(".o_statusbar_status button", {hasText: name});
+        if (!(await button.first().isVisible())) {
+            await page.locator(".o_statusbar_status .dropdown-toggle").locator("visible=true").first().click();
+        }
+        await page.locator(".o_statusbar_status button, .o-dropdown-item", {hasText: name}).locator("visible=true").first().click();
+        await desk.settle(500);
     };
     const blade = await s.create("maintenance.equipment", {name: `Blade ${RUN}`, effective_date: "2026-01-01"});
 
@@ -95,14 +108,6 @@ module.exports = async ({f, shot, check}) => {
         await pick("pan_workcenter_id", `Lathe ${RUN}`);
         await field("pan_block_workcenter").locator("input").check();
         await save();
-        const stage = async (name) => {
-            const button = page.locator(".o_statusbar_status button", {hasText: name});
-            if (!(await button.first().isVisible())) {
-                await page.locator(".o_statusbar_status .dropdown-toggle").first().click();
-            }
-            await page.locator(".o_statusbar_status button, .o-dropdown-item", {hasText: name}).locator("visible=true").first().click();
-            await desk.settle(500);
-        };
         const [request] = await s.call("maintenance.request", "search", [[["name", "=", `Broken ${RUN}`]]]);
         const read = async (name) => s.get("maintenance.request", request, name);
         const free = await read("pan_leave_id");
@@ -118,6 +123,55 @@ module.exports = async ({f, shot, check}) => {
         await shot(page, "oee");
         const [one] = downtime;
         return (!free && held[0] && held[1] && downtime.length === 1 && one.loss_id[1] === "Equipment Failure" && one.date_end <= hours(0.01)) || {free, held, downtime};
+    });
+
+    await check("T12", "a breakdown noted afterwards keeps its time, also on a phone", async () => {
+        const said = [];
+        for (const size of [SIZES.desk, SIZES.phone]) {
+            const name = `Noted ${size.width} ${RUN}`;
+            const drill = await s.create("mrp.workcenter", {name: `Drill ${size.width} ${RUN}`});
+            await page.setViewportSize(size);
+            await desk.go("odoo/action-maintenance.hr_equipment_request_action/new");
+            await field("name").locator("input, textarea").first().fill(name);
+            await pick("pan_workcenter_id", `Drill ${size.width} ${RUN}`);
+            await field("pan_block_workcenter").locator("input").check();
+            // The last working day on which 9:45 is over.
+            const day = await page.evaluate(() => {
+                const at = new Date();
+                at.setMinutes(at.getMinutes() - 9 * 60 - 46);
+                while ([0, 6].includes(at.getDay())) {
+                    at.setDate(at.getDate() - 1);
+                }
+                return [at.getMonth() + 1, at.getDate(), at.getFullYear()].map((n) => String(n).padStart(2, "0")).join("/");
+            });
+            const typed = async (which, time) => {
+                await page.locator(`[data-field=${which}]`).first().click();
+                const input = page.locator(`input[data-field=${which}]`).first();
+                await input.fill(`${day} ${time}`);
+                await input.press("Tab");
+            };
+            await typed("schedule_date", "09:00:00");
+            await typed("schedule_end", "09:45:00");
+            await save();
+            const [request] = await s.call("maintenance.request", "search", [[["name", "=", name]]]);
+            const times = async () => (await s.call("maintenance.request", "read", [[request], ["schedule_date", "schedule_end"]]))[0];
+            const before = await times();
+            await stage("In Progress");
+            await shot(page, `noted-in-progress-${size.width}`);
+            await stage("Repaired");
+            await shot(page, `noted-repaired-${size.width}`);
+            const after = await times();
+            const lines = await s.call("mrp.workcenter.productivity", "search_read", [[["workcenter_id", "=", drill]], ["loss_id", "date_start", "date_end"]]);
+            const [one] = lines;
+            const minutes = (new Date(before.schedule_end) - new Date(before.schedule_date)) / 60e3;
+            const kept = JSON.stringify(before) === JSON.stringify(after);
+            const booked = lines.length === 1 && one.loss_id[1] === "Equipment Failure" && one.date_start === before.schedule_date && one.date_end === before.schedule_end;
+            if (minutes !== 45 || !kept || !booked) {
+                said.push({size, before, after, lines});
+            }
+        }
+        await page.setViewportSize(SIZES.desk);
+        return said.length === 0 || said;
     });
 
     await check("T04", "a request from an order", async () => {

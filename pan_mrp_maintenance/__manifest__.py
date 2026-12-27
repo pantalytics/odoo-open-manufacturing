@@ -3,7 +3,7 @@
 {
     "name": "Open Maintenance for Manufacturing",
     "summary": "Equipment and maintenance of work centers, and planning around it",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",
