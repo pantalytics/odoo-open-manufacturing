@@ -324,6 +324,17 @@ class TestApply(PlmCommon):
         self.engineer.active = False
         self.assertEqual(self._told(change), self.approver)
 
+    def test_archived(self):
+        change = self._change()
+        change.stage_id = self.ready
+        change.action_archive()
+        with self.assertRaisesRegex(UserError, "archived"):
+            change.action_apply()
+        self.assertTrue(self.bom.active)
+        change.action_unarchive()
+        change.action_apply()
+        self.assertEqual(change.state, "done")
+
     def test_archived_and_scheduled(self):
         change = self._scheduled()
         for archive in (change.action_archive, change.sudo().action_archive):

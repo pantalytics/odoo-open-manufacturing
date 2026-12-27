@@ -220,6 +220,21 @@ class TestApproval(PlmCommon):
         change.stage_id = self.review
         self.assertEqual(change.activity_ids.user_id, self.approver)
 
+    def test_one_answered_and_one_not(self):
+        """Read at once, right after something changed: as the planned action does."""
+        self._role(self.new, self.manager, name="First")
+        self._role(self.new, self.approver, name="Second")
+        change = self._change()
+        self._answer(change, self.approver)
+        self.assertEqual(change.approval_ids.mapped("state"), ["open", "approved"])
+        self._line(change.new_bom_id, self.wood).product_qty = 5
+        self._answer(change, self.approver)
+        self.env.flush_all()
+        approvals = change.sudo().approval_ids
+        # What changed is still to be written: that empties what is known of everything else.
+        change.sudo().state = "scheduled"
+        self.assertEqual(approvals.mapped("state"), ["open", "approved"])
+
     def test_archived(self):
         change = self._change()
         change.stage_id = self.review

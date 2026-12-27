@@ -155,6 +155,12 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     stops nothing, so the change does not say Rejected; the overview still has it.
 90. What a part of a version is a copy of is only written by a change. From outside it is left out of what is made and refused when written, and of two parts that say they are the same one the second is shown as added.
 91. What another module of ours adds to an operation and is in its planning or cost counts too: how many employees it takes, and of a quality step its team, responsible, notes and operation types.
+92. The dialog of Up to Date is a table that its user can fill over RPC. What it takes over is worked out again when it is confirmed: other lines than there is something to choose about are refused.
+93. A quality step of an operation that this change took out is not taken over, as without an operation it would be a check on every order. It is named in the history under what is undone, and in what changed.
+94. The files of an old version, and of an applied or scheduled change, stay for everybody, also with the bin in the messages: Odoo deletes there with all rights, so the check is on who asked.
+95. **Our modules are updated together.** Odoo updates what needs a module, not what that needs in its turn, and Quality in engineering changes needs both sides new. Upgrade in Apps takes the other side along.
+    An update of `pan_plm` alone on the command line stops before it changes anything, with the command that works. The script at the end of an update leaves alone what was made or filled in since, so it can
+    follow an update that stopped halfway.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.

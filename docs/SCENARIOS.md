@@ -189,6 +189,11 @@ leaves over it. The last column says how each was run:
 | E34 | Engineer | Archives a scheduled change | Refused: cancel it first | must | unit |
 | E35 | Engineer | A scheduled change without a responsible cannot be applied | Somebody who can do something about it gets the activity | must | unit |
 | E36 | Engineer | Takes over from the current version that a step became a Worksheet | The type comes with its questions, limits come together | | unit |
+| E37 | Engineer | Sends other lines to the dialog of Up to Date than it shows | Refused, nothing is written | must | unit |
+| E38 | Engineer | Takes over a step of a colleague, of an operation that this change took out | No step without an operation; the history says what is undone | must | unit |
+| E39 | Manufacturing manager | Deletes a file of an old version or of an applied or scheduled change with the bin in the messages | Refused; of a change in progress it goes | must | unit, over HTTP |
+| E40 | Engineer | Applies an archived change | Refused, also without a date | must | unit |
+| E41 | Administrator | Updates a database with open, scheduled and applied changes: in Apps with Upgrade on Quality or on Engineering Changes, on the command line, or after an update that stopped halfway | The same result each way: no change says Changed Meanwhile by itself, approvals count, planned changes are applied, files and Applied By are filled in. `-u pan_plm` alone is refused with the right command | must | unit; hand: a database of 58e10d3 with data, six ways |
 
 ## Reporting
 

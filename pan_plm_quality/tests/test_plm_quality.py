@@ -255,6 +255,77 @@ class TestPlmQuality(PlmCommon):
         self.assertEqual(steps.mapped("title"), ["Read", "Length", "Photo"])
         self.assertEqual(steps.operation_id.bom_id, change.new_bom_id)
 
+    def test_a_step_of_an_operation_that_is_gone(self):
+        """This change took the operation out: a step of a colleague has no place in it, and none on every order."""
+        change = self._change()
+        new = change.new_bom_id
+        drill = self.bom.operation_ids[1]
+        cut, archived = new.operation_ids
+        cut.with_user(self.engineer).unlink()
+        archived.with_user(self.engineer).active = False
+        points = self.env["pan.quality.point"].with_context(active_test=False)
+        points.create(
+            [
+                {
+                    "title": f"Photo {operation.name}",
+                    "operation_id": operation.id,
+                    "test_type": "picture",
+                }
+                for operation in (self.cut, drill)
+            ]
+        )
+        self.length.tolerance_max = 12
+        before = points.search([])
+        wizard = self.env["pan.plm.update.wizard"].browse(
+            change.action_up_to_date()["res_id"]
+        )
+        self.assertEqual(
+            set(wizard.line_ids.mapped("name")), {"Photo Cut", "Photo Drill", "Length"}
+        )
+        wizard.with_user(self.engineer).action_theirs()
+        self.assertEqual(points.search([]), before, "no step without an operation")
+        self.assertFalse(change.has_conflict)
+        self.assertLessEqual(
+            {("step", "remove", "Photo Cut", ""), ("step", "remove", "Length", "")},
+            self._rows(change.line_ids),
+        )
+        said = str(change.message_ids[:3].mapped("body"))
+        self.assertIn("Photo Cut", said)
+        self.assertIn("Photo Drill", said)
+
+    def test_an_operation_of_a_colleague_that_was_archived_here(self):
+        change = self._change()
+        new = change.new_bom_id
+        new.operation_ids[1].with_user(self.engineer).active = False
+        drill = self.bom.operation_ids[1]
+        drill.time_cycle_manual = 20
+        photo = {"title": "Photo", "operation_id": drill.id, "test_type": "picture"}
+        self.env["pan.quality.point"].create(photo)
+        wizard = self.env["pan.plm.update.wizard"].browse(
+            change.action_up_to_date()["res_id"]
+        )
+        wizard.with_user(self.engineer).action_theirs()
+        self.assertEqual(self._rows(change.line_ids), set())
+        self.assertFalse(change.has_conflict)
+        self.assertEqual(new.operation_ids.mapped("name"), ["Cut", "Drill"])
+        self.assertEqual(new.operation_ids[1].pan_point_ids.title, "Photo")
+
+    def test_an_operation_a_colleague_took_out(self):
+        """Its steps went with it, here and there."""
+        change = self._change()
+        self.cut.unlink()
+        self._update(change)
+        self.assertEqual(
+            change.new_bom_id.operation_ids.mapped("name"), ["Cut", "Drill"]
+        )
+        self.assertEqual(self._steps(change).mapped("title"), ["Read", "Length"])
+        self.bom.operation_ids.unlink()
+        wizard = self.env["pan.plm.update.wizard"].browse(
+            change.action_up_to_date()["res_id"]
+        )
+        wizard.with_user(self.engineer).action_theirs()
+        self.assertFalse(change.has_conflict)
+
     def _orders_and_a_new_version(self, count):
         orders = self.env["mrp.production"]
         for _number in range(count):

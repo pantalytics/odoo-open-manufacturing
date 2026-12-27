@@ -50,17 +50,20 @@ class PanPlmUpdateWizard(models.TransientModel):
             raise UserError(self.env._("Choose on every line."))
         change._take_row()
         change._refuse_unless("progress", "scheduled")
-        if change._current_state() != self.seen:
+        # The lines are a table that anybody who may open this can fill: only what there is to choose counts.
+        uses = {
+            (line.kind, line.key, line.field_name or ""): line.use
+            for line in self.line_ids
+        }
+        asked = {
+            (row["kind"], key, row["field_name"] or "")
+            for key, row, _mine in change._undone()
+        }
+        if change._current_state() != self.seen or uses.keys() != asked:
             raise UserError(
                 self.env._("It was changed since you opened it. Look at it again.")
             )
-        change._bring_up_to_date(
-            {
-                (line.kind, line.key, line.field_name or "")
-                for line in self.line_ids
-                if line.use == "theirs"
-            }
-        )
+        change._bring_up_to_date({one for one, use in uses.items() if use == "theirs"})
         return {"type": "ir.actions.act_window_close"}
 
     def action_mine(self):

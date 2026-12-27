@@ -96,6 +96,38 @@ class TestForged(PlmCommon):
         answer = Change.with_context(**context).onchange({}, [], spec)
         self.assertEqual(answer["value"]["state"], "draft")
 
+    def test_lines_of_the_dialog(self):
+        """What is in the dialog of Up to Date is what there is to choose, whatever is written in it."""
+        self._role(self.new, self.approver)
+        change = self._change()
+        new = change.new_bom_id
+        Wizard = self.env["pan.plm.update.wizard"].with_user(self.engineer)
+        forged = {"kind": "bom", "key": "bom", "field_name": "active", "use": "theirs"}
+        wizard = Wizard.create(
+            {
+                "change_id": change.id,
+                "seen": change._current_state(),
+                "line_ids": [(0, 0, forged)],
+            }
+        )
+        with self.assertRaises(UserError):
+            wizard.action_confirm()
+        self._line(self.bom, self.wood).product_qty = 6
+        wizard = Wizard.browse(change.action_up_to_date()["res_id"])
+        for vals in (
+            {"line_ids": [(0, 0, forged)]},
+            {"line_ids": [(1, wizard.line_ids.id, forged)]},
+            {"line_ids": [(5, 0, 0)]},
+        ):
+            with self.assertRaises(UserError), self.env.cr.savepoint():
+                wizard.write(vals)
+                wizard.action_theirs()
+        self.assertFalse(new.active)
+        self.assertEqual(self._line(new, self.wood).product_qty, 4)
+        wizard.action_theirs()
+        self.assertEqual(self._line(new, self.wood).product_qty, 6)
+        self.assertFalse(new.active)
+
     def test_approval(self):
         """The server makes the approvals, in the call of whoever moves the change on."""
         self._role(self.review, self.approver)

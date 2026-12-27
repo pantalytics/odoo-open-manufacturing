@@ -63,9 +63,9 @@ class PanPlmChange(models.Model):
         rows = change._undone()
         documents = change._current_documents()
         there = change._by_key(current, documents)
-        here = change._by_key(change.new_bom_id, change.document_ids)
+        here = change._by_key(change.new_bom_id, change._own_documents())
         change._match_parts(current, documents, change.base or {})
-        change._take_theirs(there, here, theirs)
+        left = change._take_theirs(there, here, theirs)
         version = (current or change.product_tmpl_id).pan_version + 1
         change.new_bom_id.write(
             {"pan_version": version, "pan_previous_bom_id": current.id}
@@ -81,7 +81,8 @@ class PanPlmChange(models.Model):
         undone = [
             (row, mine)
             for key, row, mine in rows
-            if (row["kind"], key, row["field_name"] or "") not in theirs
+            if (row["kind"], key) in left
+            or (row["kind"], key, row["field_name"] or "") not in theirs
         ]
         if undone:
             self.message_post(body=self._undone_text(undone))
@@ -142,11 +143,13 @@ class PanPlmChange(models.Model):
         return result
 
     def _take_theirs(self, there, here, theirs):
-        """Per part of the current version: the new version gets it, gets its value, or loses it."""
+        """Per part of the current version: the new version gets it, gets its value, or loses it.
+        Returns the (kind, key) of what has no place in it."""
         kinds = self._part_kinds()
         names = {}
         for kind, key, field in sorted(theirs, key=lambda one: kinds.index(one[0])):
             names.setdefault((kind, key), []).append(field)
+        left = set()
         for (kind, key), fields in names.items():
             part = there.get((kind, key))
             mine = here.get((kind, key))
@@ -154,9 +157,14 @@ class PanPlmChange(models.Model):
                 if mine:
                     mine.unlink()
             elif not mine:
-                here[kind, key] = self._copy_part(part)
+                copy = self._copy_part(part)
+                if copy:
+                    here[kind, key] = copy
+                else:
+                    left.add((kind, key))
             else:
                 mine.write(self._values_of(part, [name for name in fields if name]))
+        return left
 
     def _values_of(self, there, names):
         """Of one part, to write at once: one can be refused without the other, as a unit of another product."""
@@ -166,6 +174,7 @@ class PanPlmChange(models.Model):
         }
 
     def _copy_part(self, there):
+        """The same part in the new version; nothing when what it belongs to is not there."""
         default = {
             name: self._mapped(there, name)
             for name in ("operation_id", "blocked_by_operation_ids")
@@ -185,5 +194,5 @@ class PanPlmChange(models.Model):
         value = there[name]
         if there._fields[name].comodel_name != MODELS["operation"]:
             return value
-        operations = self.new_bom_id.with_context(active_test=False).operation_ids
+        operations = self.new_bom_id.with_context(active_test=True).operation_ids
         return operations.filtered(lambda o: o.pan_origin_ref in value.ids)
