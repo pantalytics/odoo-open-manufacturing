@@ -7,9 +7,19 @@ from odoo.modules.module import Manifest
 from odoo.tools import parse_version
 
 
+def _with_needs(needs, names):
+    """These, what they need, what that needs, and so on."""
+    found, new = set(), set(names)
+    while new:
+        found |= new
+        new = set().union(*(needs.get(name, ()) for name in new)) - found
+    return found
+
+
 def together(cr, names):
     """What has to be updated with these modules. Odoo takes what needs them along, not what that needs in its turn: with a
-    newer version of ours on the disk it runs into what is not in the database yet."""
+    newer version of ours on the disk it runs into what is not in the database yet. Also when what is between them did not
+    change."""
     cr.execute(
         """
         SELECT m.name, m.latest_version, d.name FROM ir_module_module m
@@ -34,7 +44,7 @@ def together(cr, names):
     while size != len(result):
         size = len(result)
         result |= {name for name in versions if needs[name] & result}
-        result |= behind & set().union(*(needs[name] for name in result))
+        result |= behind & _with_needs(needs, result)
     return result
 
 

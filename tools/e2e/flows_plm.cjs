@@ -281,6 +281,36 @@ module.exports = async ({f, shot}) => {
         await a.close();
         return errors || (count === 1 && /My Approvals\s*1/.test(text)) || `${count} ${text}`;
     });
+    await check("E48", "on a phone a type, a team and a work center can be chosen", async () => {
+        const u = await open("admin", {on: "phone"});
+        const team = `Inspectors ${RUN}`;
+        await s.create("pan.quality.team", {name: team});
+        const choose = async (action, field, name) => {
+            await u.go(`odoo/action-${action}/new`);
+            const value = u.page.locator(`.o_field_widget[name=${field}] input`).first();
+            await value.click();
+            const list = u.page.locator(".modal .o_kanban_view");
+            // More than a few records: from the list under the field to the dialog.
+            await list.or(u.page.locator(".o_m2o_dropdown_option_search_more")).first().waitFor();
+            if (!(await list.count())) {
+                await u.page.click(".o_m2o_dropdown_option_search_more");
+                await list.waitFor();
+            }
+            await u.settle();
+            await list.locator(`.o_kanban_record:has-text("${name}")`).click();
+            await list.waitFor({state: "detached"});
+            const chosen = await value.inputValue();
+            return chosen === name ? "" : `${action} ${field}: ${chosen}. `;
+        };
+        const wrong =
+            (await choose("pan_plm.action_change", "type_id", `Improvement ${RUN}`)) +
+            (await choose("pan_quality.action_point", "team_id", team)) +
+            (await choose("pan_quality.action_alert", "team_id", team)) +
+            (await choose("pan_quality.action_alert", "workcenter_id", `Saw ${RUN}`));
+        const errors = u.errors.join(" | ");
+        await u.close();
+        return wrong || errors || true;
+    });
     await check("E00", "every screen opens, no error in the browser", async () => {
         await e.go("odoo/engineering-changes");
         await page.waitForSelector(".o_kanban_view");

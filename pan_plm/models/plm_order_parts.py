@@ -154,8 +154,10 @@ class MrpProduction(models.Model):
             ):
                 return True
             if move.raw_material_production_id:
+                # The tablet turns it on for what has lots, at every tap: that says nothing about the order.
                 other = move.location_id != self.location_src_id or (
-                    move.manual_consumption != bool(line.operation_id)
+                    move.has_tracking == "none"
+                    and move.manual_consumption != bool(line.operation_id)
                 )
             else:
                 other = (
@@ -235,13 +237,22 @@ class MrpProduction(models.Model):
         (moves & self.move_raw_ids)._trigger_scheduler()
 
     def _pan_ordered(self):
-        """The components that are bought or made for this order."""
-        return self.move_raw_ids.filtered(
-            lambda m: any(
-                origin.location_id.usage != "internal" and origin.state != "cancel"
-                for origin in m.browse(m._rollup_move_origs())
-            )
-        )
+        """The components that are bought or made for this order. A request for quotation has no receipt yet: Odoo follows the
+        order as long as it is a draft, and leaves one alone that was sent or waits for approval."""
+
+        def is_ordered(move):
+            before = move.browse(move._rollup_move_origs())
+            if before.filtered(
+                lambda m: m.location_id.usage != "internal" and m.state != "cancel"
+            ):
+                return True
+            moves = (move | before).sudo()
+            if "created_purchase_line_ids" not in moves._fields:
+                return False
+            lines = moves.created_purchase_line_ids
+            return bool(lines.filtered(lambda x: x.state not in ("draft", "cancel")))
+
+        return self.move_raw_ids.filtered(is_ordered)
 
     def _pan_orders_other(self, bom):
         """The new version needs another amount of what is bought or made for this order."""
