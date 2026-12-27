@@ -259,16 +259,26 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     repeated. Confirmed are, in a new installation, the open stages after the first one (In Progress). Where this module was there already every open stage is, so nothing that blocked stops blocking.
 68. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
     center is for who works with Manufacturing or manages equipment. Who may not block may also not change the dates, the work center or the repetition of a request that blocks, nor move it to a stage
-    where it starts to block. Finishing or cancelling it is for every technician, also when Odoo then makes the next one, which blocks as this one did.
-76. **The planned time is not free, or there is none: the first free moment.** Not free is a planned work order, time off, or other maintenance that blocks. The request gets the time that was found, and
-    says from when it was moved. It is found as Odoo finds it for a work order, in the working hours; a time somebody chose outside the working hours is free. A time that began already is what happened and
-    is not moved: the request shows the work orders that are planned there. Preventive maintenance that is confirmed after its planned time was over is planned from
-    now, and says so; of a breakdown that time is what happened (77). Clearing the date is asking for the first free moment. Once planned, it stays where it is.
-77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its planned time to when it was finished, earlier or later than
-    planned. Until then the planned end counts. Its planned time is never moved because it is over. A time that was over already when somebody gave it is not a plan but what happened: that counts as given,
-    whenever the request is finished. So who finishes a request days too late corrects Scheduled End on it. Community keeps only the day it was closed, so we keep the moment beside it. It is booked in
-    Odoo's own productivity records when it began, within the hour, and never before. Cancelled or deleted it did not happen; reopened and confirmed it counts again. The record is changed on the
-    request only.
+    where it starts to block. Finishing or cancelling it is for every technician, also when Odoo then makes the next one, which blocks as this one did. What the module writes down as the superuser (the time off, the downtime, when it was finished) nobody can send with a request: it is left out, whoever sends it and also as a default.
+76. **When a request blocks: who typed the time, when, and is it corrective.** All of it is in `maintenance_time.py`, and there is no other rule:
+
+    | The time | Corrective | Preventive |
+    |---|---|---|
+    | None | Now: it is broken | The first free moment |
+    | Cleared while it blocks | The first free moment | The first free moment |
+    | Begun | Stays | Stays |
+    | Over, typed just now | Stays: it is what happened | Stays: it is what happened |
+    | Over, typed before it blocks, or made by Odoo as the next one | Stays | The first free moment from now |
+    | Still to come | Stays, or the first free moment after it if it is taken | The same |
+
+    Taken is a planned work order, time off, or other maintenance that blocks. The first free moment is found as Odoo finds it for a work order, in the working hours; a time somebody chose outside
+    those is free. A request that moves says why. What is planned in the time of a breakdown stays there and the request shows it: somebody has to move it. **However it moves, it takes the working
+    hours it had when it was typed**, also the next one of a request that repeats: Odoo's own duration counts breaks, nights and weekends, and grows with every move.
+77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its start to when it was finished. Until then its planned end
+    counts. One exception: an end that was over when somebody typed it is the end. The hour that Odoo makes of a date without an end is not typed, unless somebody changes only the end to it. So who
+    finishes a request days too late corrects Scheduled End on it. Community keeps only the day it was closed, so we keep the moment beside it. It is booked in Odoo's own productivity records when it
+    began, within the hour, and never before. Cancelled or deleted it did not happen; reopened and confirmed it counts again. The record is changed on the request only. At an update an end that is
+    over is the end: nobody knows any more when it was typed.
 78. A minute that a work center is down counts once. What somebody blocked by hand stays as it is and the breakdown gets the time around it, also when the block is made, ended or changed later; of two
     breakdowns at once the first one has the time they share. Downtime is in working hours, as Odoo counts it: the time off of the breakdown itself does not make it zero.
 79. Preventive maintenance is time off, and no downtime. What was finished before this version is not booked afterwards.

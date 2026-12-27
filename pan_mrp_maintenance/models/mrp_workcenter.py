@@ -2,8 +2,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import timedelta
 
+from pytz import timezone
+
 from odoo import api, fields, models
 from odoo.tools import SQL
+from odoo.tools.date_utils import localized
 
 
 class MrpWorkcenter(models.Model):
@@ -107,9 +110,25 @@ class MrpWorkcenter(models.Model):
                 ("time_type", "=", "leave"),
                 ("id", "not in", breakdowns.pan_leave_id.ids),
             ]
+            return {
+                center.id: center._pan_work_days(from_datetime, to_datetime, domain)
+                for center in self
+            }
         return super()._get_work_days_data_batch(
             from_datetime, to_datetime, compute_leaves, calendar, domain
         )
+
+    def _pan_work_days(self, start, end, domain):
+        """In the time zone of the working hours, as Odoo plans. The resource has one too, and it can be another."""
+        calendar, resource = self.resource_calendar_id, self.resource_id
+        intervals = calendar._work_intervals_batch(
+            localized(start),
+            localized(end),
+            resource,
+            domain,
+            tz=timezone(calendar.tz),
+        )
+        return calendar._get_attendance_intervals_days_data(intervals[resource.id])
 
     @api.model
     def action_pan_workcenters(self):

@@ -100,7 +100,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | there | Orders that are done | |
 | Equipment of a work center | Equipment and maintenance requests on the work center, time between failures, a Work Centers menu in Maintenance | there | `pan_mrp_maintenance` | |
 | Maintenance that blocks a work center | From a stage with Request Confirmed, at the planned date or as soon as possible | there | Community's work center has the time off. Maintenance that does not block can still be planned at the same time | |
-| Equipment failure in OEE | The time a work center is down for a maintenance request | partly | Of corrective requests that block, in Community's report. Not of preventive ones: those are time off | |
+| Equipment failure in OEE | The time a work center is down for a maintenance request | partly | Of corrective requests that block, in Community's report, from their start (without a date: when they are confirmed) to when they are finished. Not of preventive ones: those are time off | |
 | Custom Maintenance Worksheets | A template on a request, to be filled in by who does the maintenance | missing | Community has instructions as PDF, Google Slides or text on the request, to read. A form to fill in is not built | |
 | Employee cost | What operators cost, in the cost of an order | there | Of who worked, at their own hourly cost or one for everybody at the work center; planned with that amount and how many people an operation takes | |
 | Orders in Barcode | Components and products of an order in the Barcode app | there | `pan_barcode_mrp` of Open Barcode | |
