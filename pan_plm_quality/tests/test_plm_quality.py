@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo.addons.pan_plm.tests.common import PlmCommon
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 
@@ -132,3 +132,45 @@ class TestPlmQuality(PlmCommon):
         steps = self._steps(change)
         self.assertEqual(steps.mapped("title"), ["Read", "Length", "Photo"])
         self.assertEqual(steps.operation_id.bom_id, change.new_bom_id)
+
+    def _orders_and_a_new_version(self, count):
+        orders = self.env["mrp.production"]
+        for _number in range(count):
+            orders |= orders.create({"product_id": self.table.id, "product_qty": 2})
+        orders.action_confirm()
+        change = self._change()
+        steps = self._steps(change)
+        steps[0].active = False
+        steps[1].tolerance_max = 10.5
+        change.stage_id = self.ready
+        change.action_apply()
+        return orders, change
+
+    def test_an_order_to_the_new_version(self):
+        order, change = self._orders_and_a_new_version(1)
+        self.assertEqual(order.pan_check_ids.mapped("title"), ["Read", "Length"])
+        order.action_pan_new_version()
+        self.assertEqual(order.bom_id, change.new_bom_id)
+        self.assertEqual(order.pan_check_ids.mapped("title"), ["Length"])
+        self.assertEqual(order.pan_check_ids.tolerance_max, 10.5)
+        self.assertEqual(order.pan_check_ids.workorder_id, order.workorder_ids[0])
+
+    def test_an_order_with_an_answer_stays(self):
+        order, _change = self._orders_and_a_new_version(1)
+        order.pan_check_ids[0].action_pass()
+        self.assertFalse(order.pan_new_bom_id)
+        with self.assertRaises(UserError):
+            order.action_pan_new_version()
+        self.assertEqual(order.bom_id, self.bom)
+
+    def test_back_to_the_old_steps(self):
+        _order, _change = self._orders_and_a_new_version(1)
+        action = self.bom.with_user(self.engineer).action_pan_restore()
+        change = self.env["pan.plm.change"].browse(action["res_id"])
+        self.assertEqual(
+            self._rows(change.line_ids),
+            {
+                ("step", "add", "Read", ""),
+                ("step", "update", "Length", "tolerance_max"),
+            },
+        )

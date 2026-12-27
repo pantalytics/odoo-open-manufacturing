@@ -5,3 +5,4 @@ from . import test_access
 from . import test_concurrent
 from . import test_document
 from . import test_restore
+from . import test_orders

@@ -47,6 +47,28 @@ class PanQualityPoint(models.Model):
         return result
 
 
+class MrpProduction(models.Model):
+    _inherit = "mrp.production"
+
+    def _pan_why_not_moved(self):
+        reason = super()._pan_why_not_moved()
+        if not reason and self.sudo().pan_check_ids.filtered(
+            lambda c: c.state != "none"
+        ):
+            return self.env._("Checks done")
+        return reason
+
+    def _pan_move_to(self, bom):
+        """The open checks of the steps of the old version go with it, those of the new one come."""
+        steps = self.sudo().pan_check_ids.filtered("point_id.operation_id")
+        super()._pan_move_to(bom)
+        steps.exists().filtered(
+            lambda c: c.point_id.operation_id not in bom.operation_ids
+        ).unlink()
+        if self.state != "draft":
+            self._pan_sync_checks()
+
+
 class PanPlmSnapshot(models.AbstractModel):
     _inherit = "pan.plm.snapshot"
 

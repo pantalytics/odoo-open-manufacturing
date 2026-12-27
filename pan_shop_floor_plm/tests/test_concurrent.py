@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo.addons.pan_shop_floor.tests.concurrent import ConcurrentCase
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -21,10 +22,11 @@ class TestConcurrent(ConcurrentCase):
                     ],
                 }
             )
-            orders = env["mrp.production"].create(
-                [{"product_id": product.id, "product_qty": 5}] * 2
-            )
+            orders = env["mrp.production"]
+            for _number in range(2):
+                orders |= orders.create({"product_id": product.id, "product_qty": 5})
             orders.action_confirm()
+            self.orders = orders.ids
             self.workorders = orders.workorder_ids.ids
             self.rest = center.id, product.id, bom.id
 
@@ -41,6 +43,10 @@ class TestConcurrent(ConcurrentCase):
             )
             env.invalidate_all()
             changes.unlink()
+            sql(
+                "DELETE FROM mrp_workcenter_productivity WHERE workcenter_id = %s",
+                [center],
+            )
             sql("DELETE FROM mrp_workorder WHERE workcenter_id = %s", [center])
             sql("DELETE FROM stock_move WHERE product_id = %s", [product])
             sql("DELETE FROM mrp_production WHERE product_id = %s", [product])
@@ -71,3 +77,37 @@ class TestConcurrent(ConcurrentCase):
             self.assertEqual(
                 set(change.suggestion_ids.mapped("name")), {"Step 0", "Step 1"}
             )
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_start_and_new_version_at_once(self):
+        """Started with the old version or waiting with the new one: never the new one with the time lost."""
+        with self.transaction() as env:
+            bom = env["mrp.bom"].browse(self.rest[2])
+            change = env["pan.plm.change"].create(
+                {
+                    "name": self.name,
+                    "product_tmpl_id": bom.product_tmpl_id.id,
+                    "bom_id": bom.id,
+                }
+            )
+            change.action_start()
+            change.stage_id = change._stages().filtered("allow_apply")[:1]
+            change.action_apply()
+            new = change.new_bom_id.id
+        order = self.orders[0]
+        op = {
+            "uid": f"{self.name} start",
+            "kind": "start",
+            "workorder": self.workorders[0],
+        }
+        tap, moved = self.together(
+            lambda env: env["pan.shop.floor"].run([op])["results"][0],
+            lambda env: env["mrp.production"].browse(order).action_pan_new_version(),
+        )
+        with self.transaction() as env:
+            production = env["mrp.production"].browse(order)
+            started = bool(production.workorder_ids.time_ids)
+            self.assertEqual(started, bool(tap.get("ok")), tap)
+            self.assertEqual(started, isinstance(moved, UserError), moved)
+            self.assertEqual(production.bom_id.id, self.rest[2] if started else new)
+            self.assertEqual(len(production.workorder_ids), 1)

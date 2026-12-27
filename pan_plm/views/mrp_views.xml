@@ -60,6 +60,33 @@
                     <field name="pan_document_count" widget="statinfo" string="Documents" />
                 </button>
             </div>
+            <div name="bom_div" position="after">
+                <label for="pan_new_bom_id" invisible="not pan_new_bom_id" />
+                <div class="o_row" invisible="not pan_new_bom_id">
+                    <field name="pan_new_bom_id" />
+                    <button name="action_pan_new_version" type="object" string="Use New Version" class="btn-secondary btn-sm" />
+                </div>
+            </div>
+        </field>
+    </record>
+    <record id="view_old_order_list" model="ir.ui.view">
+        <field name="model">mrp.production</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="pan_keeps_version">
+                <header>
+                    <button name="action_pan_new_version" type="object" string="Use New Version" class="btn-primary" />
+                </header>
+                <field name="name" />
+                <field name="pan_keeps_version" />
+                <field name="date_start" widget="remaining_days" />
+                <field name="product_id" />
+                <field name="product_qty" />
+                <field name="product_uom_id" groups="uom.group_uom" />
+                <field name="bom_id" context="{'active_test': False}" />
+                <field name="pan_new_bom_id" />
+                <field name="state" widget="badge" decoration-info="state == 'confirmed'" />
+            </list>
         </field>
     </record>
     <record id="action_production_change" model="ir.actions.server">

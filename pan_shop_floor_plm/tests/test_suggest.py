@@ -49,7 +49,7 @@ class TestSuggest(ShopFloorCommon):
         change = self._changes()
         self.assertEqual(
             self._seen(change),
-            [("text", "Turn the wood first.", note, "Sawing", "sf_operator")],
+            [("text", "Turn the wood first.", note, "Sawing", self.operator.name)],
         )
         self.assertEqual(change.name, "Sawing: Turn the wood first.")
         self.assertEqual(
@@ -150,6 +150,29 @@ class TestSuggest(ShopFloorCommon):
         self.refused("gone", order.workorder_ids[0], "suggest", what="text", note="x")
         payload = self.floor().workorder(order.workorder_ids[0].id)
         self.assertFalse(payload["can_suggest"])
+
+    def test_who_was_asked_still_is(self):
+        """An order that goes to the new version gets other work orders."""
+        order = self._order()
+        person = self.env["hr.employee"].create({"name": "Ann"})
+        order.workorder_ids[0].pan_assigned_employee_ids = person
+        change = self.env["pan.plm.change"].create(
+            {
+                "name": "Next",
+                "product_tmpl_id": self.bom.product_tmpl_id.id,
+                "bom_id": self.bom.id,
+            }
+        )
+        change.action_start()
+        change.stage_id = change._stages().filtered("allow_apply")[:1]
+        change.action_apply()
+        old = order.workorder_ids
+        order.action_pan_new_version()
+        self.assertFalse(old & order.workorder_ids)
+        self.assertEqual(
+            order.workorder_ids.mapped(lambda w: (w.name, w.pan_assigned_employee_ids)),
+            [("Sawing", person), (self.bom.operation_ids[1].name, person.browse())],
+        )
 
     # -- a step ---------------------------------------------------------------------------------
 
