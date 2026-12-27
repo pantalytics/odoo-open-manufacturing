@@ -1,7 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import SUPERUSER_ID, api
-from odoo.tools import SQL, sql
 
 
 def migrate(cr, version):
@@ -20,24 +19,11 @@ def migrate(cr, version):
 def _points(cr, env):
     """Not those of the bills of materials of a product with an engineering change that is not applied yet: there it would be a
     difference that nobody made, and who approved would be asked again. Their checks get a team by themselves."""
-    in_change = SQL("SELECT NULL::integer WHERE false")
-    if sql.table_exists(cr, "pan_plm_change") and sql.column_exists(
-        cr, "pan_quality_point", "operation_id"
-    ):
-        in_change = SQL(
-            """SELECT p.id FROM pan_quality_point p
-                 JOIN mrp_routing_workcenter o ON o.id = p.operation_id
-                 JOIN mrp_bom b ON b.id = o.bom_id
-                 JOIN mrp_bom old ON old.product_tmpl_id = b.product_tmpl_id
-                 JOIN pan_plm_change c ON c.bom_id = old.id
-                WHERE c.state NOT IN ('done', 'cancel')"""
-        )
+    in_change = env["pan.quality.point"]._in_open_change()
     cr.execute(
-        SQL(
-            """SELECT company_id, array_agg(id) FROM pan_quality_point
-                WHERE team_id IS NULL AND id NOT IN (%s) GROUP BY company_id""",
-            in_change,
-        )
+        """SELECT company_id, array_agg(id) FROM pan_quality_point
+            WHERE team_id IS NULL AND id != ALL(%s) GROUP BY company_id""",
+        [in_change.ids],
     )
     for company, points in cr.fetchall():
         team = env["pan.quality.team"]._usual(env["res.company"].browse(company))

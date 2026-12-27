@@ -100,6 +100,62 @@ class TestOverview(QualityCommon):
         new = self._receipt().pan_check_ids
         self.assertTrue(new.team_id.active, "somebody has to see it")
 
+    def test_shared_team_gets_a_company(self):
+        """What another company has at it goes to the usual team there, and goods still come in."""
+        Team = self.env["pan.quality.team"]
+        other = self.env["res.company"].create({"name": "Other"})
+        self.env.user.company_ids |= other
+        theirs = Team.create({"name": "Theirs", "company_id": other.id})
+        shared = Team.create({"name": "Shared", "sequence": 0})
+        kind = self.env["stock.warehouse"].search([("company_id", "=", other.id)])
+        kind = kind.in_type_id
+        there = self._point(
+            company_id=other.id, team_id=shared.id, picking_type_ids=[(6, 0, kind.ids)]
+        )
+        here = self._point(team_id=shared.id)
+
+        def receipt():
+            places = {
+                "location_id": self.supplier.id,
+                "location_dest_id": kind.default_location_dest_id.id,
+                "company_id": other.id,
+            }
+            move = {"product_id": self.product.id, "product_uom_qty": 1, **places}
+            picking = self.env["stock.picking"].create(
+                {"picking_type_id": kind.id, "move_ids": [(0, 0, move)], **places}
+            )
+            picking.action_confirm()
+            return picking.pan_check_ids
+
+        failed, todo = receipt(), receipt()
+        self.assertEqual((failed | todo).team_id, shared)
+        failed.action_fail()
+        alert = self.env["pan.quality.alert"].create(
+            {"title": "Wet", "team_id": shared.id, "company_id": other.id}
+        )
+        shared.with_user(self.manager).company_id = self.company
+        for record in (there, failed, todo, alert):
+            self.assertEqual(record.team_id, theirs)
+        self.assertEqual(here.team_id, shared)
+        self.assertEqual(receipt().team_id, theirs)
+        self.assertEqual(failed.action_check_again().team_id, theirs)
+        # One that kept it, because of an engineering change.
+        self.env.cr.execute(
+            "UPDATE pan_quality_point SET team_id = %s WHERE id = %s",
+            [shared.id, there.id],
+        )
+        self.env.invalidate_all()
+        self.assertEqual(receipt().team_id, theirs)
+        self.assertEqual(there.copy().team_id, theirs)
+        there.title = "Look well"
+        self.assertEqual(todo.title, "Look well")
+        path = "pan_quality/migrations/19.0.1.5.0/post-migration.py"
+        with file_open(path) as file:
+            code = {}
+            exec(compile(file.read(), path, "exec"), code)  # noqa: S102
+        code["migrate"](self.env.cr, "19.0.1.4.0")
+        self.assertEqual(there.team_id, theirs)
+
 
 @tagged("post_install", "-at_install")
 class TestTeamMigration(QualityCommon):

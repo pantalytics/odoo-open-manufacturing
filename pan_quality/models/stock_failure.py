@@ -36,13 +36,9 @@ class StockMoveLine(models.Model):
         """A new line for this quantity, in the unit of the product, that this line has less."""
         self.ensure_one()
         unit = self.product_id.uom_id
-        rest = {"quantity": unit.round(self.quantity_product_uom - quantity)}
-        if self.product_uom_id != unit:
-            # A part of a dozen is no round number of dozens.
-            rest["product_uom_id"] = unit.id
         picked = self.picked
         # First less here, so that what is reserved is free for the new line.
-        self.write(rest)
+        self._pan_keep(self.quantity_product_uom - quantity)
         return self.copy(
             {
                 "move_id": self.move_id.id,
@@ -52,6 +48,14 @@ class StockMoveLine(models.Model):
                 "pan_split_from_id": (self.pan_split_from_id or self).id,
             }
         )
+
+    def _pan_keep(self, quantity):
+        """Only this many of it, in the unit of the product: a part of a dozen is no round number of dozens."""
+        unit = self.product_id.uom_id
+        rest = {"quantity": unit.round(quantity)}
+        if self.product_uom_id != unit:
+            rest["product_uom_id"] = unit.id
+        self.write(rest)
 
     def _pan_fail(self, check):
         for line in self:
@@ -96,6 +100,16 @@ class StockMoveLine(models.Model):
 
 class StockMove(models.Model):
     _inherit = "stock.move"
+
+    def _pan_count_in_pieces(self):
+        """The same, in the unit of the product, before a part of it is processed."""
+        for move in self:
+            unit = move.product_id.uom_id
+            if move.product_uom != unit:
+                wanted = move.product_uom._compute_quantity(move.product_uom_qty, unit)
+                move.with_context(do_not_unreserve=True).write(
+                    {"product_uom": unit.id, "product_uom_qty": wanted}
+                )
 
     def _pan_split_failed(self):
         """What failed gets a move of its own right before it is done. What follows on a move (the next transfer,
