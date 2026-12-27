@@ -122,9 +122,10 @@ class StockPicking(models.Model):
         self._pan_touch()
         self._pan_sync_checks(closed=True)
         checks = self._pan_checks_of(moves)
-        checks._send_to_failure_location()
+        others = self._pan_other_checks(moves)
+        self._pan_send_failed(checks | others, moves)
         self._pan_refuse(checks)
-        self._pan_refuse(self._pan_other_checks(moves))
+        self._pan_refuse(others)
 
     def button_validate(self):
         todo = self.filtered(lambda p: p.state not in ("done", "cancel"))

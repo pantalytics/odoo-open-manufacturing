@@ -8,9 +8,10 @@ class PanQualityAlert(models.Model):
 
     _name = "pan.quality.alert"
     _description = "Quality Alert"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["mail.thread.cc", "mail.activity.mixin"]
     _order = "priority desc, id desc"
     _check_company_auto = True
+    _primary_email = "email_from"
 
     name = fields.Char("Reference", readonly=True, copy=False, default="/")
     title = fields.Char(required=True, tracking=True)
@@ -41,6 +42,7 @@ class PanQualityAlert(models.Model):
     tag_ids = fields.Many2many("pan.quality.tag", string="Tags")
     reason_id = fields.Many2one("pan.quality.reason", "Root Cause", tracking=True)
     partner_id = fields.Many2one("res.partner", "Vendor", check_company=True)
+    email_from = fields.Char("Email")
     product_id = fields.Many2one("product.product", "Product", check_company=True)
     lot_ids = fields.Many2many(
         "stock.lot",
@@ -91,6 +93,23 @@ class PanQualityAlert(models.Model):
             alert._set_dates()
             alert._link_lot()
         return alerts
+
+    @api.model
+    def message_new(self, msg_dict, custom_values=None):
+        """A mail to the address of a team. The mail itself is the first message of the alert."""
+        values = dict(custom_values or {})
+        team = self.env["pan.quality.team"].browse(values.get("team_id"))
+        if team.company_id:
+            values["company_id"] = team.company_id.id
+        values["name"] = "/"
+        values["title"] = msg_dict.get("subject") or self.env._("No Subject")
+        values.setdefault(
+            "stage_id",
+            self.env["pan.quality.alert.stage"]
+            .search([("team_ids", "in", [False, *team.ids])], limit=1)
+            .id,
+        )
+        return super().message_new(msg_dict, values)
 
     def write(self, vals):
         res = super().write(vals)

@@ -26,6 +26,7 @@
                 <header>
                     <button name="action_open_wizard" type="object" string="Do Check" class="oe_highlight" invisible="not id or state != 'none' or not is_document_open" />
                     <button name="action_check_again_open" type="object" string="Check Again" invisible="state == 'none' or replaced_by_id or not is_document_open" />
+                    <button name="action_print_label" type="object" string="Print Label" invisible="test_type != 'print_label' or state == 'none'" />
                     <button name="action_open_accept" type="object" string="Accept" groups="pan_quality.group_manager" invisible="state != 'fail' or not is_blocking or not is_document_open" />
                     <button name="action_create_alert" type="object" string="Create Alert" invisible="not id" />
                     <field name="state" widget="statusbar" statusbar_visible="none,pass" />
@@ -66,7 +67,8 @@
                                 <span class="mx-1">to</span>
                                 <field name="tolerance_max" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                             </div>
-                            <field name="must_pass" readonly="id" />
+                            <field name="test_report_type" readonly="id" invisible="test_type != 'print_label'" />
+                            <field name="must_pass" readonly="id" invisible="test_type == 'print_label'" />
                         </group>
                         <group name="result" string="Result" invisible="state == 'none'">
                             <label for="measure" invisible="not has_measure" />
@@ -79,6 +81,7 @@
                             <field name="control_date" readonly="1" />
                             <field name="additional_note" readonly="1" invisible="not additional_note" />
                             <field name="failure_location_id" readonly="1" invisible="not failure_location_id" />
+                            <field name="failed_text" invisible="not failed_text" />
                             <field name="good_qty" readonly="1" invisible="not good_qty" />
                             <field name="accepted_by_id" readonly="1" invisible="not accepted_by_id" />
                             <field name="accepted_reason" readonly="1" invisible="not accepted_by_id" />
@@ -88,7 +91,10 @@
                             <field name="picture" widget="image" readonly="1" nolabel="1" colspan="2" options="{'size': [400, 400]}" />
                         </group>
                     </group>
+                    <field name="answers_table" nolabel="1" invisible="test_type != 'worksheet'" />
                     <field name="note" invisible="not note" />
+                    <field name="has_worksheet" invisible="1" />
+                    <field name="worksheet_document_page" widget="pan_worksheet" nolabel="1" readonly="1" invisible="not id or not has_worksheet" />
                 </sheet>
                 <chatter />
             </form>

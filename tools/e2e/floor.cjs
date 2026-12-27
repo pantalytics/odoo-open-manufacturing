@@ -38,6 +38,28 @@ function picture(width = 1600, height = 1200) {
     return Buffer.concat([start, chunk("IHDR", head), chunk("IDAT", zlib.deflateSync(lines)), chunk("IEND", Buffer.alloc(0))]);
 }
 
+// A PDF with a line of text on each page.
+function pdf(...pages) {
+    const parts = ["<</Type/Catalog/Pages 2 0 R>>", ""];
+    const kids = pages.map((text) => {
+        const line = `BT /F1 24 Tf 60 700 Td (${text}) Tj ET`;
+        parts.push(`<</Length ${line.length}>>stream\n${line}\nendstream`);
+        parts.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${parts.length} 0 R/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>`);
+        return `${parts.length} 0 R`;
+    });
+    parts[1] = `<</Type/Pages/Count ${pages.length}/Kids[${kids.join(" ")}]>>`;
+    let body = "%PDF-1.4\n";
+    const places = parts.map((part, n) => {
+        const at = body.length;
+        body += `${n + 1} 0 obj${part}endobj\n`;
+        return `${String(at).padStart(10, "0")} 00000 n \n`;
+    });
+    const xref = body.length;
+    body += `xref\n0 ${parts.length + 1}\n0000000000 65535 f \n${places.join("")}`;
+    body += `trailer<</Size ${parts.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+    return Buffer.from(body, "latin1").toString("base64");
+}
+
 async function floor(login, on = "tablet") {
     const u = await open(login, {on});
     const {page, context} = u;
@@ -72,4 +94,4 @@ async function floor(login, on = "tablet") {
         waiting: () => page.locator(".o_pan_floor_waiting").count(),
     };
 }
-module.exports = {floor};
+module.exports = {floor, pdf};

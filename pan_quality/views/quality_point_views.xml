@@ -69,8 +69,9 @@
                                 <span class="mx-1">to</span>
                                 <field name="tolerance_max" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                             </div>
-                            <field name="must_pass" invisible="test_type == 'instructions'" />
-                            <field name="failure_location_ids" widget="many2many_tags" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="test_type == 'instructions'" />
+                            <field name="test_report_type" invisible="test_type != 'print_label'" />
+                            <field name="must_pass" invisible="test_type in ('instructions', 'print_label')" />
+                            <field name="failure_location_ids" widget="many2many_tags" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="test_type in ('instructions', 'print_label')" />
                             <label for="sample_percentage" invisible="frequency == 'nth'" />
                             <div class="o_row" invisible="frequency == 'nth'"><field name="sample_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</div>
                             <field name="team_id" />
@@ -79,10 +80,30 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Questions" name="questions" invisible="test_type != 'worksheet'">
+                            <field name="question_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" />
+                                    <field name="answer_type" />
+                                    <field name="minimum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />
+                                    <field name="maximum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />
+                                    <field name="unit" invisible="answer_type != 'measure'" />
+                                    <field name="required" />
+                                </list>
+                            </field>
+                        </page>
                         <page string="Instructions" name="note">
                             <field name="note" />
                         </page>
-                        <page string="Message If Failed" name="failure" invisible="test_type == 'instructions'">
+                        <page string="Worksheet" name="worksheet">
+                            <group invisible="not worksheet_document">
+                                <field name="worksheet_document_page" />
+                            </group>
+                            <field name="worksheet_document_name" invisible="1" />
+                            <field name="worksheet_document" widget="pdf_viewer" filename="worksheet_document_name" />
+                        </page>
+                        <page string="Message If Failed" name="failure" invisible="test_type in ('instructions', 'print_label')">
                             <field name="failure_message" />
                         </page>
                         <page string="Notes" name="reason">

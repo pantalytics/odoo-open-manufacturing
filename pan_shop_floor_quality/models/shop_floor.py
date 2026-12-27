@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.addons.pan_shop_floor.models.shop_floor import Refused
+from odoo.exceptions import UserError
 
 
 class PanShopFloor(models.AbstractModel):
@@ -49,6 +50,10 @@ class PanShopFloor(models.AbstractModel):
             "state": check.state,
             "blocks": check.is_blocking,
             "note": check.note or "",
+            "worksheet": check._worksheet(),
+            "questions": check._worksheet_rows()
+            if check.test_type == "worksheet"
+            else [],
             "limits": check._limits_text() or "",
             "unit": check.norm_unit or "",
             "sample": check.sample or "",
@@ -64,7 +69,12 @@ class PanShopFloor(models.AbstractModel):
             else "",
             "failure_message": (check.state == "fail" and check.failure_message) or "",
             "accepted": check.accepted_by_id.name or "",
-            "location": check.failure_location_id.display_name or "",
+            "location": ": ".join(
+                filter(
+                    None, [check.failure_location_id.display_name, check.failed_text]
+                )
+            ),
+            "failed_from": self._step_failed_from(check),
             "locations": [
                 {"id": location.id, "name": location.display_name}
                 for location in locations
@@ -72,6 +82,28 @@ class PanShopFloor(models.AbstractModel):
             if check.state == "fail"
             else [],
         }
+
+    @api.model
+    def _step_failed_from(self, check):
+        """How many can fail, in the unit of the product, and which serial numbers when they are known."""
+        product = check._failed_product()
+        there = check._failed_from() if check.state == "fail" else {}
+        serial = product.tracking == "serial" and False not in there
+        return {
+            "total": sum(there.values()),
+            "unit": product.uom_id.name or "",
+            "digits": self.env["decimal.precision"].precision_get("Product Unit"),
+            "lots": list(there) if serial else [],
+        }
+
+    @api.model
+    def label(self, step):
+        """The label of a step, for the screen to print. The step is passed with a tap after that."""
+        self._check_user()
+        check = self._readable("pan.quality.check", step)
+        if not check:
+            raise UserError(self.env._("This step is not there any more."))
+        return check.action_print_label()
 
     # -- taps ----------------------------------------------------------------------------------
 
@@ -111,6 +143,7 @@ class PanShopFloor(models.AbstractModel):
             op.get("measure"),
             picture if isinstance(picture, str) else None,
             str(op.get("note") or "")[:5000],
+            answers=op.get("answers"),
             employee_id=employee.id,
         )
 
@@ -121,7 +154,9 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _op_location(self, workorder, op, employee, age):
         location = self._readable("stock.location", op.get("location"))
-        self._check_of(workorder, op)._set_failure_location(location)
+        self._check_of(workorder, op)._set_failure_location(
+            location, op.get("quantity") or 0, op.get("lots")
+        )
 
     @api.model
     def _after_failed(self, workorder, op, lots):

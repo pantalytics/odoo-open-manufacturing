@@ -36,6 +36,18 @@ msgid "Display Name"
 msgstr "Schermnaam"
 
 #. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Fail"
+msgstr "Fout"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/failed.xml:0
+msgid "How many failed?"
+msgstr "Hoeveel afgekeurd?"
+
+#. module: pan_shop_floor_quality
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_mrp_production__id
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__id
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__id
@@ -43,14 +55,75 @@ msgid "ID"
 msgstr "ID"
 
 #. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Loading"
+msgstr "Laden"
+
+#. module: pan_shop_floor_quality
 #: model:ir.model,name:pan_shop_floor_quality.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "Productieorder"
 
 #. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Measure"
+msgstr "Meting"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/failed.xml:0
+msgid "Move to"
+msgstr "Verplaats naar"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Next Page"
+msgstr "Volgende pagina"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/label.js:0
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.js:0
+msgid "No network"
+msgstr "Geen netwerk"
+
+#. module: pan_shop_floor_quality
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__employee_id
 msgid "Operator"
 msgstr "Operator"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Optional"
+msgstr "Optioneel"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Pass"
+msgstr "Goed"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Previous Page"
+msgstr "Vorige pagina"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/label.xml:0
+msgid "Print"
+msgstr "Afdrukken"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/label.xml:0
+msgid "Print Again"
+msgstr "Opnieuw afdrukken"
 
 #. module: pan_shop_floor_quality
 #: model:ir.model,name:pan_shop_floor_quality.model_pan_quality_check
@@ -73,3 +146,21 @@ msgstr "Werkvloer"
 #: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
 msgid "This step is not there any more."
 msgstr "Deze stap is er niet meer."
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.js:0
+msgid "This worksheet cannot be read."
+msgstr "Dit werkblad is niet te lezen."
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Try Again"
+msgstr "Opnieuw proberen"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Worksheet"
+msgstr "Werkblad"

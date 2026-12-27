@@ -16,10 +16,12 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 - Without network for a moment the taps wait on the tablet and are booked once, in order, when it is back. Green is only what is booked.
 
 **Quality**
-- Control points on receipts, deliveries, transfers, manufacturing orders and operations: instructions, pass or fail, a measure, a picture.
+- Control points on receipts, deliveries, transfers, manufacturing orders and operations: instructions, pass or fail, a measure, a picture,
+  a label to print, a worksheet with several questions. With a PDF to look at.
 - A transfer or order waits for its checks, also in a batch and over the API. A failed check is done again, accepted by a quality manager, or the
-  goods go to a failure location.
-- Alerts with stages, causes and actions.
+  goods that failed go to a failure location.
+- Alerts with stages, causes and actions, also made by a mail to the address of a team.
+- An overview of the teams with what is open, and reports of checks and alerts.
 - On the shop floor the checks of an operation are its steps.
 
 **Engineering Changes**

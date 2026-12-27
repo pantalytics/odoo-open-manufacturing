@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:02+0000\n"
-"PO-Revision-Date: 2026-12-26 17:02+0000\n"
+"POT-Creation-Date: 2026-12-27 06:23+0000\n"
+"PO-Revision-Date: 2026-12-27 06:23+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -36,6 +36,7 @@ msgstr ""
 #. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_question.py:0
 msgid "%(low)s to %(high)s %(unit)s"
 msgstr ""
 
@@ -61,6 +62,12 @@ msgstr ""
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%(product)s: no more than %(most)s can fail."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "%(test)g of %(quantity)g %(unit)s"
 msgstr ""
@@ -68,7 +75,20 @@ msgstr ""
 #. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
+#: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%s did not fail."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s has no questions."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s is about more than one product: only all of it can fail."
 msgstr ""
 
 #. module: pan_quality
@@ -79,7 +99,7 @@ msgstr ""
 
 #. module: pan_quality
 #. odoo-python
-#: code:addons/pan_quality/models/quality_check_answer.py:0
+#: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%s is not a failure location of this control point."
 msgstr ""
 
@@ -91,9 +111,21 @@ msgstr ""
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s prints no label."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s was checked again in the meantime."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: add a question."
 msgstr ""
 
 #. module: pan_quality
@@ -110,9 +142,47 @@ msgstr ""
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s: choose the lots or serial numbers."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_worksheet_wizard.py:0
+msgid "%s: enter a number."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: enter the lot or serial number first."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 #: code:addons/pan_quality/wizard/quality_check_wizard.py:0
 msgid "%s: enter the measure."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "%s: enter the quantity."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: give an answer."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: print the label first."
 msgstr ""
 
 #. module: pan_quality
@@ -123,14 +193,45 @@ msgstr ""
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s: the lots or serial numbers have changed. Check again."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_point.py:0
+#: code:addons/pan_quality/models/quality_question.py:0
 msgid "%s: the minimum is above the maximum."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: the questions have changed. Check again."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_worksheet.py:0
+msgid "%s: the worksheet is not a PDF."
 msgstr ""
 
 #. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s: there is nothing to accept."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: there is nothing to label."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: this is not an answer."
 msgstr ""
 
 #. module: pan_quality
@@ -145,8 +246,25 @@ msgid "<span class=\"o_stat_text\">Quality</span>"
 msgstr ""
 
 #. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "<span>Checks To Do</span>"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "<span>Open Alerts</span>"
+msgstr ""
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "<strong>Failed</strong>"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_defaults
+msgid ""
+"A Python dictionary that will be evaluated to provide default values when "
+"creating new records for this alias."
 msgstr ""
 
 #. module: pan_quality
@@ -163,6 +281,11 @@ msgid ""
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_id
+msgid "A mail to this address makes a quality alert."
+msgstr ""
+
+#. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "A new check has no result: use its buttons."
@@ -175,6 +298,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
 msgid "Accept"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_contact
+msgid "Accept Emails From"
 msgstr ""
 
 #. module: pan_quality
@@ -207,6 +335,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_needaction
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_needaction
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_needaction
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_needaction
 msgid "Action Needed"
 msgstr ""
 
@@ -276,11 +405,32 @@ msgid "Alerts"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_id
+msgid "Alias"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_domain_id
+msgid "Alias Domain"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_domain
+msgid "Alias Domain Name"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_name
+msgid "Alias Name"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__all
 msgid "All"
 msgstr ""
 
 #. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_team_list
 msgid "All companies"
 msgstr ""
@@ -297,6 +447,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__limits
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__limits
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "Allowed"
@@ -309,8 +460,32 @@ msgid "An alert in this stage is closed."
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__answer
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__answer_type
+msgid "Answer"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__answer_type
+msgid "Answer Type"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__answers
+msgid "Answer Values"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__answers_table
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__answers_table
+msgid "Answers"
+msgstr ""
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_search
 msgid "Archived"
 msgstr ""
 
@@ -328,7 +503,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_attachment_count
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_attachment_count
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_attachment_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_attachment_count
 msgid "Attachment Count"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_stock_move_line__pan_failed_check_id
+msgid "Because of this check the line goes to a failure location."
 msgstr ""
 
 #. module: pan_quality
@@ -394,6 +575,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_todo
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__check_count
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_todo
 msgid "Checks To Do"
 msgstr ""
@@ -438,6 +620,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.ui.menu,name:pan_quality.menu_config
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
 msgid "Configuration"
 msgstr ""
 
@@ -463,6 +646,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__point_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__point_id
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
 msgid "Control Point"
@@ -503,9 +687,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__create_uid
@@ -518,9 +705,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__create_date
@@ -530,6 +720,11 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__day
 msgid "Days"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_defaults
+msgid "Default Values"
 msgstr ""
 
 #. module: pan_quality
@@ -549,10 +744,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__display_name
@@ -585,6 +783,27 @@ msgstr ""
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_kanban
 msgid "Edit"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__email_from
+msgid "Email"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_email
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "Email Alias"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__email_cc
+msgid "Email cc"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_domain
+msgid "Email domain e.g. 'example.com' in 'odoo@example.com'"
 msgstr ""
 
 #. module: pan_quality
@@ -624,6 +843,9 @@ msgid "Every Nth starts at 1."
 msgstr ""
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__result__fail
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "Fail"
 msgstr ""
@@ -639,7 +861,28 @@ msgid "Failed"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_text
+msgid "Failed Goods"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_check_wizard_lot
+msgid "Failed Lot or Serial Number"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_lots
+msgid "Failed Lots"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_line_ids
+msgid "Failed Lots/Serial Numbers"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model,name:pan_quality.model_pan_quality_failed_line
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_failed_check_id
 msgid "Failed Quality Check"
 msgstr ""
 
@@ -651,6 +894,18 @@ msgid "Failed Quality Checks"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__failed_qty
+msgid "Failed Quantity"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_unit
+msgid "Failed Unit"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failure_location_id
 msgid "Failure Location"
 msgstr ""
@@ -658,6 +913,11 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__failure_location_ids
 msgid "Failure Locations"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document_name
+msgid "File Name"
 msgstr ""
 
 #. module: pan_quality
@@ -674,6 +934,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_follower_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_follower_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_follower_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_follower_ids
 msgid "Followers"
 msgstr ""
 
@@ -681,6 +942,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_partner_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_partner_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_partner_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
@@ -727,6 +989,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__has_message
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_message
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__has_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__has_message
 msgid "Has Message"
 msgstr ""
 
@@ -736,8 +999,19 @@ msgid "Has Rest"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_worksheet
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__has_worksheet
+msgid "Has Worksheet"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_alert__priority__2
 msgid "High"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__failed_qty
+msgid "How many go to the failure location. Zero is all of it."
 msgstr ""
 
 #. module: pan_quality
@@ -751,10 +1025,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__id
@@ -780,6 +1057,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_needaction
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_needaction
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_needaction
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
@@ -790,6 +1068,8 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_sms_error
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_error
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_sms_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -812,6 +1092,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_is_follower
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_is_follower
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_is_follower
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_is_follower
 msgid "Is Follower"
 msgstr ""
 
@@ -821,14 +1102,22 @@ msgid "Is Manual"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__label_made
+msgid "Label Made"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__write_uid
@@ -841,9 +1130,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__write_date
@@ -870,6 +1162,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__lot_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__lot_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__lot_name
 msgid "Lot/Serial Number"
 msgstr ""
@@ -897,6 +1190,7 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__tolerance_max
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__tolerance_max
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__maximum
 msgid "Maximum"
 msgstr ""
 
@@ -904,7 +1198,9 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__measure
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__measure
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__measure
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__measure
 msgid "Measure"
 msgstr ""
 
@@ -917,6 +1213,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
@@ -932,13 +1229,20 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_ids
 msgid "Messages"
 msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__tolerance_min
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__tolerance_min
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__minimum
 msgid "Minimum"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_question__maximum
+msgid "Minimum and maximum both zero: every measure is good."
 msgstr ""
 
 #. module: pan_quality
@@ -1001,7 +1305,14 @@ msgid "Next Activity Type"
 msgstr ""
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_alert.py:0
+msgid "No Subject"
+msgstr ""
+
+#. module: pan_quality
 #: model_terms:ir.actions.act_window,help:pan_quality.action_alert
+#: model_terms:ir.actions.act_window,help:pan_quality.action_alert_report
 msgid "No quality alerts"
 msgstr ""
 
@@ -1044,6 +1355,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_needaction_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_needaction_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_needaction_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
@@ -1051,6 +1363,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_error_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_error_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_error_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
@@ -1058,6 +1371,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_needaction_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_needaction_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_needaction_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
@@ -1065,6 +1379,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_has_error_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_error_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_error_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
 
@@ -1097,6 +1412,18 @@ msgid "Open"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alert_count
+msgid "Open Alerts"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document_page
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__worksheet_document_page
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document_page
+msgid "Open at Page"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__measure_on__operation
 msgid "Operation"
 msgstr ""
@@ -1125,13 +1452,30 @@ msgid "Other"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_overview
+#: model:ir.ui.menu,name:pan_quality.menu_overview
+msgid "Overview"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__pdf
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__pdf
+msgid "PDF"
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__result__pass
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "Pass"
 msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__pass_fail
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__pass_fail
 msgid "Pass or Fail"
 msgstr ""
 
@@ -1169,6 +1513,25 @@ msgid "Picture"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_dest_id
+msgid "Planned Location"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_package_id
+msgid "Planned Package"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_contact
+msgid ""
+"Policy to post a message on the document using the mailgateway.\n"
+"- everyone: everyone can post\n"
+"- partners: only authenticated partners\n"
+"- followers: only followers of the related document or members of following channels\n"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__position
 msgid "Position"
 msgstr ""
@@ -1177,6 +1540,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__preventive_action
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
 msgid "Preventive Action"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Print"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__print_label
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__print_label
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+msgid "Print Label"
 msgstr ""
 
 #. module: pan_quality
@@ -1240,8 +1615,11 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.actions.act_window,name:pan_quality.action_alert
+#: model:ir.actions.act_window,name:pan_quality.action_alert_report
+#: model:ir.actions.act_window,name:pan_quality.action_team_alert
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_alert_ids
 #: model:ir.ui.menu,name:pan_quality.menu_alert
+#: model:ir.ui.menu,name:pan_quality.menu_report_alert
 msgid "Quality Alerts"
 msgstr ""
 
@@ -1256,6 +1634,7 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.actions.act_window,name:pan_quality.action_check
 #: model:ir.actions.act_window,name:pan_quality.action_check_report
+#: model:ir.actions.act_window,name:pan_quality.action_team_check
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_count
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_count
 #: model:ir.ui.menu,name:pan_quality.menu_check
@@ -1287,6 +1666,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model,name:pan_quality.model_pan_quality_team
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
 msgid "Quality Team"
 msgstr ""
 
@@ -1297,6 +1677,7 @@ msgid "Quality Teams"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__quantity
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__quantity
 msgid "Quantity"
 msgstr ""
@@ -1304,6 +1685,25 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__sample_percentage
 msgid "Quantity to Test (%)"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__name
+msgid "Question"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__question_ids
+msgid "Question Lines"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__questions
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__question_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__questions
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Questions"
 msgstr ""
 
 #. module: pan_quality
@@ -1324,8 +1724,20 @@ msgid "Reference"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__test_report_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__test_report_type
+msgid "Report Type"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.ui.menu,name:pan_quality.menu_report
 msgid "Reporting"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__required
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__required
+msgid "Required"
 msgstr ""
 
 #. module: pan_quality
@@ -1342,6 +1754,7 @@ msgid "Responsible User"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__result
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 msgid "Result"
 msgstr ""
@@ -1363,12 +1776,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_sms_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_sms_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_sms_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__sequence
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__sequence
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__sequence
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__sequence
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__sequence
 msgid "Sequence"
@@ -1425,6 +1840,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__team_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__team_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__team_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
 msgid "Team"
@@ -1433,6 +1849,31 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__team_ids
 msgid "Teams"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__text
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__text
+msgid "Text"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_worksheet_page
+msgid "The first page is 1."
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_name
+msgid ""
+"The name of the email alias, e.g. 'jobs' if you want to catch emails for "
+"<jobs@example.odoo.com>"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__worksheet_document_page
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check_wizard__worksheet_document_page
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__worksheet_document_page
+msgid "The page that is shown first."
 msgstr ""
 
 #. module: pan_quality
@@ -1448,6 +1889,11 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_sample
 msgid "The quantity to test is above 0 and at most 100 percent."
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__failed_lots
+msgid "The same per lot or serial number: {name: quantity}."
 msgstr ""
 
 #. module: pan_quality
@@ -1525,6 +1971,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__norm_unit
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__norm_unit
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__norm_unit
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__unit
 msgid "Unit of Measure"
 msgstr ""
 
@@ -1558,6 +2005,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__website_message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__website_message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__website_message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
@@ -1565,6 +2013,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__website_message_ids
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__website_message_ids
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__website_message_ids
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__website_message_ids
 msgid "Website communication history"
 msgstr ""
 
@@ -1574,6 +2023,8 @@ msgid "Weeks"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__wizard_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__wizard_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__wizard_id
 msgid "Wizard"
 msgstr ""
@@ -1581,6 +2032,43 @@ msgstr ""
 #. module: pan_quality
 #: model:pan.quality.reason,name:pan_quality.reason_method
 msgid "Work Instructions"
+msgstr ""
+
+#. module: pan_quality
+#. odoo-javascript
+#: code:addons/pan_quality/static/src/worksheet_field.xml:0
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__worksheet
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__worksheet
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Worksheet"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_check_wizard_question
+msgid "Worksheet Answer"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_question
+msgid "Worksheet Question"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__zpl
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__zpl
+msgid "ZPL"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "alias"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "e.g. Incoming Goods"
 msgstr ""
 
 #. module: pan_quality
@@ -1592,4 +2080,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "e.g. Weight"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "e.g. mycompany.com"
 msgstr ""

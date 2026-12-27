@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 CLOSE = {"type": "ir.actions.act_window_close"}
@@ -21,6 +21,8 @@ class PanQualityCheckWizard(models.TransientModel):
     title = fields.Char(related="check_id.title")
     test_type = fields.Selection(related="check_id.test_type")
     note = fields.Html(related="check_id.note")
+    has_worksheet = fields.Boolean(related="check_id.has_worksheet")
+    worksheet_document_page = fields.Integer(related="check_id.worksheet_document_page")
     product_id = fields.Many2one(related="check_id.product_id")
     lot_name = fields.Char(related="check_id.lot_name")
     sample = fields.Char(related="check_id.sample")
@@ -36,6 +38,11 @@ class PanQualityCheckWizard(models.TransientModel):
     additional_note = fields.Text("Note")
     failure_location_id = fields.Many2one(
         "stock.location", "Move to", domain="[('id', 'in', location_ids)]"
+    )
+    failed_qty = fields.Float("Failed Quantity", digits="Product Unit")
+    failed_unit = fields.Char(compute="_compute_failed_unit", compute_sudo=True)
+    failed_line_ids = fields.One2many(
+        "pan.quality.check.wizard.lot", "wizard_id", "Failed Lots/Serial Numbers"
     )
 
     @api.depends_context("lang")
@@ -64,6 +71,25 @@ class PanQualityCheckWizard(models.TransientModel):
         for wizard in self:
             wizard.location_ids = wizard.check_id.point_id.failure_location_ids
 
+    @api.depends("check_id")
+    def _compute_failed_unit(self):
+        for wizard in self:
+            wizard.failed_unit = wizard.check_id._failed_product().uom_id.name
+
+    def _failed_values(self):
+        """All of it, for who failed the check to make less."""
+        there = self.check_id.sudo()._failed_from() if self.location_ids else {}
+        by_lot = len(there) > 1 and False not in there
+        return {
+            "failed_qty": 0 if by_lot else sum(there.values()),
+            "failed_line_ids": [Command.clear()]
+            + [
+                Command.create({"name": name, "quantity": qty, "failed_qty": qty})
+                for name, qty in there.items()
+                if by_lot
+            ],
+        }
+
     def _reopen(self, **vals):
         self.write(vals)
         return {
@@ -84,14 +110,21 @@ class PanQualityCheckWizard(models.TransientModel):
         return failed._open_failed() if failed else CLOSE
 
     def _ask(self, check):
-        return self._reopen(
-            check_id=check.id,
-            phase="ask",
-            measure=0,
-            picture=False,
-            additional_note=False,
-            failure_location_id=False,
-        )
+        return self._reopen(**self._ask_values(check))
+
+    def _ask_values(self, check):
+        return {
+            "check_id": check.id,
+            "phase": "ask",
+            "measure": 0,
+            "picture": False,
+            "additional_note": False,
+            "failure_location_id": False,
+        }
+
+    def _answer_values(self):
+        """What a type of check has more than a result, a measure, a picture and a note."""
+        return {}
 
     def _give(self, result=None):
         self.ensure_one()
@@ -102,23 +135,49 @@ class PanQualityCheckWizard(models.TransientModel):
             if not measure and not check.tolerance_min <= 0 <= check.tolerance_max:
                 raise UserError(self.env._("%s: enter the measure.", self.title))
         state = self.check_id._answer(
-            result, measure, self.picture, self.additional_note
+            result,
+            measure,
+            self.picture,
+            self.additional_note,
+            **self._answer_values(),
         )
         if state == "fail" and (
             self.must_pass or self.failure_message or self.location_ids
         ):
-            return self._reopen(phase="failed")
+            return self._reopen(phase="failed", **self._failed_values())
         return self._next()
 
     def action_pass(self):
         return self._give("pass")
+
+    def action_print(self):
+        """Print the label; the browser passes the check after that."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.client",
+            "tag": "pan_quality_print_label",
+            "params": {
+                "report": self.check_id.action_print_label(),
+                "wizard_id": self.id,
+            },
+        }
 
     def action_fail(self):
         return self._give("fail")
 
     def action_next(self):
         if self.failure_location_id:
-            self.check_id._set_failure_location(self.failure_location_id)
+            lines = self.failed_line_ids
+            lots = {line.name: line.failed_qty for line in lines if line.failed_qty}
+            if (lines and not lots) or (
+                self.failed_unit and not lines and not self.failed_qty
+            ):
+                raise UserError(self.env._("%s: enter the quantity.", self.title))
+            self.check_id._set_failure_location(
+                self.failure_location_id,
+                self.failed_qty if self.failed_unit else 0,
+                None if all(x.failed_qty == x.quantity for x in lines) else lots,
+            )
         return self._next()
 
     def action_check_again(self):
@@ -128,6 +187,16 @@ class PanQualityCheckWizard(models.TransientModel):
 
     def action_create_alert(self):
         return self.check_id.action_create_alert()
+
+
+class PanQualityCheckWizardLot(models.TransientModel):
+    _name = "pan.quality.check.wizard.lot"
+    _description = "Failed Lot or Serial Number"
+
+    wizard_id = fields.Many2one("pan.quality.check.wizard", ondelete="cascade")
+    name = fields.Char("Lot/Serial Number", required=True, readonly=True)
+    quantity = fields.Float(digits="Product Unit", readonly=True)
+    failed_qty = fields.Float("Failed Quantity", digits="Product Unit")
 
 
 class PanQualityAcceptWizard(models.TransientModel):

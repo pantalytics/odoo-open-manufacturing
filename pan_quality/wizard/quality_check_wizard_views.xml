@@ -21,29 +21,55 @@
                         <field name="limits" invisible="test_type != 'measure'" />
                     </group>
                     <field name="note" nolabel="1" invisible="not note or phase == 'failed'" />
+                    <field name="has_worksheet" invisible="1" />
+                    <field name="worksheet_document_page" widget="pan_worksheet" nolabel="1" readonly="1" invisible="not has_worksheet or phase == 'failed'" />
                     <div class="alert alert-danger" role="alert" invisible="phase != 'failed'">
                         <strong>Failed</strong>
                         <span invisible="test_type != 'measure'">: <field name="measure" widget="pan_measure" readonly="1" class="oe_inline" options="{'hide_trailing_zeros': True}" /> <field name="norm_unit" class="oe_inline" /></span>
                         <field name="failure_message" nolabel="1" invisible="not failure_message" />
                     </div>
+                    <field name="question_ids" nolabel="1" invisible="test_type != 'worksheet' or phase == 'failed'">
+                        <list create="0" delete="0" editable="bottom" no_open="1">
+                            <field name="answer_type" column_invisible="1" force_save="1" />
+                            <field name="required" column_invisible="1" force_save="1" />
+                            <field name="name" force_save="1" />
+                            <field name="limits" force_save="1" />
+                            <field name="result" invisible="answer_type != 'pass_fail'" />
+                            <field name="answer" invisible="answer_type == 'pass_fail'" />
+                        </list>
+                    </field>
+                    <field name="answers_table" nolabel="1" invisible="test_type != 'worksheet' or phase != 'failed'" />
                     <group invisible="phase == 'failed'">
                         <label for="measure" invisible="test_type != 'measure'" />
                         <div class="o_row" invisible="test_type != 'measure'">
                             <field name="measure" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                             <field name="norm_unit" class="oe_inline ms-1" />
                         </div>
-                        <field name="picture" widget="image" options="{'size': [200, 200]}" />
+                        <field name="picture" invisible="test_type == 'print_label'" widget="image" options="{'size': [200, 200]}" />
                         <field name="additional_note" />
                     </group>
                     <group invisible="phase != 'failed' or not location_ids">
                         <field name="failure_location_id" options="{'no_create': True, 'no_open': True}" />
+                        <label for="failed_qty" invisible="not failure_location_id or failed_line_ids or not failed_unit" />
+                        <div class="o_row" invisible="not failure_location_id or failed_line_ids or not failed_unit">
+                            <field name="failed_qty" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            <field name="failed_unit" class="oe_inline ms-1" />
+                        </div>
+                        <field name="failed_line_ids" nolabel="1" colspan="2" invisible="not failure_location_id or not failed_line_ids">
+                            <list create="0" delete="0" editable="bottom">
+                                <field name="name" force_save="1" />
+                                <field name="quantity" force_save="1" />
+                                <field name="failed_qty" />
+                            </list>
+                        </field>
                     </group>
                 </sheet>
                 <footer invisible="phase == 'failed'">
                     <button name="action_pass" type="object" string="Pass" class="btn-success" invisible="test_type != 'pass_fail'" data-hotkey="q" />
                     <button name="action_fail" type="object" string="Fail" class="btn-danger" invisible="test_type != 'pass_fail'" data-hotkey="w" />
-                    <button name="action_pass" type="object" string="Confirm" class="btn-primary" invisible="test_type not in ('measure', 'picture')" data-hotkey="q" />
+                    <button name="action_pass" type="object" string="Confirm" class="btn-primary" invisible="test_type not in ('measure', 'picture', 'worksheet')" data-hotkey="q" />
                     <button name="action_pass" type="object" string="Done" class="btn-primary" invisible="test_type != 'instructions'" data-hotkey="q" />
+                    <button name="action_print" type="object" string="Print" class="btn-primary" invisible="test_type != 'print_label'" data-hotkey="q" />
                     <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x" />
                 </footer>
                 <footer invisible="phase != 'failed'">

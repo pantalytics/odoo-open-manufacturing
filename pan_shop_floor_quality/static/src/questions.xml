@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_quality.Questions">
+        <div t-foreach="props.questions" t-as="question" t-key="question_index" class="o_pan_floor_question border-top py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="fs-5">
+                    <div t-esc="question.name" />
+                    <div t-if="question.limits" class="text-muted" t-esc="question.limits" />
+                    <div t-if="!question.required" class="text-muted small">Optional</div>
+                </div>
+                <div t-if="question.type === 'pass_fail'" class="d-flex gap-2">
+                    <button class="btn btn-lg" name="question_pass" t-att-class="props.values[question_index] === 'pass' ? 'btn-success' : 'btn-light border'" t-on-click="() => this.choose(question_index, 'pass')">Pass</button>
+                    <button class="btn btn-lg" name="question_fail" t-att-class="props.values[question_index] === 'fail' ? 'btn-danger' : 'btn-light border'" t-on-click="() => this.choose(question_index, 'fail')">Fail</button>
+                </div>
+                <button t-elif="question.type === 'measure'" class="btn btn-lg btn-light border" name="question_measure" t-on-click="() => this.toggle(question_index)">
+                    <t t-if="typeof props.values[question_index] === 'number'"><t t-esc="amount(props.values[question_index])" /> <t t-esc="question.unit" /></t>
+                    <i t-else="" class="fa fa-calculator" aria-label="Measure" />
+                </button>
+            </div>
+            <Numpad t-if="state.open === question_index" value="props.values[question_index]" unit="question.unit" minus="true" onChange="(value) => (this.props.values[question_index] = value)" />
+            <textarea t-if="question.type === 'text'" class="form-control form-control-lg mt-2" rows="2" t-att-aria-label="question.name" t-model="props.values[question_index]" />
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor_quality.Answers">
+        <div t-foreach="props.step.questions" t-as="question" t-key="question_index" class="d-flex justify-content-between gap-3 border-top py-2 fs-5">
+            <span t-esc="question.name" />
+            <strong class="text-end" t-att-class="{ 'text-success': question.state === 'pass', 'text-danger': question.state === 'fail' }" t-esc="question.answer" />
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor_quality.StepQuestions" t-inherit="pan_shop_floor.Step" t-inherit-mode="extension">
+        <xpath expr="//Numpad[@t-if=&quot;props.step.type === 'measure'&quot;]" position="before">
+            <Questions t-if="props.step.type === 'worksheet'" questions="props.step.questions" values="values" />
+        </xpath>
+        <xpath expr="//div[@t-if='props.step.measure !== null']" position="before">
+            <t t-if="props.step.type === 'worksheet'" t-call="pan_shop_floor_quality.Answers" />
+        </xpath>
+    </t>
+</templates>

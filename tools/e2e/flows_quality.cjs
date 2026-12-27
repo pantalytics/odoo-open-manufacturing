@@ -53,6 +53,7 @@ module.exports = async ({f, shot}) => {
             ["pan_quality.action_check", "quality-checks"],
             ["pan_quality.action_alert", "quality-alerts"],
             ["pan_quality.action_check_report", "quality-report"],
+            ["pan_quality.action_alert_report", "quality-alert-report"],
             ["pan_quality.action_team", ""],
             ["pan_quality.action_stage", ""],
             ["pan_quality.action_reason", ""],
@@ -71,6 +72,25 @@ module.exports = async ({f, shot}) => {
         await admin.settle();
         await shot(admin.page, "quality-point");
         return admin.errors.join(" | ") || true;
+    });
+    await check("Q30", "the overview: the number of a team is the list behind it", async () => {
+        const team = `Goods ${RUN}`;
+        const id = await s.create("pan.quality.team", {name: team, alias_name: `goods-${RUN}`});
+        for (const title of ["Wet box", "Wrong colour"]) {
+            await s.create("pan.quality.alert", {title, team_id: id});
+        }
+        const card = admin.page.locator(`.o_kanban_record:has-text("${team}")`);
+        await admin.go("odoo/quality");
+        await card.waitFor();
+        await shot(admin.page, "quality-overview");
+        const number = (await card.innerText()).match(/Open Alerts\s*(\d+)/)?.[1];
+        await card.locator("text=Open Alerts").click();
+        await admin.page.waitForSelector('.o_kanban_record:has-text("Wet box")');
+        const behind = await admin.page.locator(".o_kanban_record:not(.o_kanban_ghost)").count();
+        await admin.go(`odoo/action-pan_quality.action_team/${id}`);
+        await admin.page.waitForSelector(".o_form_view [name=alias_name] input");
+        await shot(admin.page, "quality-team");
+        return (number === "2" && behind === 2 && !admin.errors.length) || `${number} ${behind} ${admin.errors}`;
     });
     await check("M01 M02", "the manufacturing order asks for the checks of its operations", async () => {
         const order = await f.order(f.table, 1);

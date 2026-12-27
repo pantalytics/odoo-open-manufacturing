@@ -25,6 +25,21 @@
         <field name="model_id" ref="model_pan_quality_check_wizard" />
         <field name="domain_force">[("create_uid", "=", user.id)]</field>
     </record>
+    <record id="rule_check_wizard_lot" model="ir.rule">
+        <field name="name">Do Quality Checks: own</field>
+        <field name="model_id" ref="model_pan_quality_check_wizard_lot" />
+        <field name="domain_force">[("create_uid", "=", user.id)]</field>
+    </record>
+    <record id="rule_check_wizard_question" model="ir.rule">
+        <field name="name">Do Quality Checks: own</field>
+        <field name="model_id" ref="model_pan_quality_check_wizard_question" />
+        <field name="domain_force">[("create_uid", "=", user.id)]</field>
+    </record>
+    <record id="rule_question_company" model="ir.rule">
+        <field name="name">Worksheet Questions: companies of the user</field>
+        <field name="model_id" ref="model_pan_quality_question" />
+        <field name="domain_force">[("point_id.company_id", "in", company_ids)]</field>
+    </record>
     <record id="rule_failed_wizard" model="ir.rule">
         <field name="name">Do Quality Checks: own</field>
         <field name="model_id" ref="model_pan_quality_failed_wizard" />

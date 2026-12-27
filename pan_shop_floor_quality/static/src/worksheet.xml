@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_quality.Worksheet">
+        <div class="o_pan_floor_worksheet my-2">
+            <div t-if="state.message" class="alert alert-warning d-flex justify-content-between align-items-center gap-2 mb-0">
+                <span t-esc="state.message" />
+                <button class="btn btn-lg btn-light border" name="retry" t-on-click="() => this.load(this.props)">Try Again</button>
+            </div>
+            <div t-elif="!state.pages" class="text-center p-3"><i class="fa fa-spinner fa-spin fa-2x" role="img" aria-label="Loading" /></div>
+            <t t-else="">
+                <div class="o_pan_floor_paper border" t-att-class="{ o_pan_floor_large: state.large }" t-on-click="() => (this.state.large = !this.state.large)">
+                    <canvas t-ref="canvas" role="img" aria-label="Worksheet" />
+                </div>
+                <div t-if="state.pages > 1" class="d-flex justify-content-between align-items-center gap-2">
+                    <button class="btn btn-lg btn-light border" name="previous_page" aria-label="Previous Page" t-att-disabled="state.page === 1" t-on-click="() => this.turn(-1)"><i class="fa fa-chevron-left" /></button>
+                    <span class="fs-5"><t t-esc="state.page" /> / <t t-esc="state.pages" /></span>
+                    <button class="btn btn-lg btn-light border" name="next_page" aria-label="Next Page" t-att-disabled="state.page === state.pages" t-on-click="() => this.turn(1)"><i class="fa fa-chevron-right" /></button>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor_quality.Step" t-inherit="pan_shop_floor.Step" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='props.step.limits']" position="before">
+            <Worksheet t-if="props.step.worksheet" url="props.step.worksheet.url" page="props.step.worksheet.page" />
+        </xpath>
+    </t>
+</templates>

@@ -37,6 +37,18 @@ leaves over it. The last column says how each was run:
 | Q20 | Script | Makes a check over RPC with a control point's name and easier limits | Gets the limits of the control point; one made by hand does not count for the plan | must | unit |
 | Q21 | Warehouse | Changes the lot or amount of a done transfer that was checked | Refused | must | unit |
 | Q22 | Dutch receiver | Types 10,2 or 10.2 | Both are 10.2 | must | js |
+| Q23 | Receiver | Opens a check with a PDF | It is in the dialog and on the check, at the page the control point says. A colleague without Inventory, another company and nobody at all cannot read it; a file that is not a PDF is refused | must | unit, browser Q23 |
+| Q24 | Receiver | Has to print the label of what came in, as PDF or ZPL | One per unit, one per lot, also of a lot that is only a name yet; the check is passed after the download and not before; asked for the lot when there is none. Again from the check | must | unit, js, browser Q24. Not on a real label printer |
+| Q25 | Receiver | Two of ten failed, sends those to the failure location | Eight on the shelf and two there, in one validation, without a backorder. Right with lots, serial numbers, packages, reservations, another unit, a part that comes in, two checks, a batch, and with the location or number changed after; compared with a count of the stock table | must | unit, browser Q25 |
+| Q26 | Shipper | Two of ten failed on a delivery | Eight are delivered on the sales order, two are on the backorder | must | unit |
+| Q27 | Receiver | Two of ten failed and the goods go on to a next transfer | The next transfer is for eight and never takes the failed ones | must | unit |
+| Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned | must | unit |
+| Q29 | Receiver | Two people say how many failed while a third validates | One of the two counts, and all ten are there | must | unit, three transactions |
+| Q30 | Quality manager | Opens Quality | A card per team with its checks to do and open alerts; the number is the list behind it, for the companies of the user | must | unit, browser Q30 |
+| Q31 | Vendor | Mails the address of a team | An alert of that team, in its company and its first stage, with the subject, the sender and the mail; its members have an activity. Whoever Accept Emails From keeps out makes nothing. A real mail server was not used | must | unit |
+| Q32 | Quality manager | Gives a team an address that is taken | Refused; without an address nothing is made, and who is no manager changes nothing | must | unit |
+| Q33 | Receiver | Fills in a worksheet: pass or fail, a measure, a text | Passed when every answer is good; a missing answer, or one that is none, is refused. Checked again, both stay readable | must | unit, browser Q33 |
+| Q34 | Quality manager | Changes the questions | Open checks ask the new ones, given answers stay. Somebody without rights on control points cannot | must | unit |
 
 ## Quality in manufacturing
 
@@ -89,6 +101,10 @@ leaves over it. The last column says how each was run:
 | F35 | Operator | No Backorder on a backorder with pieces halfway | Their components are used too, after a yes | must | unit, chain |
 | F36 | Office | Never uses the tablet: uneven work orders, splits, kits, steps, own orders for components, subcontracting, unbuild | The same as without Shop Floor | must | hand: 70 random orders beside Community, nothing differs |
 | F37 | Manager | Archives or deletes the only Allowed Operator | The work center stays closed and says why; deleting is refused | must | unit |
+| F38 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F38 |
+| F39 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F39 |
+| F40 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F40. The subcontractor: run `all` |
+| F41 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure fails the step and it is done again | must | unit, js, browser F41 |
 
 ## What goes wrong on the shop floor
 
@@ -109,6 +125,7 @@ leaves over it. The last column says how each was run:
 | N13 | Operator | Changes 3 to 4 to 3 without network, or scraps twice | Every tap is booked; only a finger that hits twice is one | must | js |
 | N14 | Two operators | One works on after the Done or the block of the other, which arrives late | Each keeps their own minutes | must | unit, random |
 | N15 | Operator, user of two companies | Taps on a work order of the company that is not chosen | Sign in and rules are those of the company of the work order | must | unit |
+| N16 | Operator | No network at a step with a PDF | The PDFs of the open order are there; one that was not read yet says No network, and comes with Try Again | must | js, browser N16 |
 
 ## Engineering changes
 

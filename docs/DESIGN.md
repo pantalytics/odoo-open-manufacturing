@@ -107,7 +107,7 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     the list; of the rest the first 100, and search or a scan of the paper finds the others.
 
 **Quality**
-16. One control point is one question. Types: Instructions, Pass or Fail, Measure, Picture. Per transfer, per product, or per line (lot).
+16. One control point is one question, or one worksheet with several (56). Types: Instructions, Pass or Fail, Measure, Picture, Print Label, Worksheet. Per transfer, per product, or per line (lot).
 17. Whoever may process a transfer or order answers its checks. Control points and accepting a failed check are for quality managers.
 18. A periodical point looks at the last check of that point. Every so many units: counted from the last check, per product, over transfers or over what a work order made. On demand: only when
     somebody makes the check from the document. What a subcontractor made is checked at its receipt: by the control points of the receipt, and by those of the manufacturing order behind it.
@@ -166,9 +166,25 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
 
+**What a check can have and do**
+50. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
+    Instructions step with a worksheet, because Community has no document or Google Slides link on an operation. The tablet reads the worksheets when an order opens and keeps the last ten in memory;
+    one that did not come says No network.
+51. A label is one of Community's own, for the product or lot the check is about, in the layout of the operation type. The check is passed after the browser had the file: a download that fails
+    leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
+52. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
+    because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
+    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
+53. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
+54. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
+55. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
+56. A worksheet is a list of questions on the control point (pass or fail, a measure with limits, a text), answered in one go. It passes when every answer is good; there is no other rule to choose, and a text is never wrong.
+    Questions and answers are kept together on the check, so a filled in one stays readable when the control point changes. The worksheets of Field Service are not used: those are a file per order with templates,
+    pictures per line and an offline store of their own, and Quality would then need them. Signatures, a picture per question and a layout are not there: one picture and one note per check.
+
 ## Not built
 
-Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, mail aliases for alerts and changes.
+Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, a mail alias for changes.
 
 ## Known differences
 

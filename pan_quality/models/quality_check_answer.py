@@ -100,6 +100,8 @@ class PanQualityCheck(models.Model):
         if check.point_id:
             again.write(check.point_id._check_values())
         check.replaced_by_id = again
+        # What failed is looked at again: until then it goes where it was planned.
+        check._sent_lines()._pan_take_back()
         check.message_post(
             body=self.env._("Checked again in %s", again.name),
         )
@@ -145,36 +147,3 @@ class PanQualityCheck(models.Model):
                 f"{self._number_text(quantity)} {check.product_id.uom_id.name}",
             )
         )
-
-    def _set_failure_location(self, location):
-        """The goods of this failed check go somewhere else than planned."""
-        self.ensure_one()
-        self._check_may_answer()
-        check = self.sudo()
-        if check.state != "fail" or check.replaced_by_id:
-            raise UserError(self.env._("%s did not fail.", check.display_name))
-        if location not in check.point_id.failure_location_ids:
-            raise UserError(
-                self.env._(
-                    "%s is not a failure location of this control point.",
-                    location.sudo().display_name,
-                )
-            )
-        check.failure_location_id = location
-        check._send_to_failure_location()
-
-    def _send_to_failure_location(self):
-        """Also right before the goods move: a line may have been added, or its location changed back."""
-        for check in self.sudo():
-            if (
-                check.state == "fail"
-                and check.failure_location_id
-                and not check.replaced_by_id
-            ):
-                lines = check._lines().filtered(
-                    lambda line, check=check: (
-                        line.state not in ("done", "cancel")
-                        and line.location_dest_id != check.failure_location_id
-                    )
-                )
-                lines.location_dest_id = check.failure_location_id

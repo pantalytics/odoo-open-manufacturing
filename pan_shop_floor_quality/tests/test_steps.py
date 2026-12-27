@@ -1,8 +1,9 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.addons.pan_quality.tests.common import png
+from odoo.addons.pan_quality.tests.common import pdf, png
 from odoo.addons.pan_shop_floor.tests.common import ShopFloorCommon
-from odoo.tests import tagged
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -50,6 +51,35 @@ class TestSteps(ShopFloorCommon):
         self.assertEqual({s["state"] for s in steps}, {"pass"})
         self.assertEqual(steps[1]["measure"], 10.5)
         self.ok(saw, "done", qty=5, seen=0)
+
+    def test_worksheet(self):
+        saw = self._order().workorder_ids[0]
+        self.assertFalse(self._steps(saw)[0]["worksheet"])
+        self.point.write(
+            {"worksheet_document": pdf("A", "B"), "worksheet_document_page": 2}
+        )
+        first = self._steps(saw)[0]["worksheet"]
+        self.assertEqual(first["page"], 2)
+        self.point.worksheet_document = pdf("C")
+        second = self._steps(saw)[0]["worksheet"]
+        self.assertNotEqual(first["url"], second["url"], "not the one in memory")
+
+    def test_print_label(self):
+        self.point.write({"test_type": "print_label", "test_report_type": "zpl"})
+        saw = self._order().workorder_ids[0]
+        step = self._steps(saw)[0]["id"]
+        said = self.refused("error", saw, "step", step=step, result="pass")
+        self.assertIn("print the label", said)
+        action = self.floor().label(step)
+        self.assertEqual(action["report_type"], "qweb-text")
+        self.ok(saw, "step", step=step, result="pass")
+        self.ok(saw, "done", qty=5, seen=0)
+        self.assertTrue(self.floor().label(step), "print again")
+        clerk = new_test_user(self.env, "sf_clerk", "stock.group_stock_user")
+        with self.assertRaises(AccessError):
+            self.floor(clerk).label(step)
+        with self.assertRaisesRegex(UserError, "not there"):
+            self.floor().label(-1)
 
     def test_failed_step_holds_back(self):
         saw = self._order().workorder_ids[0]
@@ -109,6 +139,80 @@ class TestSteps(ShopFloorCommon):
         self.ok(paint, "close")
         quants = self.quant._gather(self.table, location, strict=True)
         self.assertEqual(sum(quants.mapped("quantity")), 5)
+
+    def test_worksheet_with_questions(self):
+        self.point.write(
+            {
+                "test_type": "worksheet",
+                "question_ids": [
+                    (0, 0, {"name": "Clean"}),
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Depth",
+                            "answer_type": "measure",
+                            "maximum": 2,
+                            "unit": "mm",
+                        },
+                    ),
+                ],
+            }
+        )
+        saw = self._order().workorder_ids[0]
+        step = self._steps(saw)[0]
+        self.assertEqual(
+            [(q["name"], q["type"], q["limits"]) for q in step["questions"]],
+            [("Clean", "pass_fail", ""), ("Depth", "measure", "0 to 2 mm")],
+        )
+
+        def answers(clean, depth):
+            return [
+                {"name": "Clean", "value": clean},
+                {"name": "Depth", "value": depth},
+            ]
+
+        for wrong in (None, "x", answers("pass", None), answers("pass", "1")):
+            self.refused("error", saw, "step", step=step["id"], answers=wrong)
+        self.refused("error", saw, "step", step=step["id"], result="pass")
+        self.ok(saw, "step", step=step["id"], answers=answers("pass", 3))
+        shown = self._steps(saw)[0]
+        self.assertEqual((shown["state"], shown["blocks"]), ("fail", True))
+        self.assertEqual(shown["questions"][1]["answer"], "3 mm")
+        self.ok(saw, "again", step=step["id"])
+        again = self._steps(saw)[0]["id"]
+        self.ok(saw, "step", step=again, answers=answers("pass", 0))
+        self.assertEqual(self._steps(saw)[0]["state"], "pass")
+        self.ok(saw, "done", qty=5, seen=0)
+
+    def test_failure_location_for_a_part(self):
+        """Twice sent is once booked, and what the device says is checked."""
+        location = self.env["stock.location"].create(
+            {"name": "Rejected", "location_id": self.stock.id, "usage": "internal"}
+        )
+        self.point.failure_location_ids = location
+        saw, paint = self._order().workorder_ids
+        step = self._steps(saw)[0]["id"]
+        self.ok(saw, "step", step=step, measure=20)
+        self.assertEqual(
+            self._steps(saw)[0]["failed_from"],
+            {"total": 5, "unit": "Units", "digits": 2, "lots": []},
+        )
+        values = {"step": step, "location": location.id}
+        for wrong in ({"quantity": 6}, {"quantity": "2"}, {"lots": {"X": 1}}):
+            self.refused("error", saw, "location", **values, **wrong)
+        self.ok(saw, "location", **values, quantity=2)
+        self.ok(saw, "location", **values, quantity=2)
+        self.assertIn("2 Units", self._steps(saw)[0]["location"])
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=5, seen=0)
+        self.ok(paint, "close")
+        count = {}
+        for quant in self.env["stock.quant"].search(
+            [("product_id", "=", self.table.id), ("location_id.usage", "=", "internal")]
+        ):
+            count[quant.location_id] = count.get(quant.location_id, 0) + quant.quantity
+        self.assertEqual(count, {self.stock: 3, location: 2})
 
     def test_checks_of_the_order_are_at_the_end(self):
         self.point.active = False

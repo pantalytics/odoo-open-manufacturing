@@ -33,7 +33,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Overview of all orders | One page with every order that is open, not only per work center | missing | The first screen has work centers and My Work | 2 |
 | Orders without work orders | Register and close them on the tablet | missing | They are not on the tablet at all | 2 |
 | Components available | Show only what is ready to be made | partly | The state of the work order shows, whether its components are in stock does not | 2 |
-| Worksheet in PDF | The work instruction of an operation as PDF or Google Slides | missing | Only text and pictures | 3 |
+| Worksheet in PDF | The work instruction of an operation as PDF or Google Slides | there | As a step of the operation with the PDF on its control point. No Google Slides: Community has no field for the link | |
 | Open Shop Floor from an order | A button on the order and the work order | partly | Only on the work center | 4 |
 | Work centers on this tablet | Choose which ones show | partly | The tablet opens its last work center; the first screen always lists them all | 4 |
 | Undo Done | Take back Mark as Done or Close Production before the card is gone | missing | Only Start can be undone | 6 |
@@ -55,13 +55,13 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Checks on transfers and orders | Answer them there, and the document waits | there | Also over the API and in a batch | |
 | Checks by hand | One check without a control point | there | | |
 | Quality alerts | Stages, team, root cause, tags, priority, corrective and preventive actions | there | | |
-| Failure location | What failed goes to a chosen location | partly | The whole quantity of the check goes there. When a part is good, the good part goes on and the rest waits on a backorder | 5 |
-| Print Label | A step that prints the label of the product or lot | missing | Odoo Community prints labels when the order is done | 5 |
-| Worksheet in PDF | A document on a check | missing | Same as at Shop Floor | 3 |
-| Overview per team | Teams with the number of open checks and alerts | missing | Teams are only in Configuration | 9 |
-| Reports | Pivot and graph of checks and of alerts | partly | Those of alerts are on the alerts themselves, not under Reporting | 9 |
-| Email address of a team | A mail to it becomes an alert | missing | | 9 |
-| Worksheet | A form with several questions, and a rule for when it passes | missing | One question per check; make several control points instead | 10 |
+| Failure location | What failed goes to a chosen location | there | All of it, a number, or the lots and serial numbers that failed, in one validation | |
+| Print Label | A step that prints the label of the product or lot | there | With the labels and layouts of Community. No choice of printer: that is what the browser or a printer module does | |
+| Worksheet in PDF | A document on a check | there | | |
+| Overview per team | Teams with the number of open checks and alerts | there | | |
+| Reports | Pivot and graph of checks and of alerts | there | | |
+| Email address of a team | A mail to it becomes an alert | there | With Odoo's own mail alias, and its choice of who may send | |
+| Worksheet | A form with several questions, and a rule for when it passes | there | Pass or fail, measures with limits, and text. Passes when every answer is good: no own rule per template, no designer for the page | |
 | Register Production, Register Consumed Materials as a step | A place in the order of the steps | not doing | Shop Floor has its own place for both | |
 | Spreadsheet | A check in a spreadsheet | not doing | The spreadsheet editor is Enterprise | |
 

@@ -4,6 +4,7 @@ import base64
 import io
 
 from PIL import Image
+from reportlab.pdfgen.canvas import Canvas
 
 from odoo.tests import TransactionCase, new_test_user
 
@@ -11,6 +12,17 @@ from odoo.tests import TransactionCase, new_test_user
 def png(color="red"):
     out = io.BytesIO()
     Image.new("RGB", (8, 8), color).save(out, "PNG")
+    return base64.b64encode(out.getvalue())
+
+
+def pdf(*pages):
+    """A PDF with one line of text on each page."""
+    out = io.BytesIO()
+    paper = Canvas(out)
+    for text in pages or ("Worksheet",):
+        paper.drawString(100, 700, text)
+        paper.showPage()
+    paper.save()
     return base64.b64encode(out.getvalue())
 
 

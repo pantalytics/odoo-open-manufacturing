@@ -3,19 +3,6 @@
 from odoo import fields, models
 
 
-class PanQualityTeam(models.Model):
-    _name = "pan.quality.team"
-    _description = "Quality Team"
-    _order = "sequence, id"
-
-    name = fields.Char(required=True, translate=True)
-    sequence = fields.Integer(default=10)
-    active = fields.Boolean(default=True)
-    color = fields.Integer()
-    company_id = fields.Many2one("res.company", index=True)
-    user_ids = fields.Many2many("res.users", string="Members")
-
-
 class PanQualityReason(models.Model):
     _name = "pan.quality.reason"
     _description = "Root Cause"
