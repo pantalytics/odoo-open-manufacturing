@@ -166,6 +166,13 @@ leaves over it. The last column says how each was run:
 | E20 | Planner | Moves orders to the new version after Apply | Components, by-products, work orders and what is reserved are those of the new version, also what is booked after it; a started order stays and is named | must | unit, counted by hand; browser E20 |
 | E21 | Approver | Opens the overview | Open changes, own approvals, all approvals and what can be applied, per type | | unit, browser E21 |
 | E22 | Customer | Mails the address of a type | A change with the text and files of the mail; an answer goes to the same change | | unit |
+| E23 | Planner | Presses Use New Version on an order with a work order, component, by-product or amount changed by hand | It keeps its version, and the list says what was changed | must | unit |
+| E24 | Planner | The same with a kit in it, or lots that were chosen | The work orders of the kit are there; the chosen lots stay as far as they are needed | must | unit |
+| E25 | Engineer | Sends a state, a version or an origin along as a default or in a call | Ignored or refused, also in what the screen shows before saving | must | unit |
+| E26 | Operator | Opens an engineering change from a bill of materials | Opens, read only | must | unit |
+| E27 | Engineer | Changes the type of a change, or moves it back | Approvers of stages it is not in are not asked | must | unit |
+| E28 | Engineer | Archives a scheduled change | Refused: cancel it first | must | unit |
+| E29 | Engineer | A scheduled change without a responsible cannot be applied | Somebody who can do something about it gets the activity | must | unit |
 
 ## Reporting
 

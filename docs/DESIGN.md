@@ -122,9 +122,11 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 20. **An approval is for what was seen.** It holds the fingerprint of the new version, its code and its subcontractors too. A later change to that version makes the approval count no more: it
     says so, and who has to approve is asked again. The new version takes the place of the old one between the other bills of materials of the product, so the default stays the default.
 21. A change moves forward one stage after the other when the approvals of each stage are in, also by dragging and over RPC. Approvals are per stage: a role with the people who can give it, required or optional.
+    Asked are those of the stages it got to; what nobody answered goes when the type changes or it moves back.
 22. The current bill of materials changed in the meantime: the change cannot be applied before somebody pressed Up to Date. When applying would undo what a colleague did, that asks per line
     whose to use, or all of one side; what is undone is in the history by name.
-23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible.
+23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible;
+    when that is nobody, or somebody who left or has no rights here, for who made it, else the approvers, else the administrators. A scheduled change is not archived before it is cancelled.
 24. A change can also be for the product only, without a bill of materials.
 25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person. A setting of the stage, on for a new one.
 26. What this version was copied from is kept per line. Up to Date merges nothing by itself: only what was chosen as the current version's is taken over, and the approvals start again.
@@ -138,7 +140,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     has no rights on changes: the server checks what the tablet sent and writes it.
 52. Back to an old version is a change with a copy of that version, compared with the current one. It gets the next number, with approvals and conflicts as always.
 53. **Orders never go to a new version by themselves.** It is offered on the change and on the order, for draft and confirmed orders of every older version. Not when a work order was started, something
-    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again.
+    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again, the same lots first.
+    Nor when a work order, component or by-product was added, removed or changed on the order by hand: that would be thrown away. Work orders of kits are made again too, which Update BoM of Odoo leaves out.
 54. A mail to the address of a type makes a change without a product. It can be read and assigned, and starts when an engineer chose the product.
 
 **Smaller ones, found while building**
