@@ -6,6 +6,7 @@
 #   floor     pan_shop_floor alone, without Quality
 #   plm       pan_plm alone, without Quality
 #   cost      pan_shop_floor_cost, without Quality
+#   forecast  pan_mrp_forecast, with the modules of the OCA it needs, fetched from GitHub at the commits below
 #
 # A test that is skipped fails the run: Odoo skips the JavaScript tests in silence when there is no Chrome.
 #
@@ -22,6 +23,9 @@ export TOOLS="$here/tools" SEEDS="${SEEDS:-0-5}" STEPS="${STEPS:-200}"
 # Chrome for Testing keeps every version, so what CI tests with does not move.
 chrome="159.0.8154.112"
 chrome_sha256="6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb"
+# What docs/FORECAST.md was tried with.
+oca_manufacture="6d35f7413467119ddd4a82265326aa21528002ae"
+oca_warehouse="7b3fb302b5583c7eeeba38b29bd8a5557af1d844"
 # Chrome for Testing has no build for Linux on arm.
 export DOCKER_DEFAULT_PLATFORM="${DOCKER_DEFAULT_PLATFORM:-linux/amd64}"
 
@@ -31,11 +35,14 @@ for file in "$here"/*/__manifest__.py; do
   version="$(python3 -c "import ast,sys;print(ast.literal_eval(open(sys.argv[1]).read())['version'])" "$file")"
   [[ "$version" =~ ^19\.0(\.[0-9]+){3}$ ]] || { echo "$module: version $version is not like 19.0.1.0.0."; exit 1; }
   echo "$module $version"
-  modules+=("$module")
+  # It needs modules that are not here, so it has a run of its own.
+  [[ "$module" == pan_mrp_forecast ]] || modules+=("$module")
 done
 list="$(IFS=,; echo "${modules[*]}")"
 
 work="$(mktemp -d)"
+# Read by the user in the container too.
+chmod 755 "$work" && mkdir "$work/oca"
 net="${CI_NAME:-open-manufacturing-ci}-$$"
 made=()
 cleanup() {
@@ -52,6 +59,16 @@ cleanup() {
 }
 trap cleanup EXIT
 fail() { echo "FAILED: $1"; exit 1; }
+
+# oca REPOSITORY COMMIT MODULE...: those modules, in $work/oca.
+oca() {
+  local from="$work/oca-$1" repository="$1" commit="$2"
+  shift 2
+  git init -q "$from"
+  git -C "$from" fetch -q --depth 1 "https://github.com/OCA/$repository" "$commit"
+  git -C "$from" checkout -q FETCH_HEAD -- "$@"
+  (cd "$from" && mv "$@" "$work/oca/")
+}
 
 # The Odoo image with Chrome, by name: another base, Chrome or recipe is another name.
 image_with_chrome() {
@@ -96,6 +113,8 @@ if [[ -z "${ODOO_SRC:-}" ]]; then
   for _ in $(seq 1 30); do docker exec "$net-db" pg_isready -U odoo >/dev/null 2>&1 && break; sleep 1; done
 fi
 
+# Behind the addons path, only in the run that needs it: Odoo refuses a folder without modules.
+oca_path=""
 # odoo DATABASE ARGS...: ARGS as for odoo-bin, `shell` first when it is a shell.
 odoo() {
   local db="$1" command=()
@@ -104,13 +123,13 @@ odoo() {
   if [[ -n "${ODOO_SRC:-}" ]]; then
     "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" "${command[@]}" -d "$db" \
       --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
-      --addons-path="$ODOO_SRC/addons,$here" --http-port="${HTTP_PORT:-18575}" "$@"
+      --addons-path="$ODOO_SRC/addons,$here$oca_path" --http-port="${HTTP_PORT:-18575}" "$@"
   else
     # The image's entrypoint takes the database from HOST / USER / PASSWORD and waits for it.
-    docker run --rm -i --name "$net-odoo" --network "$net" -v "$here:/mnt/extra-addons:ro" \
+    docker run --rm -i --name "$net-odoo" --network "$net" -v "$here:/mnt/extra-addons:ro" -v "$work/oca:/mnt/oca:ro" \
       -v "$net-data:/var/lib/odoo" -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo \
       -e TOOLS=/mnt/extra-addons/tools -e SEEDS -e STEPS "$image" \
-      odoo "${command[@]}" -d "$db" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons "$@"
+      odoo "${command[@]}" -d "$db" --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons"$oca_path" "$@"
   fi
 }
 
@@ -159,9 +178,16 @@ run() {
 
 # What ours only meets when somebody has it: subcontracting, kits in sales orders, purchase orders and batches.
 with=",mrp_subcontracting,sale_mrp,purchase,stock_picking_batch"
-runs=" ${RUNS:-all quality floor plm cost} "
+runs=" ${RUNS:-all quality floor plm cost forecast} "
 [[ "$runs" != *" all "* ]] || run all "$list" "$with" --with-demo
 [[ "$runs" != *" quality "* ]] || run quality pan_quality ""
 [[ "$runs" != *" floor "* ]] || run floor pan_shop_floor ""
 [[ "$runs" != *" plm "* ]] || run plm pan_plm ""
 [[ "$runs" != *" cost "* ]] || run cost pan_shop_floor_cost ""
+if [[ "$runs" == *" forecast "* ]]; then
+  oca manufacture "$oca_manufacture" mrp_multi_level mrp_multi_level_estimate mrp_warehouse_calendar
+  oca stock-logistics-warehouse "$oca_warehouse" stock_demand_estimate stock_warehouse_calendar
+  oca_path=",/mnt/oca"
+  [[ -z "${ODOO_SRC:-}" ]] || oca_path=",$work/oca"
+  run forecast pan_mrp_forecast ""
+fi
