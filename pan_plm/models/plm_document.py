@@ -329,11 +329,13 @@ class PanPlmChange(models.Model):
             return there._pan_copy(self, company_id=self.company_id.id)
         return super()._copy_part(there)
 
-    def _take_value(self, mine, there, name):
-        if name == "checksum":
-            mine.write({"raw": there.raw, "mimetype": there.mimetype})
-        else:
-            super()._take_value(mine, there, name)
+    def _values_of(self, there, names):
+        if "checksum" not in names:
+            return super()._values_of(there, names)
+        values = super()._values_of(
+            there, [name for name in names if name != "checksum"]
+        )
+        return {**values, "raw": there.raw, "mimetype": there.mimetype}
 
     # -- applying -------------------------------------------------------------------------------
 

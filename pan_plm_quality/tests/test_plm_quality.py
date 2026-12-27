@@ -111,6 +111,43 @@ class TestPlmQuality(PlmCommon):
         self.assertEqual(read.question_ids.mapped("name"), ["Very clean"])
         self.assertEqual(self.read.question_ids.mapped("name"), ["Very clean"])
 
+    def _update(self, change, *theirs):
+        """In the dialog: the current version for these fields, this change for the rest."""
+        wizard = self.env["pan.plm.update.wizard"].browse(
+            change.action_up_to_date()["res_id"]
+        )
+        for line in wizard.line_ids:
+            line.use = "theirs" if line.field_name in theirs else "mine"
+        wizard.with_user(self.engineer).action_confirm()
+
+    def test_a_step_that_became_a_worksheet(self):
+        """The type is refused without the questions: they are taken over together, whatever is chosen first."""
+        template = self._template([(0, 0, {"name": "Clean"})])
+        for theirs in (("questions", "test_type"), ("test_type",)):
+            self.read.write({"test_type": "instructions", "template_id": False})
+            change = self._change()
+            self.read.write({"test_type": "worksheet", "template_id": template.id})
+            self._update(change, *theirs)
+            read = self._steps(change)[0]
+            self.assertEqual(read.test_type, "worksheet")
+            self.assertEqual(read.question_ids.mapped("name"), ["Clean"])
+            self.assertFalse(change.line_ids or change.has_conflict)
+            # And back.
+            self.read.write({"test_type": "instructions", "template_id": False})
+            self._update(change, *theirs)
+            self.assertEqual(read.test_type, "instructions")
+            self.assertFalse(read.template_id or change.line_ids)
+            change.action_cancel()
+
+    def test_limits_are_taken_over_together(self):
+        self.length.write({"test_type": "measure", "tolerance_min": 1})
+        self.length.tolerance_max = 2
+        change = self._change()
+        self.length.write({"tolerance_min": 11, "tolerance_max": 12})
+        self._update(change, "tolerance_min", "tolerance_max")
+        length = self._steps(change)[1]
+        self.assertEqual((length.tolerance_min, length.tolerance_max), (11, 12))
+
     def test_worksheet_in_what_changed(self):
         self.read.write(
             {"worksheet_document": pdf("A"), "worksheet_document_name": "a"}

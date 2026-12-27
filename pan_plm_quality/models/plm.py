@@ -136,13 +136,24 @@ class PanPlmChange(models.Model):
         parts = super()._parts(bom, kind)
         return parts.pan_point_ids if kind == "step" else parts
 
-    def _take_theirs(self, there, here, theirs):
-        """A worksheet comes with its name."""
-        super()._take_theirs(there, here, theirs)
-        for kind, key, field in theirs:
-            part, mine = there.get((kind, key)), here.get((kind, key))
-            if field == "worksheet_document" and part and mine:
-                mine.worksheet_document_name = part.worksheet_document_name
+    def _bring_up_to_date(self, theirs=()):
+        """What a step asks belongs to its type: a Worksheet without questions is none."""
+        types = {(kind, key) for kind, key, name in theirs if name == "test_type"}
+        more = {
+            (row["kind"], key, "questions")
+            for key, row, _mine in (self.sudo()._undone() if types else ())
+            if row["field_name"] == "questions" and (row["kind"], key) in types
+        }
+        return super()._bring_up_to_date({*theirs, *more})
+
+    def _values_of(self, there, names):
+        """A worksheet comes with its name, questions with their template."""
+        if there._name != "pan.quality.point":
+            return super()._values_of(there, names)
+        names = ["template_id" if name == "questions" else name for name in names]
+        if "worksheet_document" in names:
+            names.append("worksheet_document_name")
+        return super()._values_of(there, names)
 
     def _match_parts(self, current, documents, known):
         result = super()._match_parts(current, documents, known)

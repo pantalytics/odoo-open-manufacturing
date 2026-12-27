@@ -188,6 +188,7 @@ leaves over it. The last column says how each was run:
 | E33 | Engineer | Changes the type of a change, or moves it back | Approvers of stages it is not in are not asked | must | unit |
 | E34 | Engineer | Archives a scheduled change | Refused: cancel it first | must | unit |
 | E35 | Engineer | A scheduled change without a responsible cannot be applied | Somebody who can do something about it gets the activity | must | unit |
+| E36 | Engineer | Takes over from the current version that a step became a Worksheet | The type comes with its questions, limits come together | | unit |
 
 ## Reporting
 
