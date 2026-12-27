@@ -48,6 +48,7 @@ module.exports = async ({f, shot}) => {
         await u.press("more");
         await shot(page, "more");
         await page.click('.o_pan_floor_sheet button:has-text("Add Component")');
+        await page.waitForSelector("input[name=product]:focus");
         await page.keyboard.type(`SCREW${RUN}`, {delay: 2});
         await page.keyboard.press("Enter");
         await page.waitForSelector(".o_pan_floor_sheet .o_pan_floor_keys");
