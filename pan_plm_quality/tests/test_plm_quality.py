@@ -111,6 +111,43 @@ class TestPlmQuality(PlmCommon):
         self.assertEqual(read.question_ids.mapped("name"), ["Very clean"])
         self.assertEqual(self.read.question_ids.mapped("name"), ["Very clean"])
 
+    def _update(self, change, *theirs):
+        """In the dialog: the current version for these fields, this change for the rest."""
+        wizard = self.env["pan.plm.update.wizard"].browse(
+            change.action_up_to_date()["res_id"]
+        )
+        for line in wizard.line_ids:
+            line.use = "theirs" if line.field_name in theirs else "mine"
+        wizard.with_user(self.engineer).action_confirm()
+
+    def test_a_step_that_became_a_worksheet(self):
+        """The type is refused without the questions: they are taken over together, whatever is chosen first."""
+        template = self._template([(0, 0, {"name": "Clean"})])
+        for theirs in (("questions", "test_type"), ("test_type",)):
+            self.read.write({"test_type": "instructions", "template_id": False})
+            change = self._change()
+            self.read.write({"test_type": "worksheet", "template_id": template.id})
+            self._update(change, *theirs)
+            read = self._steps(change)[0]
+            self.assertEqual(read.test_type, "worksheet")
+            self.assertEqual(read.question_ids.mapped("name"), ["Clean"])
+            self.assertFalse(change.line_ids or change.has_conflict)
+            # And back.
+            self.read.write({"test_type": "instructions", "template_id": False})
+            self._update(change, *theirs)
+            self.assertEqual(read.test_type, "instructions")
+            self.assertFalse(read.template_id or change.line_ids)
+            change.action_cancel()
+
+    def test_limits_are_taken_over_together(self):
+        self.length.write({"test_type": "measure", "tolerance_min": 1})
+        self.length.tolerance_max = 2
+        change = self._change()
+        self.length.write({"tolerance_min": 11, "tolerance_max": 12})
+        self._update(change, "tolerance_min", "tolerance_max")
+        length = self._steps(change)[1]
+        self.assertEqual((length.tolerance_min, length.tolerance_max), (11, 12))
+
     def test_worksheet_in_what_changed(self):
         self.read.write(
             {"worksheet_document": pdf("A"), "worksheet_document_name": "a"}
@@ -259,3 +296,69 @@ class TestPlmQuality(PlmCommon):
                 ("step", "update", "Length", "tolerance_max"),
             },
         )
+
+    def test_a_step_does_not_hide_another(self):
+        change = self._change()
+        length = self._steps(change)[1]
+        vals = {"title": "Hidden", "operation_id": length.operation_id.id}
+        with self.assertRaises(UserError):
+            length.pan_origin_ref = 0
+        copied = length.with_context(pan_plm_new_version=True).copy(vals)
+        self.assertFalse(copied.pan_origin_ref)
+        copied.sudo().pan_origin_ref = length.pan_origin_ref
+        change.sudo().base = change.base
+        self.assertEqual(
+            change.line_ids.mapped(lambda x: (x.kind, x.action, x.name)),
+            [("step", "add", "Hidden")],
+        )
+
+    def test_who_looks_after_a_step(self):
+        team = self.env["pan.quality.team"].create({"name": "Night"})
+        change = self._change()
+        self.length.team_id = team
+        self.assertEqual(change.conflict_line_ids.field_name, "team_id")
+        self._steps(change)[0].reason = "<p>Asked by a customer</p>"
+        self.assertEqual(change.line_ids.mapped("field_name"), ["reason"])
+
+    def test_a_step_that_says_it_is_another(self):
+        change = self._change()
+        read = self._steps(change)[0]
+        step = read.create(
+            {
+                "title": "Hidden",
+                "operation_id": read.operation_id.id,
+                "test_type": "instructions",
+                "pan_origin_ref": read.pan_origin_ref,
+            }
+        )
+        self.assertFalse(step.pan_origin_ref)
+        self.assertEqual(change.line_ids.mapped("name"), ["Hidden"])
+
+    def test_steps_of_a_kit(self):
+        """The work order of a kit in the order keeps its steps, once."""
+        frame = self.env["product.product"].create({"name": "Frame"})
+        kit = self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": frame.product_tmpl_id.id,
+                "type": "phantom",
+                "bom_line_ids": [(0, 0, {"product_id": self.glue.id})],
+                "operation_ids": [
+                    (0, 0, {"name": "Weld", "workcenter_id": self.saw.id})
+                ],
+            }
+        )
+        self.bom.bom_line_ids = [(0, 0, {"product_id": frame.id})]
+        self.env["pan.quality.point"].create(
+            {
+                "title": "Seam",
+                "operation_id": kit.operation_ids.id,
+                "test_type": "pass_fail",
+            }
+        )
+        order, _change = self._orders_and_a_new_version(1)
+        titles = ["Length", "Seam"]
+        self.assertIn("Seam", order.pan_check_ids.mapped("title"))
+        order.action_pan_new_version()
+        self.assertEqual(sorted(order.pan_check_ids.mapped("title")), titles)
+        seam = order.pan_check_ids.filtered(lambda c: c.title == "Seam")
+        self.assertEqual(seam.workorder_id.name, "Weld")

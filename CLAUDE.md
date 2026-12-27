@@ -11,7 +11,7 @@ Shop floor, quality and engineering changes for Odoo 19 Community. [docs/DESIGN.
 | `pan_shop_floor/models/` | `shop_floor.py` and `shop_floor_*.py`: what the screen reads (`payload`) and the one method that books (`run`), per kind of tap |
 | `pan_shop_floor/static/src/core/queue.js` | The taps that wait on the device |
 | `pan_shop_floor_quality/` | Checks as steps |
-| `pan_plm/models/` | `plm_snapshot.py` a version as values and what differs; `plm_change.py` the change and what is locked; `plm_change_apply.py` start and apply; `plm_approval.py`; `plm_document.py` the design files of a version |
+| `pan_plm/models/` | `plm_snapshot.py` a version as values and what differs; `plm_change.py` the change and what is locked; `plm_change_apply.py` start and apply; `plm_approval.py`; `plm_document.py` the design files of a version, `mrp_bom_document.py` those of a bill of materials; `plm_history.py` |
 | `pan_plm_quality/` | Quality steps in a change |
 | `pan_shop_floor_plm/` | Suggestions from the tablet: `shop_floor.py` checks them, `plm_suggestion.py` puts them on a change |
 | `docs/` | SCENARIOS (one line per expectation, how it was run), COLUMNS (Enterprise's data), screens |

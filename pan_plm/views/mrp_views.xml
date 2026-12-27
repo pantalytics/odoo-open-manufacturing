@@ -29,6 +29,9 @@
                 <field name="pan_change_id" invisible="not pan_change_id" />
                 <field name="pan_previous_bom_id" invisible="not pan_previous_bom_id" context="{'active_test': False}" />
             </field>
+            <chatter position="attributes">
+                <attribute name="reload_on_attachment">True</attribute>
+            </chatter>
         </field>
     </record>
     <record id="view_bom_list" model="ir.ui.view">

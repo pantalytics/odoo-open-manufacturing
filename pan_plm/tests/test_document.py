@@ -8,52 +8,11 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import file_path
 
-from .common import PlmCommon
+from .common import DocumentCommon, PlmCommon
 
 
 @tagged("post_install", "-at_install")
-class TestDocument(PlmCommon):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.product = cls.table.product_tmpl_id
-        cls.drawing = cls._file(cls.product, "drawing.pdf", b"one")
-        cls.manual = cls._file(cls.product, "manual.pdf", b"read")
-
-    @classmethod
-    def _file(cls, record, name, raw, user=None, **vals):
-        return (
-            cls.env["product.document"]
-            .with_user(user or cls.env.user)
-            .create(
-                {
-                    "name": name,
-                    "raw": raw,
-                    "res_model": record._name,
-                    "res_id": record.id,
-                    "attached_on_mrp": "bom",
-                    **vals,
-                }
-            )
-        )
-
-    def _of(self, change, name):
-        return change.document_ids.filtered(lambda d: d.name == name)
-
-    def _now(self, documents):
-        return {d.name: d.raw for d in documents}
-
-    def _product_files(self):
-        found = self.env["product.document"].search(
-            [("res_model", "=", "product.template"), ("res_id", "=", self.product.id)]
-        )
-        return self._now(found)
-
-    def _apply(self, change):
-        change.stage_id = self.ready
-        change.action_apply()
-        self.assertEqual(change.state, "done")
-
+class TestDocument(DocumentCommon):
     def test_replaced_added_and_taken_out(self):
         order = self.env["mrp.production"].create(
             {"product_id": self.table.id, "product_qty": 1}
@@ -82,7 +41,8 @@ class TestDocument(PlmCommon):
         )
         self._apply(change)
         new = {"drawing.pdf": b"three", "label.pdf": b"new"}
-        self.assertEqual(self._product_files(), new)
+        self.assertEqual(self._product_files(), {"drawing.pdf": b"three"})
+        self.assertEqual(self._bom_files(change.new_bom_id), {"label.pdf": b"new"})
         self.assertEqual(self._now(change.document_ids), new)
         self.assertEqual(self._now(change.new_bom_id._pan_documents()), new)
         self.assertFalse(self.manual.active)
@@ -144,8 +104,10 @@ class TestDocument(PlmCommon):
         mine.action_apply()
         self.assertEqual(
             self._product_files(),
-            {"drawing.pdf": b"theirs", "manual.pdf": b"mine", "label.pdf": b"label"},
+            {"drawing.pdf": b"theirs", "manual.pdf": b"mine"},
         )
+        label = {"label.pdf": b"label"}
+        self.assertEqual(self._bom_files(mine.new_bom_id), label)
 
     def test_product_changed_by_hand(self):
         change = self._change()

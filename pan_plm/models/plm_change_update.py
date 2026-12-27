@@ -134,15 +134,20 @@ class PanPlmChange(models.Model):
         known = self.base or {}
         result = {("bom", "bom"): bom}
         for kind in self._part_fields():
-            for record in self._parts(bom, kind):
-                if "active" not in record._fields or record.active:
-                    result[kind, Snapshot._key(record, known.get(kind, {}))] = record
+            records = self._parts(bom, kind)
+            if "active" in records._fields:
+                records = records.filtered("active")
+            for record, key in Snapshot._keys(records, known.get(kind, {})).items():
+                result[kind, key] = record
         return result
 
     def _take_theirs(self, there, here, theirs):
         """Per part of the current version: the new version gets it, gets its value, or loses it."""
         kinds = self._part_kinds()
+        names = {}
         for kind, key, field in sorted(theirs, key=lambda one: kinds.index(one[0])):
+            names.setdefault((kind, key), []).append(field)
+        for (kind, key), fields in names.items():
             part = there.get((kind, key))
             mine = here.get((kind, key))
             if not part:
@@ -150,11 +155,15 @@ class PanPlmChange(models.Model):
                     mine.unlink()
             elif not mine:
                 here[kind, key] = self._copy_part(part)
-            elif field:
-                self._take_value(mine, part, field)
+            else:
+                mine.write(self._values_of(part, [name for name in fields if name]))
 
-    def _take_value(self, mine, there, name):
-        mine[name] = self._mapped(there, name)
+    def _values_of(self, there, names):
+        """Of one part, to write at once: one can be refused without the other, as a unit of another product."""
+        return {
+            name: there._fields[name].convert_to_write(self._mapped(there, name), there)
+            for name in names
+        }
 
     def _copy_part(self, there):
         default = {

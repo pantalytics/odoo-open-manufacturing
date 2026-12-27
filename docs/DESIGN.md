@@ -122,24 +122,39 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 20. **An approval is for what was seen.** It holds the fingerprint of the new version, its code and its subcontractors too. A later change to that version makes the approval count no more: it
     says so, and who has to approve is asked again. The new version takes the place of the old one between the other bills of materials of the product, so the default stays the default.
 21. A change moves forward one stage after the other when the approvals of each stage are in, also by dragging and over RPC. Approvals are per stage: a role with the people who can give it, required or optional.
+    Asked are those of the stages it got to; what nobody answered goes when the type changes or it moves back.
 22. The current bill of materials changed in the meantime: the change cannot be applied before somebody pressed Up to Date. When applying would undo what a colleague did, that asks per line
     whose to use, or all of one side; what is undone is in the history by name.
-23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible.
+23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible;
+    when that is nobody, or somebody who left or has no rights here, for who made it, else the approvers, else the administrators. A scheduled change is not archived before it is cancelled.
 24. A change can also be for the product only, without a bill of materials.
 25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person. A setting of the stage, on for a new one.
 26. What this version was copied from is kept per line. Up to Date merges nothing by itself: only what was chosen as the current version's is taken over, and the approvals start again.
 27. An engineer writes only the new version of a change in progress, with its lines, by-products, operations and quality steps. Manufacturing managers keep all their rights.
 28. The version of a bill of materials counts up by itself. The version of the product counts only the changes that are for the product only.
-50. **Design files are a part of a version.** The files of the product for manufacturing are copied into the change at Start. A replaced, added or removed one is in what changed and in the
-    fingerprint, and conflicts like a component. Apply puts them on the product, and first copies the files that were current onto the old version: an order made with it still shows those.
+50. **Design files are a part of a version.** The files of the product for manufacturing, and those of the bill of materials itself (86), are copied into the change at Start. A replaced, added or removed one is in what changed and in the
+    fingerprint, and conflicts like a component. Apply puts those of the product back on it, and first copies the files that were current onto the old version: an order made with it still shows those.
     When a file changed in the meantime the order in which two changes are applied decides nothing, also when they are for different bills of materials of one product.
 51. **A suggestion from the shop floor** becomes a change of nobody yet, in the first stage. All suggestions about one bill of materials go on the same change until somebody moves it on: what an
     engineer looks at does not grow. With Quality a new step is a control point with instructions and a remark is added to the step, in the new version only; without, it is text. The operator
     has no rights on changes: the server checks what the tablet sent and writes it.
 52. Back to an old version is a change with a copy of that version, compared with the current one. It gets the next number, with approvals and conflicts as always.
 53. **Orders never go to a new version by themselves.** It is offered on the change and on the order, for draft and confirmed orders of every older version. Not when a work order was started, something
-    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again.
+    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again, the same lots first.
+    Nor when a work order, component or by-product was added, removed or changed on the order by hand: that would be thrown away. Work orders of kits are made again too, which Update BoM of Odoo leaves out.
 54. A mail to the address of a type makes a change without a product. It can be read and assigned, and starts when an engineer chose the product.
+86. **A file that is attached to a bill of materials is of that one.** Odoo makes it a file of the product, and so of its other bills of materials too. Here Attach Files on the bill of materials keeps it
+    there, on a new version it goes to the change, and on an old version it is refused. A file that is added in a change is of its bill of materials; one for all of them is added on the product, or in a
+    change of the product only. What is no design file: a file or picture that came with a message. It stays with the message. The overview and the component lines of Odoo show the files of the product only.
+    Files that were on a bill of materials before, and not in a message, become its design files.
+87. Attaching to the current bill of materials takes the right to write it, so an engineer does it in a change. The files of a bill of materials or a change are read by who reads those; Odoo
+    shows every employee all documents of products. Of a bill of materials for all companies an engineer sees, compares and changes the files of their own company; those of the others go along as they are.
+88. The Changes button of a bill of materials counts and shows the changes of all its versions, also the cancelled ones: which version was used from when, and who applied it. Of one that was applied at its date
+    that is who planned it.
+89. **Rejected is a state that stays**, on the board, in the list and on the form, in whatever stage, until the change is edited or approved. It stays in My Approvals and All Approvals. An optional approver who rejects
+    stops nothing, so the change does not say Rejected; the overview still has it.
+90. What a part of a version is a copy of is only written by a change. From outside it is left out of what is made and refused when written, and of two parts that say they are the same one the second is shown as added.
+91. What another module of ours adds to an operation and is in its planning or cost counts too: how many employees it takes, and of a quality step its team, responsible, notes and operation types.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.

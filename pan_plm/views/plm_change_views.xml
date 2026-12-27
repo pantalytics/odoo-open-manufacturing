@@ -20,6 +20,7 @@
             <kanban default_group_by="stage_id" highlight_color="color" quick_create="false">
                 <field name="state" />
                 <field name="has_conflict" />
+                <field name="version" />
                 <templates>
                     <t t-name="menu">
                         <a role="menuitem" type="open" class="dropdown-item">Edit</a>
@@ -33,6 +34,12 @@
                             <span t-if="record.has_conflict.raw_value and !['done', 'cancel'].includes(record.state.raw_value)" class="badge text-bg-danger">Changed Meanwhile</span>
                             <span t-if="record.state.raw_value === 'scheduled'" class="badge text-bg-info"><field name="effectivity_date" options="{'show_time': false}" /></span>
                             <span t-if="record.state.raw_value === 'cancel'" class="badge text-bg-secondary">Cancelled</span>
+                            <field name="approval_state" widget="badge" invisible="not approval_state" decoration-success="approval_state == 'approved'" decoration-danger="approval_state == 'rejected'" decoration-warning="approval_state == 'open'" />
+                        </div>
+                        <div t-if="record.state.raw_value === 'done'" class="text-muted small d-flex flex-wrap gap-1">
+                            <span t-out="'V' + record.version.value" />
+                            <field name="done_date" options="{'show_time': false}" />
+                            <field name="applied_user_id" />
                         </div>
                         <footer>
                             <div class="d-flex align-items-center">
@@ -63,8 +70,31 @@
                 <field name="effectivity_date" optional="show" decoration-danger="is_late" />
                 <field name="done_date" optional="hide" />
                 <field name="is_late" column_invisible="1" />
+                <field name="applied_user_id" optional="hide" invisible="state != 'done'" />
                 <field name="stage_id" />
+                <field name="approval_state" widget="badge" optional="show" decoration-success="approval_state == 'approved'" decoration-danger="approval_state == 'rejected'" decoration-warning="approval_state == 'open'" />
                 <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state in ('progress', 'scheduled')" />
+            </list>
+        </field>
+    </record>
+
+    <!-- All versions of one bill of materials: what is coming on top, then what was used, the newest first. -->
+    <record id="view_change_history_list" model="ir.ui.view">
+        <field name="model">pan.plm.change</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <list default_order="done_date desc, id desc" decoration-muted="state == 'cancel'">
+                <field name="version" string="Version" invisible="not version" />
+                <field name="number" optional="show" />
+                <field name="name" />
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state in ('progress', 'scheduled')" />
+                <field name="done_date" />
+                <field name="applied_user_id" widget="many2one_avatar_user" invisible="state != 'done'" />
+                <field name="effectivity_date" optional="show" />
+                <field name="user_id" widget="many2one_avatar_user" optional="show" />
+                <field name="bom_id" string="Previous Version" optional="show" context="{'active_test': False}" />
+                <field name="new_bom_id" optional="show" context="{'active_test': False}" />
+                <field name="approval_state" widget="badge" optional="hide" decoration-success="approval_state == 'approved'" decoration-danger="approval_state == 'rejected'" decoration-warning="approval_state == 'open'" />
             </list>
         </field>
     </record>
@@ -133,7 +163,9 @@
                             </div>
                             <field name="effectivity" widget="radio" options="{'horizontal': true}" readonly="state in ('done', 'cancel')" />
                             <field name="effectivity_date" invisible="effectivity != 'date'" required="effectivity == 'date'" readonly="state in ('done', 'cancel')" />
+                            <field name="approval_state" widget="badge" invisible="not approval_state" decoration-success="approval_state == 'approved'" decoration-danger="approval_state == 'rejected'" decoration-warning="approval_state == 'open'" />
                             <field name="done_date" invisible="not done_date" />
+                            <field name="applied_user_id" widget="many2one_avatar_user" invisible="state != 'done' or not applied_user_id" />
                             <field name="priority" widget="priority" />
                             <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" />
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'" />
@@ -182,6 +214,11 @@
                 <filter name="to_approve" string="My Approvals" domain="[('waits_for_me', '=', True)]" />
                 <filter name="all_approvals" string="All Approvals" domain="[('waits_for_approval', '=', True)]" />
                 <filter name="ready" string="To Apply" domain="[('is_ready', '=', True)]" />
+                <separator />
+                <filter name="approved" string="Approved" domain="[('approval_state', '=', 'approved')]" />
+                <filter name="rejected" string="Rejected" domain="[('approval_state', '=', 'rejected')]" />
+                <separator />
+                <filter name="done" string="Applied" domain="[('state', '=', 'done')]" />
                 <filter name="meanwhile" string="Changed Meanwhile" domain="[('has_conflict', '=', True), ('state', 'not in', ('done', 'cancel'))]" />
                 <separator />
                 <filter name="late" string="Late" domain="[('state', 'in', ('draft', 'progress')), ('effectivity_date', '&lt;', 'now')]" />

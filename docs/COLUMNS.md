@@ -136,7 +136,7 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 | `effectivity` | `effectivity`: asap is when applied, date is on a date |
 | `current_bom_id` | Not kept: the version that is used now, always worked out |
 | `will_update_version` | Not kept: a version of a bill of materials always gets the next number here |
-| `kanban_state` | Not kept as a field: whether it can go on follows from the approvals. A blocked one gets a message |
+| `kanban_state` | Not kept as a field: `approval_state` (To Approve, Approved, Rejected) is worked out from the approvals. A blocked one gets a message |
 | `document_ids` | `document_ids`: `product.document` with `res_model` `pan.plm.change` and the change as `res_id`, `pan_origin_ref` as below. Of an applied change they stay on it |
 | `displayed_image_id` | Not kept: a cover on the board. The picture is with the attachments |
 | `email_cc` | `email_cc`. The sender of a mail is in `email_from` |
@@ -165,6 +165,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 | `product.template` `version` `eco_ids` | `pan_version` `pan_change_ids` |
 | `mrp.production` `eco_ids` | `pan_change_ids` |
 | `product.document` `origin_attachment_id` | `pan_origin_ref`: the id of the `product.document` it was copied from, not of its attachment; 0 when it was added |
+| `ir.attachment` on `mrp.bom` | A `product.document` on the same attachment with `attached_on_mrp` `bom`, when it is not in a message: only then it is a design file. `_pan_adopt` of `product.document` does it for all of them |
+| none | `product.document` `pan_of_product`: on for a copy, in a change or an old version, of a file of the product; off for a file of the bill of materials itself |
+| none | `pan.plm.change` `applied_user_id`: who applied it. From the message in which `state` became done |
 | Groups `group_plm_user` `group_plm_manager` | `pan_plm.group_user` `pan_plm.group_manager` |
 
 `sale_mrp_renting` and `stock_barcode_mrp` add no columns. The empty lines in the list (models a module extends without a stored
