@@ -17,6 +17,8 @@ class TestByHand(QualityCommon):
     def _create(self, form):
         action = form.save().action_create()
         self.assertEqual(action["res_model"], "pan.quality.check.wizard")
+        dialog = Form.from_action(self.env(user=self.worker), action)
+        self.assertFalse(dialog.has_worksheet)
         return self.env["pan.quality.check"].browse(
             action["context"]["default_check_ids"]
         )

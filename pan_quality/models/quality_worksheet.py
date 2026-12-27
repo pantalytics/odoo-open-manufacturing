@@ -60,7 +60,9 @@ class PanQualityCheck(models.Model):
     @api.depends("point_id.worksheet_document")
     def _compute_has_worksheet(self):
         for check in self:
-            check.has_worksheet = bool(check.sudo().point_id._worksheet_key())
+            check.has_worksheet = any(
+                point._worksheet_key() for point in check.sudo().point_id
+            )
 
     def _worksheet(self):
         """Where a screen of our own reads it, and the page to open. False without one."""

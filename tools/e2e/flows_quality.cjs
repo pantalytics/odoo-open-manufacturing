@@ -63,7 +63,7 @@ module.exports = async ({f, shot}) => {
         await page.fill(".modal [name=title] :is(input, textarea)", "Smell");
         await shot(page, "by-hand");
         await button("action_create");
-        await page.waitForSelector(".modal h1 >> text=Smell");
+        await page.waitForSelector(".modal [name=position]");
         await button("action_pass");
         await page.waitForSelector(".modal", {state: "detached"});
         await cog(u, "Quality Check");
@@ -71,7 +71,7 @@ module.exports = async ({f, shot}) => {
         await page.click('.o-autocomplete--dropdown-item:has-text("Open the can")');
         await shot(page, "by-hand-on-demand");
         await button("action_create");
-        await page.waitForSelector(".modal h1 >> text=Open the can");
+        await page.waitForSelector(".modal [name=position]");
         await button("action_pass");
         await page.waitForSelector(".modal", {state: "detached"});
         const done = await s.count("pan.quality.check", [["picking_id", "=", receipt], ["state", "=", "pass"]]);
@@ -157,7 +157,7 @@ module.exports = async ({f, shot}) => {
         await admin.page.fill(".modal [name=title] :is(input, textarea)", "Extra");
         await shot(admin.page, "by-hand-order");
         await admin.page.click(".modal footer:not(.d-none) button[name=action_create]:visible");
-        await admin.page.waitForSelector(".modal h1 >> text=Extra");
+        await admin.page.waitForSelector(".modal [name=position]");
         return (await s.count("pan.quality.check", [["production_id", "=", order.id], ["is_manual", "=", true]])) === 1;
     });
     await check("M01 M02", "the manufacturing order asks for the checks of its operations", async () => {
