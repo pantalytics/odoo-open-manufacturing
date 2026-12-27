@@ -48,19 +48,30 @@ class MrpWorkcenterProductivity(models.Model):
         "hr.employee", "Operator", index="btree_not_null", ondelete="restrict"
     )
 
-    @api.constrains("pan_employee_id")
-    def _check_pan_employee_company(self):
+    @api.model_create_multi
+    def create(self, vals_list):
+        times = super().create(vals_list)
+        times._pan_check_operator()
+        return times
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "pan_employee_id" in vals:
+            self._pan_check_operator()
+        return result
+
+    def _pan_check_operator(self):
         """Somebody of a sister company may help out, but only who has that company books it: the cost of the order says
-        what that person costs."""
+        what that person costs. Not a constraint, as Odoo runs those with all rights."""
         if self.env.su:
             return
-        for time in self:
-            company = time.pan_employee_id.sudo().company_id
+        for time in self.sudo():
+            company = time.pan_employee_id.company_id
             if company and company not in self.env.user.company_ids:
                 raise ValidationError(
                     self.env._(
                         "Choose an operator of %s.",
-                        (time.workorder_id.company_id or time.company_id).sudo().name,
+                        (time.workorder_id.company_id or time.company_id).name,
                     )
                 )
 

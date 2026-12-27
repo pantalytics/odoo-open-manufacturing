@@ -134,6 +134,8 @@ class TestPrivacy(LabourCommon):
         time = self._time(self.saw.with_user(self.operator), self.ann, 2, 3)
         with self.assertRaisesRegex(ValidationError, "Choose an operator of"):
             time.with_user(self.operator).pan_employee_id = dan
+        before = self.saw.time_ids
+        self.assertIn(time, before)
         Time = self.env["mrp.workcenter.productivity"].with_user(self.operator)
         with self.assertRaises(ValidationError) as refused:
             Time.create(
@@ -146,7 +148,8 @@ class TestPrivacy(LabourCommon):
                 }
             )
         self.assertNotIn("Dan", str(refused.exception))
-        self.assertEqual(self.saw.time_ids, time)
+        self.assertEqual(self.saw.time_ids, before)
+        self.assertEqual(time.pan_employee_id, self.ann)
         # Who has both companies may let Dan help out.
         self.operator.company_ids |= other
         time.with_user(self.operator).pan_employee_id = dan
