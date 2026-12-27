@@ -120,6 +120,24 @@ class TestTemplate(QualityCommon):
         with self.assertRaises(UserError):
             self._by_hand(template_id=secret.id)
 
+    def test_company_of_who_uses_it(self):
+        """A template cannot be taken from the control points and open checks of another company."""
+        company = self.env["res.company"].create({"name": "Other"})
+        self.template.company_id = False
+        point = self.points[0]
+        point.write({"title": "Mine", "active": False})
+        with self.assertRaisesRegex(ValidationError, "Mine"):
+            self.template.company_id = company
+        self.template.company_id = self.company
+        shared = self._template(company_id=False)
+        check = self._by_hand(template_id=shared.id)
+        with self.assertRaisesRegex(ValidationError, check.name):
+            shared.company_id = company
+        shared.company_id = self.company
+        shared.company_id = False
+        check.sudo().unlink()
+        shared.company_id = company
+
     def test_take_over(self):
         """The same questions are the same template."""
         point = self._point(questions=self.template.questions)

@@ -56,6 +56,10 @@ leaves over it. The last column says how each was run:
 | Q39 | Quality user | Types instructions and notes on a check by hand | They are there for who does the check; instructions stay as they were once it is answered | | unit |
 | Q40 | Receiver of company A | Makes a dialog over RPC with a check of company B | Refused, and nothing of it is read. A result, or another company, as a default in the context: not taken | must | unit |
 | Q41 | Quality manager | Updates to templates with questions on control points | Every control point asks what it asked, open and answered checks too | must | hand: an update of a database with the old version |
+| Q42 | Shipper | Processes, splits or puts in a wave a part, while a check is open or failed on the rest | The rest cannot go without a check: for every frequency and by hand, per transfer, product, line and lot. Not over RPC either, nor by adding it to the done transfer | must | unit, every combination |
+| Q43 | Shipper | A check by hand on lot B is open or failed, ships lot A | A goes; B is on the backorder with a check | must | unit |
+| Q44 | Warehouse | Return All, or Return for Exchange, of a delivery of which 4 of 10 failed | The 6 that were delivered come back; nothing is delivered in the end, and the 4 stay rejected. Of a receipt all 10 go back | must | unit |
+| Q45 | Quality manager | Gives a shared worksheet template to one company while another uses it | Refused, with the control point that uses it | must | unit |
 
 ## Quality in manufacturing
 
@@ -68,6 +72,8 @@ leaves over it. The last column says how each was run:
 | M05 | Quality manager | Copies a bill of materials | The control points of its operations are copied too | must | unit |
 | M06 | Receiver | Receives what a subcontractor made, with a control point on the manufacturing order | Asked at the receipt; not booked without it | must | unit |
 | M07 | Production | Makes a check from the manufacturing order or the work order | It is on that one, and has to be done before it is finished; on the tablet it is a step. The control points on demand of its operation can be chosen | must | unit, browser M07 |
+| M08 | Production | Splits an order with an open or failed check | Every part has the check, a step at the same work order | must | unit |
+| M09 | Production | Corrects the quantity of a done order of which 3 failed, from 10 to 9, or by the dozen | 6 good and 3 rejected; fewer than 3 is refused. In the form and over RPC, with lots and serial numbers | must | unit |
 
 ## The shop floor
 
@@ -216,7 +222,8 @@ leaves over it. The last column says how each was run:
 | T05 | Operator | Taps Request Maintenance, says what is wrong, for which equipment, with a picture | One request, also when the tap is sent twice or without network; an empty one or equipment of another work center is refused | must | unit, browser T05 |
 | T06 | Employee without Manufacturing or Maintenance | Blocks a work center over RPC, also by a default, a confirmed stage or other dates; looks at requests of others | Refused. Finishing a request that repeats is allowed | must | unit; browser T06: a mechanic and a planner with one of the two |
 | T07 | User of one company | Work centers, equipment and requests of another company | Not seen, and never mixed | must | unit |
-| T08 | Production manager | Looks at the overall equipment effectiveness after a breakdown | Equipment Failure for as long as it took, once, also with the work center blocked by hand at the same time or two breakdowns at once; moved, finished early, cancelled or deleted it is corrected | must | unit, also two transactions at once; browser T08 |
+| T08 | Production manager | Looks at the overall equipment effectiveness after a breakdown | Equipment Failure for as long as it took, once, also with the work center blocked by hand at the same time or two breakdowns at once; moved, finished earlier or later, cancelled, reopened or deleted it is corrected; noted afterwards it counts as noted | must | unit, also two transactions at once; browser T08 |
+| T12 | Production manager | Notes at 10:25 a breakdown from 9:00 to 9:45: New, In Progress, Repaired | The times stay, 45 minutes of Equipment Failure. Preventive maintenance whose time is over is planned from now, and says so | must | unit, browser T12 |
 | T10 | Mechanic, planner | Opens Maintenance, Equipment, Work Centers | The work centers with their equipment, also without rights in Manufacturing | | unit, browser T06 |
 | T11 | Administrator | Updates a database with requests that block | They block the same time as before, also in New Request and in stages of their own | must | unit; hand: a database of 19.0.1.0.0 with data |
 

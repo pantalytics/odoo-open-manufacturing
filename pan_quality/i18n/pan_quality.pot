@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 09:45+0000\n"
-"PO-Revision-Date: 2026-12-27 09:45+0000\n"
+"POT-Creation-Date: 2026-12-27 10:37+0000\n"
+"PO-Revision-Date: 2026-12-27 10:37+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -76,6 +76,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%(product)s: no more than %(most)s can fail."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%(template)s is used in another company: %(users)s"
 msgstr ""
 
 #. module: pan_quality
@@ -258,6 +264,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_quality/models/quality_label.py:0
 msgid "%s: there is nothing to label."
+msgstr ""
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/stock_return.py:0
+msgid "%s: there is nothing to return."
 msgstr ""
 
 #. module: pan_quality
@@ -844,6 +856,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_stock_return_picking__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -865,6 +878,11 @@ msgstr ""
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "Done"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__origin_id
+msgid "Earlier Check"
 msgstr ""
 
 #. module: pan_quality
@@ -1059,6 +1077,11 @@ msgid "Give a title."
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__goes_along
+msgid "Goes Along"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__good_qty
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__good_qty
 msgid "Good Quantity"
@@ -1148,6 +1171,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__id
+#: model:ir.model.fields,field_description:pan_quality.field_stock_return_picking__id
 msgid "ID"
 msgstr ""
 
@@ -1218,6 +1242,13 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__is_open
 msgid "Is Open"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__goes_along
+msgid ""
+"It came along with the goods from another document, so it stays whatever the"
+" control point asks here."
 msgstr ""
 
 #. module: pan_quality
@@ -1959,6 +1990,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__result
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 msgid "Result"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_stock_return_picking
+msgid "Return Picking"
 msgstr ""
 
 #. module: pan_quality

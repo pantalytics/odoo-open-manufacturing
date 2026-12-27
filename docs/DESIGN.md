@@ -256,10 +256,13 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     where it starts to block. Finishing or cancelling it is for every technician, also when Odoo then makes the next one, which blocks as this one did.
 76. **The planned time is not free, or there is none: the first free moment.** Not free is a planned work order, time off, or other maintenance that blocks. The request gets the time that was found, and
     says from when it was moved. It is found as Odoo finds it for a work order, in the working hours; a time somebody chose outside the working hours is free. A time that began already is what happened and
-    is not moved: the request shows the work orders that are planned there. A request that is confirmed after its planned time was over is planned from now. Once planned, it stays where it is.
-77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its planned time to its planned end, or to when it was finished if
-    that is earlier. Finished later than planned the planned end counts: when somebody noted it says nothing about the machine; who knows better corrects the time on the request. It is booked in Odoo's own
-    productivity records when it began, within the hour, and never before. Cancelled or deleted it did not happen. The record is changed on the request only.
+    is not moved: the request shows the work orders that are planned there. Preventive maintenance that is confirmed after its planned time was over is planned from
+    now, and says so; of a breakdown that time is what happened (77). Clearing the date is asking for the first free moment. Once planned, it stays where it is.
+77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its planned time to when it was finished, earlier or later than
+    planned. Until then the planned end counts. Its planned time is never moved because it is over. A time that was over already when somebody gave it is not a plan but what happened: that counts as given,
+    whenever the request is finished. So who finishes a request days too late corrects Scheduled End on it. Community keeps only the day it was closed, so we keep the moment beside it. It is booked in
+    Odoo's own productivity records when it began, within the hour, and never before. Cancelled or deleted it did not happen; reopened and confirmed it counts again. The record is changed on the
+    request only.
 78. A minute that a work center is down counts once. What somebody blocked by hand stays as it is and the breakdown gets the time around it, also when the block is made, ended or changed later; of two
     breakdowns at once the first one has the time they share. Downtime is in working hours, as Odoo counts it: the time off of the breakdown itself does not make it zero.
 79. Preventive maintenance is time off, and no downtime. What was finished before this version is not booked afterwards.
@@ -274,11 +277,18 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     all open checks of it, so only who may change every control point that uses it may change it; anybody else who makes templates makes a copy. An answered check has its own copy of the questions.
 83. Who processes a transfer or order can make a check for it, through one method (`_pan_make_check`) that looks at the document, its products and its lots. They have no right to make checks
     in another way. A control point on demand makes what it would have made by itself: a check per product or lot. A check by hand is open like any other, and holds the document back.
-    What it is about can end up on a backorder: then it goes along, as no plan makes it again.
+    What it is about can end up on a backorder: then it goes along (92).
 84. A picture passes when it is taken, as somebody has to go on. A user of Quality can fail it later, with a reason. When the document is done nothing moves by itself, as the goods can be
     anywhere by then: the dialog offers an alert.
 85. A dialog is a table too, that anybody who may open it can fill over RPC. Every dialog of Quality inherits `pan.quality.dialog`, that looks whether its user may read each record it names, and
     its fields read the check as that user.
+92. **What failed, or what nobody looked at yet, is never on another transfer without a check there.** It hangs on the goods, not on a button: a move or line that gets another transfer (a backorder,
+    a split, a wave) takes the open and failed checks of it along, whatever the control point's frequency says there (`quality_along.py`). An open check moves when its goods have left altogether, else
+    there is a new one beside it; a failed check stays where it was, with a new one on the other transfer that names it. A check that passed, was accepted, or does not have to pass is not asked again.
+    A check about a lot is about that lot only, also when it was made by hand; while nothing is reserved the check waits on the transfer for it. An order that is split gives its open and failed checks to
+    each part. The backorder of an order that is closed gets none: what failed is in its failure location, and the backorder makes others.
+93. What failed on a delivery or between two locations never left, so Return does not offer it: it is taken from the failure location by hand. What failed on a receipt came in, and can go back to the vendor.
+    The quantity of a done order can be corrected after it is unlocked: what failed stays, the good ones take the difference, and fewer than failed is refused.
 
 ## Not built
 

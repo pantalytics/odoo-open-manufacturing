@@ -41,6 +41,31 @@ class PanQualityTemplate(models.Model):
             if not template.question_ids:
                 raise ValidationError(self.env._("%s: add a question.", template.name))
 
+    @api.constrains("company_id")
+    def _check_company_of_users(self):
+        """Who uses it can read it: else no transfer or order of that company gets its checks any more."""
+        for template in self.filtered("company_id"):
+            company = template.company_id
+            points = template._points().filtered(lambda p: p.company_id != company)
+            checks = self.env["pan.quality.check"].sudo()
+            by_hand = checks.search(
+                [
+                    ("template_id", "=", template.id),
+                    ("point_id", "=", False),
+                    ("company_id", "!=", company.id),
+                    ("state", "!=", "pass"),
+                    ("replaced_by_id", "=", False),
+                ]
+            )
+            if points or by_hand:
+                raise ValidationError(
+                    self.env._(
+                        "%(template)s is used in another company: %(users)s",
+                        template=template.name,
+                        users=", ".join((points or by_hand).mapped("display_name")),
+                    )
+                )
+
     def copy_data(self, default=None):
         rows = super().copy_data(default)
         if "name" not in (default or {}):
@@ -173,9 +198,7 @@ class PanQualityCheck(models.Model):
                     self.env._("%s: choose a worksheet template.", check.title)
                 )
 
-    def action_check_again(self):
-        again = super().action_check_again()
-        check = again.sudo()
-        if check.template_id and not check.point_id:
-            check.questions = check.template_id.questions
-        return again
+    def _ask_now(self):
+        super()._ask_now()
+        if self.template_id and not self.point_id:
+            self.questions = self.template_id.questions

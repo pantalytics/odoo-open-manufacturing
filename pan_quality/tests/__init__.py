@@ -5,6 +5,7 @@ from . import test_quality_measure
 from . import test_quality_failure
 from . import test_quality_failure_next
 from . import test_failure_routes
+from . import test_failure_return
 from . import test_quality_point
 from . import test_quality_check
 from . import test_quality_dialog
@@ -17,3 +18,4 @@ from . import test_concurrent
 from . import test_quality_template
 from . import test_quality_by_hand
 from . import test_quality_reject
+from . import test_quality_along

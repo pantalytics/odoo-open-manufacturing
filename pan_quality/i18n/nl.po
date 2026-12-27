@@ -83,6 +83,12 @@ msgstr "%(product)s: er kunnen er niet meer dan %(most)s afgekeurd zijn."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%(template)s is used in another company: %(users)s"
+msgstr "%(template)s is in gebruik bij een ander bedrijf: %(users)s"
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "%(test)g of %(quantity)g %(unit)s"
 msgstr "%(test)g van %(quantity)g %(unit)s"
@@ -263,6 +269,12 @@ msgstr "%s: er is niets te accepteren."
 #: code:addons/pan_quality/models/quality_label.py:0
 msgid "%s: there is nothing to label."
 msgstr "%s: er is niets om te labelen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/stock_return.py:0
+msgid "%s: there is nothing to return."
+msgstr "%s: er is niets om te retourneren."
 
 #. module: pan_quality
 #. odoo-python
@@ -853,6 +865,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_stock_return_picking__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -875,6 +888,11 @@ msgstr "Document met kwaliteitscontroles"
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "Done"
 msgstr "Gereed"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__origin_id
+msgid "Earlier Check"
+msgstr "Eerdere controle"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_kanban
@@ -1068,6 +1086,11 @@ msgid "Give a title."
 msgstr "Geef een titel."
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__goes_along
+msgid "Goes Along"
+msgstr "Gaat mee"
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__good_qty
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__good_qty
 msgid "Good Quantity"
@@ -1157,6 +1180,7 @@ msgstr "Hoeveel van de producten je bekijkt."
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__id
+#: model:ir.model.fields,field_description:pan_quality.field_stock_return_picking__id
 msgid "ID"
 msgstr "ID"
 
@@ -1228,6 +1252,15 @@ msgstr "Is handmatig"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__is_open
 msgid "Is Open"
 msgstr "Is open"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__goes_along
+msgid ""
+"It came along with the goods from another document, so it stays whatever the"
+" control point asks here."
+msgstr ""
+"Meegekomen met de goederen van een ander document. De controle blijft staan,"
+" wat het controlepunt hier ook vraagt."
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__label_made
@@ -1978,6 +2011,11 @@ msgstr "Verantwoordelijke gebruiker"
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 msgid "Result"
 msgstr "Resultaat"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_stock_return_picking
+msgid "Return Picking"
+msgstr "Retourlevering"
 
 #. module: pan_quality
 #: model:ir.model,name:pan_quality.model_pan_quality_reason

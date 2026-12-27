@@ -149,8 +149,7 @@ class PanQualityCheck(models.Model):
         if check.state == "none":
             raise UserError(self.env._("%s is still to do.", check.display_name))
         again = check.copy({"is_manual": check.is_manual})
-        if check.point_id:
-            again.write(check.point_id._check_values())
+        again._ask_now()
         check.replaced_by_id = again
         # What failed is looked at again: until then it goes where it was planned.
         check._sent_lines()._pan_take_back()
@@ -158,6 +157,11 @@ class PanQualityCheck(models.Model):
             body=self.env._("Checked again in %s", again.name),
         )
         return self.browse(again.id)
+
+    def _ask_now(self):
+        """A copy asks what is asked by now."""
+        if self.point_id:
+            self.write(self.point_id._check_values())
 
     def action_check_again_open(self):
         return self.action_check_again().action_open_wizard()

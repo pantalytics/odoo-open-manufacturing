@@ -14,3 +14,5 @@ from . import quality_document
 from . import stock_picking
 from . import stock_move
 from . import quality_by_hand
+from . import quality_along
+from . import stock_return

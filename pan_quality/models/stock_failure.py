@@ -164,6 +164,15 @@ class StockMove(models.Model):
         lines.location_dest_id = location
         return self.browse()
 
+    def _pan_went_nowhere(self):
+        """What failed while it was in stock already: it is only on another shelf, so there is nothing to return."""
+        lines = self.move_line_ids
+        return (
+            bool(lines)
+            and all(line.pan_failed_check_id for line in lines)
+            and self.location_id.usage == "internal"
+        )
+
     def _skip_push(self):
         """What failed stays where it is put, also below a location that sends everything on."""
         lines = self.move_line_ids
