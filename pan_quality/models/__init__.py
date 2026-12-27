@@ -1,4 +1,5 @@
 from . import quality_config
+from . import quality_team
 from . import quality_point
 from . import quality_check
 from . import quality_check_answer

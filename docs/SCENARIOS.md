@@ -44,6 +44,9 @@ leaves over it. The last column says how each was run:
 | Q27 | Receiver | Two of ten failed and the goods go on to a next transfer | The next transfer is for eight and never takes the failed ones | must | unit |
 | Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned | must | unit |
 | Q29 | Receiver | Two people say how many failed while a third validates | One of the two counts, and all ten are there | must | unit, three transactions |
+| Q30 | Quality manager | Opens Quality | A card per team with its checks to do and open alerts; the number is the list behind it, for the companies of the user | must | unit, browser Q30 |
+| Q31 | Vendor | Mails the address of a team | An alert of that team, in its company and its first stage, with the subject, the sender and the mail; its members have an activity. Whoever Accept Emails From keeps out makes nothing. A real mail server was not used | must | unit |
+| Q32 | Quality manager | Gives a team an address that is taken | Refused; without an address nothing is made, and who is no manager changes nothing | must | unit |
 
 ## Quality in manufacturing
 

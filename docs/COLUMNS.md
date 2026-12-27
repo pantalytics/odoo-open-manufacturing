@@ -4,8 +4,8 @@ Every stored column of Enterprise 19.0's Quality, Shop Floor and PLM, and its pl
 Nothing loads them yet: that is for Migrate, and this page is what it works from.
 
 "Odoo's" means Community keeps the column itself. Messages, followers, activities and ratings (`message_ids`, `website_message_ids`,
-`message_follower_ids`, `activity_ids`, `rating_ids`) are Odoo's records with another model name: they move along with their record. The teams and types of a
-team or change here have no messages of their own (`message_ids` on `quality.alert.team`, `mrp.eco.type`): not kept, those are followers of a mail alias.
+`message_follower_ids`, `activity_ids`, `rating_ids`) are Odoo's records with another model name: they move along with their record. The types of a
+change here have no messages of their own (`message_ids` on `mrp.eco.type`): not kept, those are followers of a mail alias.
 
 ## Quality
 
@@ -60,7 +60,8 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `action_corrective` `action_preventive` | `corrective_action` `preventive_action` |
 | `product_tmpl_id` | `product_id` when the product has one variant, else a line in `description` |
 | `production_id` `workorder_id` `workcenter_id` | The same name (with Manufacturing) |
-| `email_cc` | Not kept: there is no mail alias. The address is in the messages |
+| `email_cc` | The same name |
+| none | `email_from`: who sent the mail that made the alert. Starts empty; the address is in the messages |
 
 ### The rest of Quality
 
@@ -68,7 +69,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 |---|---|
 | `quality.alert.stage` `name` `sequence` `done` `team_ids`; `folded` | `pan.quality.alert.stage`, the same; `fold` |
 | `quality.alert.team` `name` `sequence` `color` `company_id` | `pan.quality.team`, the same |
-| `quality.alert.team` `alias_id` | Not kept: no mail alias. Said in the report of the migration when it had an address |
+| `quality.alert.team` `alias_id` | `pan.quality.team` `alias_name` `alias_contact` `alias_domain_id`, from its `mail.alias`, only when it has a name. Our alias is made by writing those; leave out the one of Enterprise, which holds the name |
 | `quality.reason` `name`; `quality.tag` `name` `color` | `pan.quality.reason`; `pan.quality.tag` |
 | `quality.point.test_type` `name` `technical_name` `active` | Not a table here: the types are fixed |
 | `quality.check.wizard` `check_ids` `current_check_id` `failure_location_id` `qty_failed` | A screen that was open, no data |

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:10+0000\n"
-"PO-Revision-Date: 2026-12-27 06:10+0000\n"
+"POT-Creation-Date: 2026-12-27 06:14+0000\n"
+"PO-Revision-Date: 2026-12-27 06:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -208,8 +208,25 @@ msgid "<span class=\"o_stat_text\">Quality</span>"
 msgstr ""
 
 #. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "<span>Checks To Do</span>"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "<span>Open Alerts</span>"
+msgstr ""
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "<strong>Failed</strong>"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_defaults
+msgid ""
+"A Python dictionary that will be evaluated to provide default values when "
+"creating new records for this alias."
 msgstr ""
 
 #. module: pan_quality
@@ -226,6 +243,11 @@ msgid ""
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_id
+msgid "A mail to this address makes a quality alert."
+msgstr ""
+
+#. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "A new check has no result: use its buttons."
@@ -238,6 +260,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
 msgid "Accept"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_contact
+msgid "Accept Emails From"
 msgstr ""
 
 #. module: pan_quality
@@ -270,6 +297,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_needaction
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_needaction
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_needaction
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_needaction
 msgid "Action Needed"
 msgstr ""
 
@@ -339,11 +367,32 @@ msgid "Alerts"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_id
+msgid "Alias"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_domain_id
+msgid "Alias Domain"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_domain
+msgid "Alias Domain Name"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_name
+msgid "Alias Name"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__all
 msgid "All"
 msgstr ""
 
 #. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_team_list
 msgid "All companies"
 msgstr ""
@@ -374,6 +423,8 @@ msgstr ""
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_search
 msgid "Archived"
 msgstr ""
 
@@ -391,6 +442,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_attachment_count
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_attachment_count
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_attachment_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
 
@@ -462,6 +514,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_todo
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__check_count
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_todo
 msgid "Checks To Do"
 msgstr ""
@@ -506,6 +559,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.ui.menu,name:pan_quality.menu_config
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
 msgid "Configuration"
 msgstr ""
 
@@ -603,6 +657,11 @@ msgid "Days"
 msgstr ""
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_defaults
+msgid "Default Values"
+msgstr ""
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__description
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
 msgid "Description"
@@ -656,6 +715,27 @@ msgstr ""
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_kanban
 msgid "Edit"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__email_from
+msgid "Email"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_email
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "Email Alias"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__email_cc
+msgid "Email cc"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_domain
+msgid "Email domain e.g. 'example.com' in 'odoo@example.com'"
 msgstr ""
 
 #. module: pan_quality
@@ -783,6 +863,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_follower_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_follower_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_follower_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_follower_ids
 msgid "Followers"
 msgstr ""
 
@@ -790,6 +871,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_partner_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_partner_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_partner_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
@@ -836,6 +918,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__has_message
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_message
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__has_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__has_message
 msgid "Has Message"
 msgstr ""
 
@@ -901,6 +984,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_needaction
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_needaction
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_needaction
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
@@ -911,6 +995,8 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_sms_error
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_error
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_sms_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -933,6 +1019,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_is_follower
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_is_follower
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_is_follower
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_is_follower
 msgid "Is Follower"
 msgstr ""
 
@@ -1046,6 +1133,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
@@ -1061,6 +1149,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_ids
 msgid "Messages"
 msgstr ""
 
@@ -1130,7 +1219,14 @@ msgid "Next Activity Type"
 msgstr ""
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_alert.py:0
+msgid "No Subject"
+msgstr ""
+
+#. module: pan_quality
 #: model_terms:ir.actions.act_window,help:pan_quality.action_alert
+#: model_terms:ir.actions.act_window,help:pan_quality.action_alert_report
 msgid "No quality alerts"
 msgstr ""
 
@@ -1173,6 +1269,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_needaction_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_needaction_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_needaction_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
@@ -1180,6 +1277,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_error_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_error_counter
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_error_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
@@ -1187,6 +1285,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_needaction_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_needaction_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_needaction_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
@@ -1194,6 +1293,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_has_error_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_error_counter
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_error_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
 
@@ -1223,6 +1323,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
 msgid "Open"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alert_count
+msgid "Open Alerts"
 msgstr ""
 
 #. module: pan_quality
@@ -1258,6 +1363,12 @@ msgstr ""
 #. module: pan_quality
 #: model:pan.quality.reason,name:pan_quality.reason_other
 msgid "Other"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_overview
+#: model:ir.ui.menu,name:pan_quality.menu_overview
+msgid "Overview"
 msgstr ""
 
 #. module: pan_quality
@@ -1318,6 +1429,15 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_package_id
 msgid "Planned Package"
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_contact
+msgid ""
+"Policy to post a message on the document using the mailgateway.\n"
+"- everyone: everyone can post\n"
+"- partners: only authenticated partners\n"
+"- followers: only followers of the related document or members of following channels\n"
 msgstr ""
 
 #. module: pan_quality
@@ -1404,8 +1524,11 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.actions.act_window,name:pan_quality.action_alert
+#: model:ir.actions.act_window,name:pan_quality.action_alert_report
+#: model:ir.actions.act_window,name:pan_quality.action_team_alert
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_alert_ids
 #: model:ir.ui.menu,name:pan_quality.menu_alert
+#: model:ir.ui.menu,name:pan_quality.menu_report_alert
 msgid "Quality Alerts"
 msgstr ""
 
@@ -1420,6 +1543,7 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.actions.act_window,name:pan_quality.action_check
 #: model:ir.actions.act_window,name:pan_quality.action_check_report
+#: model:ir.actions.act_window,name:pan_quality.action_team_check
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_count
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_count
 #: model:ir.ui.menu,name:pan_quality.menu_check
@@ -1451,6 +1575,7 @@ msgstr ""
 
 #. module: pan_quality
 #: model:ir.model,name:pan_quality.model_pan_quality_team
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
 msgid "Quality Team"
 msgstr ""
 
@@ -1534,6 +1659,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_sms_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_sms_error
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_sms_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
 
@@ -1596,6 +1722,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__team_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__team_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__team_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
 msgid "Team"
@@ -1609,6 +1736,13 @@ msgstr ""
 #. module: pan_quality
 #: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_worksheet_page
 msgid "The first page is 1."
+msgstr ""
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_name
+msgid ""
+"The name of the email alias, e.g. 'jobs' if you want to catch emails for "
+"<jobs@example.odoo.com>"
 msgstr ""
 
 #. module: pan_quality
@@ -1746,6 +1880,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__website_message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__website_message_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__website_message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
@@ -1753,6 +1888,7 @@ msgstr ""
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__website_message_ids
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_check__website_message_ids
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__website_message_ids
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__website_message_ids
 msgid "Website communication history"
 msgstr ""
 
@@ -1788,6 +1924,16 @@ msgid "ZPL"
 msgstr ""
 
 #. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "alias"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "e.g. Incoming Goods"
+msgstr ""
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
 msgid "e.g. Scratches on the top"
 msgstr ""
@@ -1796,4 +1942,9 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "e.g. Weight"
+msgstr ""
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "e.g. mycompany.com"
 msgstr ""

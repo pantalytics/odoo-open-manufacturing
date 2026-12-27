@@ -18,6 +18,7 @@ if "pan_quality" in names:
     point = env["pan.quality.point"].create(
         {"title": "CI", "picking_type_ids": [(6, 0, warehouse.in_type_id.ids)]}
     )
+    env["pan.quality.team"].search([], limit=1).alias_name = "ci-quality"
     env["pan.quality.alert"].create({"title": "CI"}).activity_schedule(
         "mail.mail_activity_data_todo", user_id=2
     )
@@ -114,6 +115,7 @@ for query in (
     "SELECT count(*) FROM information_schema.tables WHERE table_name LIKE 'pan\\_%' OR table_name LIKE '%\\_pan\\_%'",
     "SELECT count(*) FROM information_schema.columns WHERE column_name LIKE 'pan\\_%'",
     "SELECT count(*) FROM pg_constraint WHERE conname LIKE 'pan\\_%'",
+    "SELECT count(*) FROM mail_alias WHERE alias_name = 'ci-quality'",
     "SELECT count(*) FROM mail_activity WHERE res_model LIKE 'pan.%'",
     "SELECT count(*) FROM mail_message WHERE model LIKE 'pan.%'",
     "SELECT count(*) FROM mail_followers WHERE res_model LIKE 'pan.%'",

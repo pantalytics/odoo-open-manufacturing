@@ -161,10 +161,11 @@ test. Here that is several control points, shown one after the other.
     (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
 53. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
 54. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
+55. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
 
 ## Not built
 
-Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, mail aliases for alerts and changes.
+Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, a mail alias for changes.
 
 ## Known differences
 
