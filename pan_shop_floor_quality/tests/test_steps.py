@@ -123,6 +123,16 @@ class TestSteps(ShopFloorCommon):
             shown = self._steps(saw)[0]
             self.assertEqual((shown["state"], shown["measure"]), (result, measure))
 
+    def test_check_made_by_hand(self):
+        """It is a step of the work order it was made for."""
+        saw = self._order().workorder_ids[0]
+        wizard = self.env["pan.quality.new.wizard"].with_user(self.operator)
+        values = {"title": "Extra", "test_type": "measure", "norm_unit": "mm"}
+        wizard.create({**values, "workorder_id": saw.id}).action_create()
+        step = next(s for s in self._steps(saw) if s["title"] == "Extra")
+        self.assertTrue(step["judged"])
+        self.ok(saw, "step", step=step["id"], measure=4, result="pass")
+
     def test_step_again_after_done(self):
         """Every work order is done, then a step is asked again: the order waits for it."""
         saw, paint = self._order().workorder_ids
@@ -176,24 +186,21 @@ class TestSteps(ShopFloorCommon):
         self.assertEqual(sum(quants.mapped("quantity")), 5)
 
     def test_worksheet_with_questions(self):
-        self.point.write(
-            {
-                "test_type": "worksheet",
-                "question_ids": [
-                    (0, 0, {"name": "Clean"}),
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Depth",
-                            "answer_type": "measure",
-                            "maximum": 2,
-                            "unit": "mm",
-                        },
-                    ),
-                ],
-            }
-        )
+        questions = [
+            (0, 0, {"name": "Clean"}),
+            (
+                0,
+                0,
+                {
+                    "name": "Depth",
+                    "answer_type": "measure",
+                    "maximum": 2,
+                    "unit": "mm",
+                },
+            ),
+        ]
+        template = self._template(questions)
+        self.point.write({"test_type": "worksheet", "template_id": template.id})
         saw = self._order().workorder_ids[0]
         step = self._steps(saw)[0]
         self.assertEqual(

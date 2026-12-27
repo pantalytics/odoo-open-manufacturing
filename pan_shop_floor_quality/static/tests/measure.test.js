@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { TapQueue } from "@pan_shop_floor/core/queue";
-import "@pan_shop_floor_quality/measure";
+import { typedBefore } from "@pan_shop_floor_quality/measure";
 
 describe.current.tags("headless");
 
@@ -31,6 +31,8 @@ function setup() {
 test("Correct Measure sends nothing", async () => {
     const { queue, sent, map } = setup();
     await queue.push("step", 1, { step: 2, measure: 20 });
+    expect(typedBefore(queue.problems, 2).state.value).toBe(20);
+    expect(typedBefore(queue.problems, 3).state.value).toBe(null);
     await queue.answer(queue.problems[0], "correct_measure");
     expect(sent.length).toBe(1);
     expect(queue.problems.length).toBe(0);
