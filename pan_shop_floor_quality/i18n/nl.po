@@ -37,6 +37,12 @@ msgstr "Schermnaam"
 
 #. module: pan_shop_floor_quality
 #. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Fail"
+msgstr "Fout"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
 #: code:addons/pan_shop_floor_quality/static/src/failed.xml:0
 msgid "How many failed?"
 msgstr "Hoeveel afgekeurd?"
@@ -61,6 +67,12 @@ msgstr "Productieorder"
 
 #. module: pan_shop_floor_quality
 #. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Measure"
+msgstr "Meting"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
 #: code:addons/pan_shop_floor_quality/static/src/failed.xml:0
 msgid "Move to"
 msgstr "Verplaats naar"
@@ -82,6 +94,18 @@ msgstr "Geen netwerk"
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__employee_id
 msgid "Operator"
 msgstr "Operator"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Optional"
+msgstr "Optioneel"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/questions.xml:0
+msgid "Pass"
+msgstr "Goed"
 
 #. module: pan_shop_floor_quality
 #. odoo-javascript

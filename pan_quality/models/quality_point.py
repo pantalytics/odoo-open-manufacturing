@@ -14,6 +14,7 @@ TEST_TYPES = [
     ("picture", "Picture"),
     ("instructions", "Instructions"),
     ("print_label", "Print Label"),
+    ("worksheet", "Worksheet"),
 ]
 
 

@@ -17,7 +17,7 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 
 **Quality**
 - Control points on receipts, deliveries, transfers, manufacturing orders and operations: instructions, pass or fail, a measure, a picture,
-  a label to print. With a PDF to look at.
+  a label to print, a worksheet with several questions. With a PDF to look at.
 - A transfer or order waits for its checks, also in a batch and over the API. A failed check is done again, accepted by a quality manager, or the
   goods that failed go to a failure location.
 - Alerts with stages, causes and actions, also made by a mail to the address of a team.

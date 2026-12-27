@@ -5,6 +5,7 @@ from . import quality_check
 from . import quality_check_answer
 from . import quality_worksheet
 from . import quality_label
+from . import quality_question
 from . import quality_failure
 from . import stock_failure
 from . import quality_alert

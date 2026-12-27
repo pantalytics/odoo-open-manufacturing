@@ -16,7 +16,8 @@ change here have no messages of their own (`message_ids` on `mrp.eco.type`): not
 | `active` `company_id` `name` `title` `sequence` `team_id` `user_id` `note` `reason` | The same name |
 | `picking_type_ids` `product_ids` `product_category_ids` `failure_location_ids` `failure_message` `check_ids` | The same name |
 | `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name |
-| `test_type_id` | `test_type`: instructions, pass_fail, measure, picture, print_label. Register production, consumed or by-products: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet and worksheet: instructions, with the file attached |
+| `test_type_id` | `test_type`: instructions, pass_fail, measure, picture, print_label, worksheet. Register production, consumed or by-products: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet: instructions, with the file attached |
+| `worksheet_template_id` | `question_ids`, one per field of the template a person fills in: `name` is its label, `answer_type` measure for a number, pass_fail for a checkbox, else text; `required` off, as a template has no such rule. Its own pass rule is not kept: named in the report of the migration. A template without such a field: instructions |
 | `measure_on` | `measure_on`: operation, product, move_line is per lot or line |
 | `measure_frequency_type` | `frequency`; `nth` (every so many units) is a kind of ours |
 | `measure_frequency_value` | `frequency_percentage` |
@@ -41,6 +42,7 @@ change here have no messages of their own (`message_ids` on `mrp.eco.type`): not
 | `measure_success` | `state`; for a measure the server judges again only when it is answered again |
 | `lot_ids` `lot_line_id` | `lot_name`: one lot per check. More lots on one check: all names, with a comma |
 | `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); `qty_passed` of a failed check is `good_qty`, which goes on when the rest is processed; `qty_failed` with a `failure_location_id` is `failed_qty`, in the unit of the product, and 0 when all of it failed. A `qty_failed` without a location goes in `additional_note` |
+| The filled in worksheet: a record of the model of its template | `questions` and `answers`, two lists of the same length and order. `questions`: `name` `answer_type` `minimum` `maximum` `unit` `required`; `answers`: `name` `value` ("pass" or "fail", a number, a text, or null) `state` ("pass", "fail" or "none"). Shown as a table on the check. `state` of the check stays what it was. Its pictures, files and signature: attachments on the check |
 | none | `failed_lots`: per lot or serial number, `{"SN1": 1}`. Only for an open check of a product with lots; its sum is `failed_qty` |
 | none | `stock.move.line` `pan_failed_check_id` `pan_planned_dest_id` `pan_planned_package_id`: worked out on what is open. Start empty |
 | `production_id` `workorder_id` | The same name (with Manufacturing) |

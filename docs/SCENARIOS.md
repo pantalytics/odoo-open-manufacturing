@@ -47,6 +47,8 @@ leaves over it. The last column says how each was run:
 | Q30 | Quality manager | Opens Quality | A card per team with its checks to do and open alerts; the number is the list behind it, for the companies of the user | must | unit, browser Q30 |
 | Q31 | Vendor | Mails the address of a team | An alert of that team, in its company and its first stage, with the subject, the sender and the mail; its members have an activity. Whoever Accept Emails From keeps out makes nothing. A real mail server was not used | must | unit |
 | Q32 | Quality manager | Gives a team an address that is taken | Refused; without an address nothing is made, and who is no manager changes nothing | must | unit |
+| Q33 | Receiver | Fills in a worksheet: pass or fail, a measure, a text | Passed when every answer is good; a missing answer, or one that is none, is refused. Checked again, both stay readable | must | unit, browser Q33 |
+| Q34 | Quality manager | Changes the questions | Open checks ask the new ones, given answers stay. Somebody without rights on control points cannot | must | unit |
 
 ## Quality in manufacturing
 
@@ -102,6 +104,7 @@ leaves over it. The last column says how each was run:
 | F38 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F38 |
 | F39 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F39 |
 | F40 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F40. The subcontractor: run `all` |
+| F41 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure fails the step and it is done again | must | unit, js, browser F41 |
 
 ## What goes wrong on the shop floor
 

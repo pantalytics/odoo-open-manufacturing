@@ -110,14 +110,21 @@ class PanQualityCheckWizard(models.TransientModel):
         return failed._open_failed() if failed else CLOSE
 
     def _ask(self, check):
-        return self._reopen(
-            check_id=check.id,
-            phase="ask",
-            measure=0,
-            picture=False,
-            additional_note=False,
-            failure_location_id=False,
-        )
+        return self._reopen(**self._ask_values(check))
+
+    def _ask_values(self, check):
+        return {
+            "check_id": check.id,
+            "phase": "ask",
+            "measure": 0,
+            "picture": False,
+            "additional_note": False,
+            "failure_location_id": False,
+        }
+
+    def _answer_values(self):
+        """What a type of check has more than a result, a measure, a picture and a note."""
+        return {}
 
     def _give(self, result=None):
         self.ensure_one()
@@ -128,7 +135,11 @@ class PanQualityCheckWizard(models.TransientModel):
             if not measure and not check.tolerance_min <= 0 <= check.tolerance_max:
                 raise UserError(self.env._("%s: enter the measure.", self.title))
         state = self.check_id._answer(
-            result, measure, self.picture, self.additional_note
+            result,
+            measure,
+            self.picture,
+            self.additional_note,
+            **self._answer_values(),
         )
         if state == "fail" and (
             self.must_pass or self.failure_message or self.location_ids

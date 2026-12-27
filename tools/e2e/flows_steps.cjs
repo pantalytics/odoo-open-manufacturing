@@ -122,6 +122,39 @@ module.exports = async ({f, shot}) => {
         return count === JSON.stringify({[`Rejected ${RUN}`]: 2, Stock: 3}) || count;
     });
 
+    const question_ids = [
+        [0, 0, {name: "Clean", sequence: 1}],
+        [0, 0, {name: "Depth", sequence: 2, answer_type: "measure", minimum: 1, maximum: 2.5, unit: "mm"}],
+        [0, 0, {name: "Remark", sequence: 3, answer_type: "text", required: false}],
+    ];
+    const answers = async (domain) => {
+        const [one] = await s.call("pan.quality.check", "search_read", [domain, ["state", "answers"]], {order: "id desc", limit: 1});
+        return `${one.state} ${(one.answers || []).map(({value}) => value).join(",")}`;
+    };
+
+    await check("F41", "a worksheet with questions at a step, sent without network", async () => {
+        const rack = await f.product("Rack");
+        const {operations} = await f.bom(rack, [[f.wood, 1]], ["Cutting"]);
+        await f.point("Final look", {operation_id: operations[0], test_type: "worksheet", question_ids});
+        const order = await f.order(rack, 2);
+        await u.order(order.workorders[0]);
+        await page.click("button[name=question_pass]");
+        const early = await page.isDisabled(".o_pan_floor_step button[name=confirm]");
+        await page.click("button[name=question_measure]");
+        await page.click('.o_pan_floor_question [data-key="2"]');
+        await shot(page, "questions");
+        await page.fill(".o_pan_floor_question textarea", "Fine");
+        await u.away();
+        await u.step("confirm");
+        await u.back();
+        await u.booked();
+        const given = await answers([["production_id", "=", order.id]]);
+        await page.click('.o_pan_floor_steps button:has-text("Final look")');
+        await page.waitForSelector(".o_pan_floor_step >> text=2 mm");
+        await shot(page, "questions-done");
+        return (early && given === "pass pass,2,Fine") || `${early} ${given}`;
+    });
+
     const w = await open(f.worker.login);
     await check("Q23", "the worksheet of a check on a receipt", async () => {
         const resin = await f.product("Resin");
@@ -174,6 +207,44 @@ module.exports = async ({f, shot}) => {
         await shot(w.page, "failed-receipt-done");
         const count = await onHand(pipe);
         return count === JSON.stringify({[`Rejected ${RUN}`]: 2, Stock: 8}) || count;
+    });
+    await check("Q33", "a worksheet on a receipt, one answer outside the limits, and again", async () => {
+        const lamp = await f.product("Lamp");
+        const point = await f.point("Arrival", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, lamp]], test_type: "worksheet", question_ids});
+        const receipt = await f.receipt(lamp, 3);
+        await w.go(`odoo/action-stock.action_picking_tree_all/${receipt}`);
+        await w.page.click("button[name=button_validate]");
+        const fill = async (depth) => {
+            const row = (name) => w.page.locator(`.modal [name=question_ids] .o_data_row:has-text("${name}")`);
+            await row("Clean").locator("td[name=result]").click();
+            await row("Clean").locator("td[name=result] :is(select, input)").first().waitFor();
+            const select = row("Clean").locator("td[name=result] select");
+            if (await select.count()) {
+                await select.selectOption({label: "Pass"});
+            } else {
+                await row("Clean").locator("td[name=result] input").click();
+                await w.page.click('.o_select_menu_item:has-text("Pass")');
+            }
+            await row("Depth").locator("td[name=answer]").click();
+            await row("Depth").locator("td[name=answer] input").fill(depth);
+            await shot(w.page, "questions-receipt");
+            await w.page.click(".modal footer:not(.d-none) button[name=action_pass]:visible");
+        };
+        await fill("3");
+        await w.page.waitForSelector(".modal .alert-danger:visible");
+        await shot(w.page, "questions-receipt-failed");
+        const first = await answers([["picking_id", "=", receipt]]);
+        await w.page.click(".modal footer:not(.d-none) button[name=action_check_again]:visible");
+        await w.page.waitForSelector(".modal .alert-danger", {state: "hidden"});
+        await fill("1.5");
+        await w.page.waitForSelector(".modal", {state: "detached"});
+        const second = await answers([["picking_id", "=", receipt]]);
+        const admin = await open("admin");
+        await admin.go(`odoo/action-pan_quality.action_point/${point}`);
+        await admin.page.waitForSelector(".o_form_view [name=question_ids] .o_data_row");
+        await shot(admin.page, "questions-point");
+        await admin.close();
+        return (first === "fail pass,3," && second === "pass pass,1.5,") || `${first} / ${second}`;
     });
     await check("Q00", "no error in the browser", () => {
         const errors = [...u.errors, ...w.errors].filter((line) => !line.includes("ERR_INTERNET_DISCONNECTED"));

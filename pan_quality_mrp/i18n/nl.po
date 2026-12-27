@@ -37,7 +37,7 @@ msgstr "Controles"
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_todo
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_workorder__pan_check_todo
 msgid "Checks To Do"
-msgstr "Controles te doen"
+msgstr "Te doen"
 
 #. module: pan_quality_mrp
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__display_name

@@ -59,6 +59,42 @@ class TestPlmQuality(PlmCommon):
         )
         self.assertEqual(self.length.tolerance_max, 11, "the current one is as it was")
 
+    def test_questions_in_what_changed(self):
+        questions = [(0, 0, {"name": "Clean"}), (0, 0, {"name": "Dry"})]
+        self.read.write({"test_type": "worksheet", "question_ids": questions})
+        self._role(self.review, self.approver)
+        change = self._change()
+        self.assertFalse(change.line_ids, "a copy has the same questions")
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        read = self._steps(change)[0]
+        read.question_ids[1].write(
+            {"answer_type": "measure", "minimum": 1, "maximum": 2, "unit": "%"}
+        )
+        rows = change.line_ids.mapped(
+            lambda x: (x.field_name, x.old_value, x.new_value)
+        )
+        self.assertEqual(rows, [("questions", "Clean, Dry", "Clean, Dry (1 to 2 %)")])
+        self.assertEqual(change.approval_ids.state, "outdated")
+        self.assertEqual(self.read.question_ids[1].answer_type, "pass_fail")
+        with self.assertRaises(AccessError):
+            self.read.question_ids[1].with_user(self.engineer).name = "Wet"
+
+    def test_questions_of_the_current_version(self):
+        """What changed in the current version meanwhile comes into the new one."""
+        questions = [(0, 0, {"name": "Clean"})]
+        self.read.write({"test_type": "worksheet", "question_ids": questions})
+        change = self._change()
+        self.read.question_ids.name = "Very clean"
+        read = self._steps(change)[0]
+        change._take_theirs(
+            {("step", "x"): self.read},
+            {("step", "x"): read},
+            [("step", "x", "questions")],
+        )
+        self.assertEqual(read.question_ids.mapped("name"), ["Very clean"])
+        self.assertEqual(self.read.question_ids.mapped("name"), ["Very clean"])
+
     def test_worksheet_in_what_changed(self):
         self.read.write(
             {"worksheet_document": pdf("A"), "worksheet_document_name": "a"}

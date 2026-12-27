@@ -61,7 +61,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Overview per team | Teams with the number of open checks and alerts | there | | |
 | Reports | Pivot and graph of checks and of alerts | there | | |
 | Email address of a team | A mail to it becomes an alert | there | With Odoo's own mail alias, and its choice of who may send | |
-| Worksheet | A form with several questions, and a rule for when it passes | missing | One question per check; make several control points instead | 10 |
+| Worksheet | A form with several questions, and a rule for when it passes | there | Pass or fail, measures with limits, and text. Passes when every answer is good: no own rule per template, no designer for the page | |
 | Register Production, Register Consumed Materials as a step | A place in the order of the steps | not doing | Shop Floor has its own place for both | |
 | Spreadsheet | A check in a spreadsheet | not doing | The spreadsheet editor is Enterprise | |
 

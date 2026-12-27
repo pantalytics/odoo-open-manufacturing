@@ -51,6 +51,9 @@ class PanShopFloor(models.AbstractModel):
             "blocks": check.is_blocking,
             "note": check.note or "",
             "worksheet": check._worksheet(),
+            "questions": check._worksheet_rows()
+            if check.test_type == "worksheet"
+            else [],
             "limits": check._limits_text() or "",
             "unit": check.norm_unit or "",
             "sample": check.sample or "",
@@ -140,6 +143,7 @@ class PanShopFloor(models.AbstractModel):
             op.get("measure"),
             picture if isinstance(picture, str) else None,
             str(op.get("note") or "")[:5000],
+            answers=op.get("answers"),
             employee_id=employee.id,
         )
 

@@ -140,6 +140,51 @@ class TestSteps(ShopFloorCommon):
         quants = self.quant._gather(self.table, location, strict=True)
         self.assertEqual(sum(quants.mapped("quantity")), 5)
 
+    def test_worksheet_with_questions(self):
+        self.point.write(
+            {
+                "test_type": "worksheet",
+                "question_ids": [
+                    (0, 0, {"name": "Clean"}),
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Depth",
+                            "answer_type": "measure",
+                            "maximum": 2,
+                            "unit": "mm",
+                        },
+                    ),
+                ],
+            }
+        )
+        saw = self._order().workorder_ids[0]
+        step = self._steps(saw)[0]
+        self.assertEqual(
+            [(q["name"], q["type"], q["limits"]) for q in step["questions"]],
+            [("Clean", "pass_fail", ""), ("Depth", "measure", "0 to 2 mm")],
+        )
+
+        def answers(clean, depth):
+            return [
+                {"name": "Clean", "value": clean},
+                {"name": "Depth", "value": depth},
+            ]
+
+        for wrong in (None, "x", answers("pass", None), answers("pass", "1")):
+            self.refused("error", saw, "step", step=step["id"], answers=wrong)
+        self.refused("error", saw, "step", step=step["id"], result="pass")
+        self.ok(saw, "step", step=step["id"], answers=answers("pass", 3))
+        shown = self._steps(saw)[0]
+        self.assertEqual((shown["state"], shown["blocks"]), ("fail", True))
+        self.assertEqual(shown["questions"][1]["answer"], "3 mm")
+        self.ok(saw, "again", step=step["id"])
+        again = self._steps(saw)[0]["id"]
+        self.ok(saw, "step", step=again, answers=answers("pass", 0))
+        self.assertEqual(self._steps(saw)[0]["state"], "pass")
+        self.ok(saw, "done", qty=5, seen=0)
+
     def test_failure_location_for_a_part(self):
         """Twice sent is once booked, and what the device says is checked."""
         location = self.env["stock.location"].create(

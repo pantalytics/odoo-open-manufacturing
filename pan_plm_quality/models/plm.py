@@ -13,6 +13,7 @@ STEP = (
     "note",
     "worksheet_document",
     "worksheet_document_page",
+    "questions",
     "norm",
     "norm_unit",
     "tolerance_min",
@@ -49,6 +50,10 @@ class PanQualityPoint(models.Model):
             self.check_access("write")
         return result
 
+    def _questions_changed(self):
+        super()._questions_changed()
+        self.sudo()._pan_bom()._pan_ask_again()
+
 
 class PanPlmSnapshot(models.AbstractModel):
     _inherit = "pan.plm.snapshot"
@@ -71,7 +76,17 @@ class PanPlmSnapshot(models.AbstractModel):
         if name == "worksheet_document":
             key = record._worksheet_key()
             return [key, key and (record.worksheet_document_name or "PDF") or ""]
+        if name == "questions":
+            lines = [
+                " ".join(filter(None, [one["name"], self._limits(one)]))
+                for one in record.questions or []
+            ]
+            return [record.questions or False, ", ".join(lines)]
         return super()._value(record, name, keys)
+
+    def _limits(self, question):
+        limits = self.env["pan.quality.check"]._question_limits(question)
+        return limits and f"({limits})"
 
     @api.model
     def _label(self, kind, one):

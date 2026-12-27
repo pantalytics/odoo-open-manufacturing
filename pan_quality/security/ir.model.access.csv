@@ -19,3 +19,6 @@ access_quality_check_wizard_lot_group_stock_user,pan.quality.check.wizard.lot gr
 access_quality_accept_wizard_group_manager,pan.quality.accept.wizard group_manager,model_pan_quality_accept_wizard,pan_quality.group_manager,1,1,1,0
 access_quality_failed_wizard_group_stock_user,pan.quality.failed.wizard group_stock_user,model_pan_quality_failed_wizard,stock.group_stock_user,1,1,1,0
 access_quality_failed_line_group_stock_user,pan.quality.failed.line group_stock_user,model_pan_quality_failed_line,stock.group_stock_user,1,1,1,1
+access_quality_question_group_stock_user,pan.quality.question group_stock_user,model_pan_quality_question,stock.group_stock_user,1,0,0,0
+access_quality_question_group_manager,pan.quality.question group_manager,model_pan_quality_question,pan_quality.group_manager,1,1,1,1
+access_quality_check_wizard_question_group_stock_user,pan.quality.check.wizard.question group_stock_user,model_pan_quality_check_wizard_question,stock.group_stock_user,1,1,1,1

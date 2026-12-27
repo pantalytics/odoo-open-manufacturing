@@ -80,6 +80,19 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Questions" name="questions" invisible="test_type != 'worksheet'">
+                            <field name="question_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" />
+                                    <field name="answer_type" />
+                                    <field name="minimum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />
+                                    <field name="maximum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />
+                                    <field name="unit" invisible="answer_type != 'measure'" />
+                                    <field name="required" />
+                                </list>
+                            </field>
+                        </page>
                         <page string="Instructions" name="note">
                             <field name="note" />
                         </page>
