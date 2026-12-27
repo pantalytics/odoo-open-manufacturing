@@ -21,13 +21,26 @@ class MrpWorkcenterProductivity(models.Model):
         readonly=True,
     )
 
+    @api.model
+    def default_get(self, fields):
+        return super().default_get([f for f in fields if f != "pan_maintenance_id"])
+
+    def _pan_without_request(self, vals):
+        """Only we say what a request booked: that goes when the request changes."""
+        if self.env.context.get("pan_downtime") is OURS:
+            return vals
+        return {
+            key: value for key, value in vals.items() if key != "pan_maintenance_id"
+        }
+
     @api.model_create_multi
     def create(self, vals_list):
-        times = super().create(vals_list)
+        times = super().create([self._pan_without_request(vals) for vals in vals_list])
         times._pan_book_around(times._pan_blocked_centers())
         return times
 
     def write(self, vals):
+        vals = self._pan_without_request(vals)
         if KEPT & vals.keys():
             self._pan_check_kept()
         centers = self._pan_blocked_centers()

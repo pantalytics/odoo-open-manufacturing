@@ -5,7 +5,7 @@ from datetime import timedelta
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .test_maintenance import MONDAY, MaintenanceCase
 
@@ -135,7 +135,9 @@ class TestDowntime(MaintenanceCase):
     def test_done_before_this_was_counted(self):
         with freeze_time("2035-01-01 09:00:00"):
             request = self._broken(stage_id=self.done.id)
-            request.pan_done_date = False  # as every request from before the update
+            request._pan_keep(
+                {"pan_done_date": False}
+            )  # as every request from before the update
             request.name = "Blade and belt"
             self.assertFalse(self._down())
 
@@ -179,6 +181,50 @@ class TestDowntime(MaintenanceCase):
                 self.assertNotIn("first free moment", bodies)
                 self.assertNotIn("planned from now", bodies)
                 request.unlink()
+
+    def test_hour_of_odoo(self):
+        """At 9:30: it broke at 8:00. Odoo makes that 8 to 9, and nobody typed the 9."""
+        with freeze_time("2035-01-01 09:30:00"):
+            form = Form(self.env["maintenance.request"])
+            form.name = "Blade"
+            form.pan_workcenter_id = self.saw
+            form.pan_block_workcenter = True
+            form.schedule_date = MONDAY + timedelta(hours=8)
+            request = form.save()
+            request.stage_id = self.busy
+            self.assertEqual(self._down(), [(8, 9)], "as long as nobody knows")
+        with freeze_time("2035-01-01 14:00:00"):
+            request.stage_id = self.done
+            self.assertEqual(self._down(), [(8, 14)])
+            with Form(request) as form:
+                form.schedule_date = MONDAY + timedelta(hours=7, minutes=30)
+            self.assertEqual(self._down(), [(7.5, 14)], "only the start corrected")
+            with Form(request) as form:
+                form.schedule_end = MONDAY + timedelta(hours=8, minutes=30)
+            self.assertEqual(self._down(), [(7.5, 8.5)], "an hour, and typed")
+
+    def test_request_of_a_time(self):
+        """Which request booked a time is ours to say."""
+        with freeze_time("2035-01-01 08:30:00"):
+            request = self._broken()
+            Time = self.env["mrp.workcenter.productivity"].with_user(self.planner)
+            values = {
+                "workcenter_id": self.saw.id,
+                "loss_id": self.material.id,
+                "date_start": MONDAY + timedelta(hours=5),
+                "date_end": MONDAY + timedelta(hours=6),
+            }
+            mine = Time.create({**values, "pan_maintenance_id": request.id})
+            mine |= Time.with_context(default_pan_maintenance_id=request.id).create(
+                values
+            )
+            mine.write({"pan_maintenance_id": request.id, "description": "Mine"})
+            request.pan_downtime_ids.with_user(self.planner).write(
+                {"pan_maintenance_id": False}
+            )
+            self.assertEqual(self._down(), [(8, 10)])
+            request.unlink()
+            self.assertEqual(len(mine.exists()), 2)
 
     def test_planned_and_confirmed_too_late(self):
         """Broken at 9:10, an hour was thought to do, confirmed at 10:25 and finished at 10:50."""

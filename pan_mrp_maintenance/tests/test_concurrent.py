@@ -79,6 +79,7 @@ class TestConcurrent(ConcurrentCase):
                     "pan_workcenter_id": self.center,
                     "stage_id": self.stage,
                     "pan_block_workcenter": True,
+                    "maintenance_type": "preventive",
                 }
             )
 

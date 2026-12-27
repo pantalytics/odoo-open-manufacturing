@@ -1,11 +1,10 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from datetime import timedelta
-
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
-from odoo.tools.misc import format_datetime
+from odoo.exceptions import AccessError
+from odoo.tools.misc import clean_context
 
+from .maintenance_time import TYPED
 from .mrp_workcenter_productivity import OURS
 
 # What decides whether, where and when the work center has time off.
@@ -21,6 +20,14 @@ TIMES = {
     "pan_workcenter_id",
     "pan_workorder_id",
     "pan_block_workcenter",
+}
+# What we write down ourselves, as the superuser. Nobody else can: the time off of a colleague would go with the request.
+OWN = {
+    "pan_leave_id",
+    "pan_time_over",
+    "pan_hours",
+    "pan_done_date",
+    "pan_downtime_ids",
 }
 
 
@@ -140,19 +147,41 @@ class MaintenanceRequest(models.Model):
             "context": defaults,
         }
 
+    @api.model
+    def default_get(self, fields):
+        return super().default_get([name for name in fields if name not in OWN])
+
+    def onchange(self, values, field_names, fields_spec):
+        return super().onchange(self._pan_without_own(values), field_names, fields_spec)
+
+    @api.model
+    def _pan_without_own(self, vals):
+        return {name: value for name, value in vals.items() if name not in OWN}
+
+    def _pan_keep(self, vals):
+        """Write down something of our own: past the `write` below, that leaves it out."""
+        return super().write(vals)
+
     @api.model_create_multi
     def create(self, vals_list):
-        requests = super().create(vals_list)
-        # Of the repeat of a request somebody decided already that it blocks: any technician can finish the one before it.
-        if self.env.context.get("pan_repeat") is not OURS:
+        # Odoo makes the next one of a request that repeats. Somebody decided already that it blocks: any technician can
+        # finish the one before it. Nobody typed its time.
+        repeat = self.env.context.get("pan_repeat") is OURS
+        requests = super().create([self._pan_without_own(vals) for vals in vals_list])
+        typed = set() if repeat else TYPED
+        if repeat:
+            for request, vals in zip(requests, vals_list, strict=True):
+                request.sudo()._pan_keep({"pan_hours": vals.get("pan_hours")})
+        else:
             requests._pan_check_block()
-        requests._pan_note_over()
+            requests._pan_note_typed(typed)
         requests._pan_note_done()
-        requests._pan_plan_time_off()
+        requests._pan_plan_time_off(typed)
         requests._pan_book_downtime(requests.sudo().pan_workcenter_id)
         return requests
 
     def write(self, vals):
+        vals = self._pan_without_own(vals)
         before = {request: request._pan_blocking() for request in self}
         follow = TIMES & vals.keys() and self.env.context.get("pan_planned") is not OURS
         centers = follow and self.sudo().pan_workcenter_id
@@ -163,10 +192,9 @@ class MaintenanceRequest(models.Model):
         if follow:
             if "stage_id" in vals:
                 self._pan_note_done()
-            chosen = {"schedule_date", "schedule_end"} & vals.keys()
-            if chosen:
-                self._pan_note_over()
-            self._pan_plan_time_off(chosen)
+            typed = TYPED & vals.keys()
+            self._pan_note_typed(typed)
+            self._pan_plan_time_off(typed)
             self._pan_book_downtime(centers | self.sudo().pan_workcenter_id)
         return result
 
@@ -238,15 +266,16 @@ class MaintenanceRequest(models.Model):
             and self.schedule_date < self.schedule_end
         )
 
-    def _pan_plan_time_off(self, chosen=True):
+    def _pan_plan_time_off(self, typed=frozenset()):
         """The time off of the work center is as the request says now: Odoo's planning goes around it.
 
-        chosen: somebody just gave the time, so one that is over is what happened. Else it is a plan nobody kept."""
+        :param typed: which of its times somebody just typed
+        """
         for request in self.sudo():
             if not request._pan_holds():
                 request.pan_leave_id.unlink()
                 continue
-            request._pan_find_time(chosen)
+            request._pan_find_time(typed)
             leave = request.pan_leave_id
             values = {
                 "name": request.name,
@@ -257,109 +286,11 @@ class MaintenanceRequest(models.Model):
             }
             if leave:
                 leave.write(values)
-            else:
-                request.pan_leave_id = leave.with_company(request.company_id).create(
-                    values
-                )
-
-    def _pan_find_time(self, chosen):
-        """At the planned time, or the first free moment after it. What began already stays: it is what happened. Of
-        preventive maintenance whose time went by before it was confirmed nothing happened: that is planned from now."""
-        now = fields.Datetime.now()
-        leave, center = self.pan_leave_id, self.pan_workcenter_id
-        planned, end = self.schedule_date, self.schedule_end
-        if planned and (not end or end <= planned):
-            end = planned + timedelta(hours=1)
-        start, why = planned, False
-        missed = (
-            planned
-            and end <= now
-            and not chosen
-            and not leave
-            and self.maintenance_type != "corrective"
-        )
-        if not planned or missed:
-            center._pan_lock()
-            length = self._pan_length(
-                planned or leave.date_from, end if planned else leave.date_to
-            )
-            start, end = self._pan_first_free(now.replace(second=0), length)
-            why = (
-                self.env._("The planned time was over: planned from now.")
-                if missed
-                else self.env._("Planned at the first free moment.")
-            )
-        elif planned > now and (leave.resource_id, leave.date_from, leave.date_to) != (
-            center.resource_id,
-            planned,
-            end,
-        ):
-            center._pan_lock()
-            if self._pan_taken(planned, end):
-                start, end = self._pan_first_free(
-                    planned, self._pan_length(planned, end)
-                )
-                why = self.env._(
-                    "%(center)s was not free at %(date)s: planned at the first free moment.",
-                    center=center.name,
-                    date=format_datetime(self.env, planned, dt_format="short"),
-                )
-        if (start, end) != (self.schedule_date, self.schedule_end):
-            self.with_context(pan_planned=OURS).write(
-                {"schedule_date": start, "schedule_end": end}
-            )
-        if why:
-            self._message_log(body=why)
-
-    def _pan_length(self, start, end):
-        """How long it takes. Over a night only the working hours: that is how it was planned, or it would get longer
-        each time it is moved."""
-        if not start or not end:
-            return timedelta(hours=1)
-        length = end - start
-        if start.date() != end.date():
-            center = self.pan_workcenter_id
-            days = center._get_work_days_data_batch(start, end, compute_leaves=False)
-            hours = days[center.id]["hours"]
-            length = timedelta(minutes=round(hours * 60)) or length
-        return length
-
-    def _pan_taken(self, start, end):
-        """What is planned at the work center in this time: work orders, time off, other maintenance that blocks it."""
-        center = self.pan_workcenter_id
-        leaves = self.env["resource.calendar.leaves"].search(
-            [
-                ("id", "!=", self.pan_leave_id.id),
-                ("resource_id", "in", [False, center.resource_id.id]),
-                ("calendar_id", "in", [False, center.resource_calendar_id.id]),
-                ("date_from", "<", end),
-                ("date_to", ">", start),
-            ]
-        )
-        return leaves.filtered(
-            lambda leave: (
-                leave.resource_id
-                or not center.company_id
-                or leave.company_id in (center.company_id, self.env["res.company"])
-            )
-        )
-
-    def _pan_first_free(self, start, length):
-        """As Odoo finds it for a work order: in the working hours, around what is there already."""
-        center = self.pan_workcenter_id
-        if not center.resource_calendar_id:
-            while taken := self._pan_taken(start, start + length):
-                start = max(taken.mapped("date_to"))
-            return start, start + length
-        self.pan_leave_id.unlink()  # it would be in its own way
-        start, end = center._get_first_available_slot(
-            start, length.total_seconds() / 60
-        )
-        if not start:
-            raise UserError(
-                self.env._("There is no free moment at %s to plan this.", center.name)
-            )
-        return start, end
+                continue
+            # A default for a request is none for its time off.
+            context = clean_context(self.env.context)
+            leave = leave.with_context(context).with_company(request.company_id)
+            request._pan_keep({"pan_leave_id": leave.create(values).id})
 
     def _need_new_activity(self, vals):
         return super()._need_new_activity(vals) or vals.get("pan_workcenter_id")

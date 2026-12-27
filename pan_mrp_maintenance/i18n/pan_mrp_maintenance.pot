@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 10:33+0000\n"
-"PO-Revision-Date: 2026-12-27 10:33+0000\n"
+"POT-Creation-Date: 2026-12-27 11:09+0000\n"
+"PO-Revision-Date: 2026-12-27 11:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -17,7 +17,7 @@ msgstr ""
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "%(center)s was not free at %(date)s: planned at the first free moment."
 msgstr ""
 
@@ -183,7 +183,7 @@ msgstr ""
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "Planned at the first free moment."
 msgstr ""
 
@@ -206,7 +206,7 @@ msgstr ""
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "The planned time was over: planned from now."
 msgstr ""
 
@@ -217,7 +217,7 @@ msgstr ""
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "There is no free moment at %s to plan this."
 msgstr ""
 
@@ -278,6 +278,11 @@ msgstr ""
 #. module: pan_mrp_maintenance
 #: model:ir.model,name:pan_mrp_maintenance.model_mrp_workcenter_productivity_loss
 msgid "Workcenter Productivity Losses"
+msgstr ""
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_hours
+msgid "Working Hours"
 msgstr ""
 
 #. module: pan_mrp_maintenance

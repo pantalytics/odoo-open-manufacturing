@@ -189,7 +189,7 @@ msgstr "dagen"
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "%(center)s was not free at %(date)s: planned at the first free moment."
 msgstr ""
 "%(center)s was niet vrij op %(date)s: gepland op het eerste vrije moment."
@@ -243,7 +243,7 @@ msgstr ""
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "There is no free moment at %s to plan this."
 msgstr "Er is geen vrij moment op %s om dit te plannen."
 
@@ -278,13 +278,13 @@ msgstr "Werkplek productiviteitsverliezen"
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "Planned at the first free moment."
 msgstr "Gepland op het eerste vrije moment."
 
 #. module: pan_mrp_maintenance
 #. odoo-python
-#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: code:addons/pan_mrp_maintenance/models/maintenance_time.py:0
 msgid "The planned time was over: planned from now."
 msgstr "De geplande tijd was voorbij: gepland vanaf nu."
 
@@ -297,3 +297,8 @@ msgstr "Tijd was voorbij"
 #: model:ir.model.fields,help:pan_mrp_maintenance.field_maintenance_request__pan_time_over
 msgid "When it was given."
 msgstr "Toen die werd opgegeven."
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_hours
+msgid "Working Hours"
+msgstr "Werktijd"
