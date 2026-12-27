@@ -1,13 +1,13 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* pan_plm
+#  Translation of Odoo Server.
+#  This file contains the translation of the following modules:
+#  	* pan_plm
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:17+0000\n"
-"PO-Revision-Date: 2026-12-26 13:17+0000\n"
+"POT-Creation-Date: 2026-12-27 06:56+0000\n"
+"PO-Revision-Date: 2026-12-27 06:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -59,6 +59,12 @@ msgstr "%s is gearchiveerd."
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/plm_document.py:0
+msgid "%s is not in progress."
+msgstr "%s is niet in behandeling."
+
+#. module: pan_plm
+#. odoo-python
 #: code:addons/pan_plm/models/plm_change.py:0
 msgid "%s was applied already."
 msgstr "%s is al toegepast."
@@ -73,6 +79,12 @@ msgstr ""
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/plm_restore.py:0
+msgid "%s was not replaced."
+msgstr "%s is niet vervangen."
+
+#. module: pan_plm
+#. odoo-python
 #: code:addons/pan_plm/models/plm_change.py:0
 msgid "%s was started already."
 msgstr "%s is al gestart."
@@ -83,10 +95,38 @@ msgid "<span class=\"text-muted\">No approvers</span>"
 msgstr "<span class=\"text-muted\">Geen goedkeurders</span>"
 
 #. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_kanban
+msgid "<span>All Approvals</span>"
+msgstr "<span>Alle goedkeuringen</span>"
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_kanban
+msgid "<span>My Approvals</span>"
+msgstr "<span>Mijn goedkeuringen</span>"
+
+#. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+msgid "<span>Orders to the new version:</span>"
+msgstr "<span>Orders naar de nieuwe versie:</span>"
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+msgid "<span>The current version was changed in the meantime.</span>"
+msgstr "<span>De huidige versie is intussen gewijzigd.</span>"
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_kanban
+msgid "<span>To Apply</span>"
+msgstr "<span>Toe te passen</span>"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_defaults
 msgid ""
-"<span>The current bill of materials was changed in the meantime.</span>"
-msgstr "<span>De huidige stuklijst is intussen gewijzigd.</span>"
+"A Python dictionary that will be evaluated to provide default values when "
+"creating new records for this alias."
+msgstr ""
+"Een Python-dictionary met standaardwaarden voor nieuwe records van deze "
+"alias."
 
 #. module: pan_plm
 #. odoo-python
@@ -95,10 +135,20 @@ msgid "A change with a new version stays. Cancel it instead."
 msgstr "Een wijziging met een nieuwe versie blijft bestaan. Annuleer die."
 
 #. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_id
+msgid "A mail to this address makes a change."
+msgstr "Een e-mail naar dit adres maakt een wijziging."
+
+#. module: pan_plm
 #. odoo-python
 #: code:addons/pan_plm/models/plm_change.py:0
 msgid "A new change starts in %s."
 msgstr "Een nieuwe wijziging begint in %s."
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_form
+msgid "Accept Emails From"
+msgstr "E-mails accepteren van"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__message_needaction
@@ -147,10 +197,62 @@ msgid "After it is applied."
 msgstr "Na het toepassen."
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_id
+msgid "Alias"
+msgstr "Alias"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_contact
+msgid "Alias Contact Security"
+msgstr "Beveiliging alias"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_domain_id
+msgid "Alias Domain"
+msgstr "Aliasdomein"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_domain
+msgid "Alias Domain Name"
+msgstr "Naam aliasdomein"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_full_name
+msgid "Alias Email"
+msgstr "Alias e-mail"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_name
+msgid "Alias Name"
+msgstr "Aliasnaam"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_status
+msgid "Alias Status"
+msgstr "Aliasstatus"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_status
+msgid "Alias status assessed on the last message received."
+msgstr "Status van de alias, bepaald bij het laatst ontvangen bericht."
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_model_id
+msgid "Aliased Model"
+msgstr "Aliasmodel"
+
+#. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_stage_form
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_stage_list
 msgid "All"
 msgstr "Alle"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__waits_for_approval
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__approval_count
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
+msgid "All Approvals"
+msgstr "Alle goedkeuringen"
 
 #. module: pan_plm
 #: model:ir.model.fields,help:pan_plm.field_pan_plm_stage__allow_own_approval
@@ -241,9 +343,30 @@ msgid "Archived"
 msgstr "Gearchiveerd"
 
 #. module: pan_plm
+#: model:ir.model,name:pan_plm.model_ir_attachment
+msgid "Attachment"
+msgstr "Bijlage"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__message_attachment_count
 msgid "Attachment Count"
 msgstr "Aantal bijlagen"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__source_bom_id
+msgid "Back To"
+msgstr "Terug naar"
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_bom_form
+msgid "Back to This Version"
+msgstr "Terug naar deze versie"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_restore.py:0
+msgid "Back to version %s"
+msgstr "Terug naar versie %s"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__base
@@ -402,6 +525,12 @@ msgid "Choose the effective date."
 msgstr "Kies de ingangsdatum."
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_change_apply.py:0
+msgid "Choose the product."
+msgstr "Kies het product."
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__color
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_tag__color
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__color
@@ -419,7 +548,20 @@ msgid "Component"
 msgstr "Onderdeel"
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Components picked"
+msgstr "Componenten verzameld"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Components scrapped"
+msgstr "Componenten afgekeurd"
+
+#. module: pan_plm
 #: model:ir.ui.menu,name:pan_plm.menu_config
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_kanban
 msgid "Configuration"
 msgstr "Configuratie"
 
@@ -433,6 +575,7 @@ msgstr "Bevestigen"
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_routing_workcenter__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__pan_origin_ref
+#: model:ir.model.fields,field_description:pan_plm.field_product_document__pan_origin_ref
 msgid "Copied from"
 msgstr "Gekopieerd van"
 
@@ -469,6 +612,16 @@ msgid "Current Version"
 msgstr "Huidige versie"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_bounced_content
+msgid "Custom Bounced Message"
+msgstr "Aangepast retourbericht"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_defaults
+msgid "Default Values"
+msgstr "Standaardwaarden"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__note
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__description
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
@@ -482,6 +635,7 @@ msgid "Discard"
 msgstr "Negeren"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__display_name
@@ -498,10 +652,33 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_product_document__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
+
+#. module: pan_plm
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__kind__document
+msgid "Document"
+msgstr "Document"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_document.py:0
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_document_count
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_production__pan_document_count
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__document_ids
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_bom_form
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_production_form
+msgid "Documents"
+msgstr "Documenten"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__document_count
+msgid "Documents Count"
+msgstr "Aantal documenten"
 
 #. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_kanban
@@ -520,6 +697,23 @@ msgid "Effective Date"
 msgstr "Ingangsdatum"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_email
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_form
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_list
+msgid "Email Alias"
+msgstr "E-mailalias"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__email_cc
+msgid "Email cc"
+msgstr "E-mail cc"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_domain
+msgid "Email domain e.g. 'example.com' in 'odoo@example.com'"
+msgstr "E-maildomein, bijv. 'example.com' in 'odoo@example.com'"
+
+#. module: pan_plm
 #: model:ir.model.fields,help:pan_plm.field_pan_plm_stage__type_ids
 msgid "Empty: every type of change."
 msgstr "Leeg: elke soort wijziging."
@@ -527,6 +721,7 @@ msgstr "Leeg: elke soort wijziging."
 #. module: pan_plm
 #: model:ir.actions.server,name:pan_plm.action_production_change
 #: model:ir.model,name:pan_plm.model_pan_plm_change
+#: model:ir.model.fields,field_description:pan_plm.field_product_document__pan_change_id
 msgid "Engineering Change"
 msgstr "Productwijziging"
 
@@ -595,6 +790,12 @@ msgid "Field Name"
 msgstr "Veldnaam"
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_document.py:0
+msgid "File"
+msgstr "Bestand"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__fingerprint
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__fingerprint
 msgid "Fingerprint"
@@ -621,6 +822,17 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Font awesome icoon bijv. fa-tasks"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__email_from
+msgid "From"
+msgstr "Van"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "From version %(old)s to version %(new)s."
+msgstr "Van versie %(old)s naar versie %(new)s."
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__has_lapsed
 msgid "Has Lapsed"
 msgstr "Is vervallen"
@@ -641,6 +853,7 @@ msgid "High"
 msgstr "Hoog"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_ir_attachment__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__id
@@ -657,10 +870,20 @@ msgstr "Hoog"
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_wizard__id
+#: model:ir.model.fields,field_description:pan_plm.field_product_document__id
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__id
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__id
 msgid "ID"
 msgstr "ID"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_parent_thread_id
+msgid ""
+"ID of the parent record holding the alias (example: project holding the task"
+" creation alias)"
+msgstr ""
+"ID van het bovenliggende record met de alias (bijvoorbeeld: het project met "
+"de alias voor nieuwe taken)"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__activity_exception_icon
@@ -682,6 +905,15 @@ msgstr "Indien aangevinkt vragen nieuwe berichten je aandacht."
 #: model:ir.model.fields,help:pan_plm.field_pan_plm_change__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_bounced_content
+msgid ""
+"If set, this content will automatically be sent out to unauthorized users "
+"instead of the default message."
+msgstr ""
+"Indien ingevuld krijgen onbevoegde gebruikers automatisch deze tekst in "
+"plaats van het standaardbericht."
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__state__progress
@@ -717,6 +949,11 @@ msgstr "De wijziging is al toegepast."
 #: code:addons/pan_plm/wizard/plm_update_wizard.py:0
 msgid "It was changed since you opened it. Look at it again."
 msgstr "De wijziging is aangepast nadat je die opende. Bekijk die opnieuw."
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_production__pan_keeps_version
+msgid "Keeps Its Version"
+msgstr "Houdt zijn versie"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__key
@@ -765,6 +1002,11 @@ msgid "Line"
 msgstr "Regel"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_incoming_local
+msgid "Local-part based incoming detection"
+msgstr "Inkomende herkenning op het deel voor de @"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_change_id
 msgid "Made by"
 msgstr "Gemaakt door"
@@ -807,6 +1049,8 @@ msgid "My Activity Deadline"
 msgstr "Mijn activiteit deadline"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__waits_for_me
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__my_approval_count
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "My Approvals"
 msgstr "Mijn goedkeuringen"
@@ -833,6 +1077,7 @@ msgid "New"
 msgstr "Nieuw"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_production__pan_new_bom_id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__new_bom_id
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_bom_form
 msgid "New Version"
@@ -862,6 +1107,18 @@ msgstr "Volgende activiteit type"
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__no_approvers
 msgid "No Approvers"
 msgstr "Geen goedkeurders"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_mail.py:0
+msgid "No Subject"
+msgstr "Geen onderwerp"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "No newer version"
+msgstr "Geen nieuwere versie"
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__priority__0
@@ -916,6 +1173,7 @@ msgstr "Eén goedkeuring per rol en wijziging."
 
 #. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_kanban
 msgid "Open"
 msgstr "Open"
 
@@ -941,6 +1199,60 @@ msgid "Operation"
 msgstr "Bewerking"
 
 #. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_force_thread_id
+msgid ""
+"Optional ID of a thread (record) to which all incoming messages will be "
+"attached, even if they did not reply to it. If set, this will disable the "
+"creation of new records completely."
+msgstr ""
+"Optioneel ID van een record waar alle inkomende berichten aan worden "
+"gekoppeld, ook als ze er geen antwoord op zijn. Indien ingevuld worden er "
+"geen nieuwe records gemaakt."
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+msgid "Orders"
+msgstr "Orders"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__old_order_count
+msgid "Orders with an Old Version"
+msgstr "Orders met een oude versie"
+
+#. module: pan_plm
+#: model:ir.actions.act_window,name:pan_plm.action_overview
+#: model:ir.ui.menu,name:pan_plm.menu_overview
+msgid "Overview"
+msgstr "Overzicht"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_is_replaced
+msgid "Pan Is Replaced"
+msgstr "Is vervangen"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_parent_model_id
+msgid "Parent Model"
+msgstr "Bovenliggend model"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_parent_thread_id
+msgid "Parent Record Thread ID"
+msgstr "ID bovenliggend record"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_parent_model_id
+msgid ""
+"Parent model holding the alias. The model holding the alias reference is not"
+" necessarily the model given by alias_model_id (example: project "
+"(parent_model) and task (model))"
+msgstr ""
+"Bovenliggend model met de alias. Dat is niet altijd het model van "
+"alias_model_id (bijvoorbeeld: project (parent_model) en taak (model))"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__kind
 msgid "Part"
 msgstr "Deel"
@@ -949,6 +1261,19 @@ msgstr "Deel"
 #: model:ir.model,name:pan_plm.model_pan_plm_part
 msgid "Part of a version"
 msgstr "Onderdeel van een versie"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_contact
+msgid ""
+"Policy to post a message on the document using the mailgateway.\n"
+"- everyone: everyone can post\n"
+"- partners: only authenticated partners\n"
+"- followers: only followers of the related document or members of following channels\n"
+msgstr ""
+"Wie per e-mail een bericht op het document kan plaatsen.\n"
+"- everyone: iedereen\n"
+"- partners: alleen bekende relaties\n"
+"- followers: alleen volgers van het document of leden van volgende kanalen\n"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_previous_bom_id
@@ -968,6 +1293,11 @@ msgid "Product"
 msgstr "Product"
 
 #. module: pan_plm
+#: model:ir.model,name:pan_plm.model_product_document
+msgid "Product Document"
+msgstr "Productdocument"
+
+#. module: pan_plm
 #: model:pan.plm.type,name:pan_plm.type_change
 msgid "Product Improvement"
 msgstr "Productverbetering"
@@ -981,6 +1311,17 @@ msgstr "Alleen product"
 #: model:ir.model,name:pan_plm.model_product_product
 msgid "Product Variant"
 msgstr "Productvariant"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Production started"
+msgstr "Productie gestart"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__alias_force_thread_id
+msgid "Record Thread ID"
+msgstr "Record-ID"
 
 #. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
@@ -1128,6 +1469,38 @@ msgid "The engineering change this version comes from."
 msgstr "De productwijziging waar deze versie uit komt."
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_document.py:0
+msgid "The files of an old version stay."
+msgstr "De bestanden van een oude versie blijven."
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_model_id
+msgid ""
+"The model (Odoo Document Kind) to which this alias corresponds. Any incoming"
+" email that does not reply to an existing record will cause the creation of "
+"a new record of this model (e.g. a Project Task)"
+msgstr ""
+"Het model (documentsoort in Odoo) van deze alias. Een inkomende e-mail die "
+"geen antwoord is op een bestaand record maakt een nieuw record van dit model"
+" (bijv. een projecttaak)"
+
+#. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_type__alias_name
+msgid ""
+"The name of the email alias, e.g. 'jobs' if you want to catch emails for "
+"<jobs@example.odoo.com>"
+msgstr ""
+"De naam van de e-mailalias, bijv. 'jobs' voor e-mails aan "
+"<jobs@example.odoo.com>"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "These keep their version"
+msgstr "Deze houden hun versie"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__mine
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__side__ours
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_update_line__use__mine
@@ -1144,6 +1517,13 @@ msgstr "Dit label bestaat al."
 #: code:addons/pan_plm/models/mrp_bom.py:0
 msgid "This version is used when its engineering change is applied: %s"
 msgstr "Deze versie wordt gebruikt als de productwijziging is toegepast: %s"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__is_ready
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__ready_count
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
+msgid "To Apply"
+msgstr "Toe te passen"
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__open
@@ -1196,6 +1576,12 @@ msgstr "Alles van mij gebruiken"
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_update_wizard_form
 msgid "Use All of the Current Version"
 msgstr "Alles van de huidige versie gebruiken"
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_old_order_list
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_production_form
+msgid "Use New Version"
+msgstr "Nieuwe versie gebruiken"
 
 #. module: pan_plm
 #. odoo-python
@@ -1270,6 +1656,12 @@ msgid "Where a change goes when it is applied."
 msgstr "Waar een wijziging heen gaat als die is toegepast."
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "With the subcontractor"
+msgstr "Bij de uitbesteder"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_update_line__wizard_id
 msgid "Wizard"
 msgstr "Wizard"
@@ -1281,9 +1673,20 @@ msgstr "Gebruik werkplek"
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Work order started"
+msgstr "Werkorder gestart"
+
+#. module: pan_plm
+#. odoo-python
 #: code:addons/pan_plm/models/plm_approval.py:0
 msgid "You are not an approver of this change."
 msgstr "Je bent geen goedkeurder van deze wijziging."
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_form
+msgid "alias"
+msgstr "alias"
 
 #. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_stage_form
@@ -1291,6 +1694,16 @@ msgid "e.g. Production"
 msgstr "bijv. Productie"
 
 #. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_form
+msgid "e.g. Safety"
+msgstr "bijv. Veiligheid"
+
+#. module: pan_plm
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
 msgid "e.g. Stronger screws"
 msgstr "bijv. Sterkere schroeven"
+
+#. module: pan_plm
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_type_form
+msgid "e.g. mycompany.com"
+msgstr "bijv. mijnbedrijf.nl"

@@ -28,6 +28,7 @@ A company takes only what it needs. The modules marked "by itself" install when 
 | `pan_shop_floor_cost` | What people cost in the cost of an order, by itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
+| `pan_shop_floor_plm` | Suggest a change at a work order, by itself | `pan_shop_floor`, `pan_plm` |
 
 All our own code, LGPL-3.
 
@@ -109,6 +110,16 @@ test. Here that is several control points, shown one after the other.
 26. What this version was copied from is kept per line. Up to Date merges nothing by itself: only what was chosen as the current version's is taken over, and the approvals start again.
 27. An engineer writes only the new version of a change in progress, with its lines, by-products, operations and quality steps. Manufacturing managers keep all their rights.
 28. The version of a bill of materials counts up by itself. The version of the product counts only the changes that are for the product only.
+50. **Design files are a part of a version.** The files of the product for manufacturing are copied into the change at Start. A replaced, added or removed one is in what changed and in the
+    fingerprint, and conflicts like a component. Apply puts them on the product, and first copies the files that were current onto the old version: an order made with it still shows those.
+    When a file changed in the meantime the order in which two changes are applied decides nothing, also when they are for different bills of materials of one product.
+51. **A suggestion from the shop floor** becomes a change of nobody yet, in the first stage. All suggestions about one bill of materials go on the same change until somebody moves it on: what an
+    engineer looks at does not grow. With Quality a new step is a control point with instructions and a remark is added to the step, in the new version only; without, it is text. The operator
+    has no rights on changes: the server checks what the tablet sent and writes it.
+52. Back to an old version is a change with a copy of that version, compared with the current one. It gets the next number, with approvals and conflicts as always.
+53. **Orders never go to a new version by themselves.** It is offered on the change and on the order, for draft and confirmed orders of every older version. Not when a work order was started, something
+    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again.
+54. A mail to the address of a type makes a change without a product. It can be read and assigned, and starts when an engineer chose the product.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.
@@ -152,7 +163,7 @@ test. Here that is several control points, shown one after the other.
 
 ## Not built
 
-Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, mail aliases for alerts and changes.
+Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, a mail alias for alerts.
 
 ## Known differences
 

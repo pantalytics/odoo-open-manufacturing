@@ -5,7 +5,7 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 
 "Odoo's" means Community keeps the column itself. Messages, followers, activities and ratings (`message_ids`, `website_message_ids`,
 `message_follower_ids`, `activity_ids`, `rating_ids`) are Odoo's records with another model name: they move along with their record. The teams and types of a
-team or change here have no messages of their own (`message_ids` on `quality.alert.team`, `mrp.eco.type`): not kept, those are followers of a mail alias.
+team or change here have no messages of their own (`message_ids` on `quality.alert.team`, `mrp.eco.type`): not kept.
 
 ## Quality
 
@@ -96,7 +96,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `mrp.production` `log_note` | A message on the manufacturing order |
 | `mrp.bom` `activity_ids` | Not kept: Community's bill of materials has no activities. Open ones are named in the report of the migration |
 | `mrp_production.additional.workorder` `name` `production_id` `workcenter_id` `date_start` `duration_expected` `blocked_by_workorder_id` `employee_assigned_ids` | A screen that was open, no data |
-| `propose.change` `title` `comment` `note` `picture` `change_type` `step_id` `workorder_id` | A screen that was open, no data. A proposal that was sent is an engineering change |
+| `propose.change` `title` `comment` `note` `picture` `change_type` `step_id` `workorder_id` | A screen that was open, no data. A proposal that was sent is an engineering change. New ones are `pan.plm.suggestion` on their change; an old one is not made into one: who sent it is in the messages |
 | `stock.move` `check_id` `move_line_ids_picked` | Not kept, as `component_id`; the second is computed from Odoo's `picked` |
 | `stock.picking.type` `auto_close_production` `prefill_shop_floor_lots` | Not kept: closing always asks, and lots are never filled in without a scan or a choice |
 | `res.config.settings` `group_mrp_wo_shop_floor` `group_mrp_wo_tablet_timer` `wo_shop_floor_maximum_card_count` | A screen, no data. The first is the setting Operators Sign In when employees were used; the others have no counterpart: time always runs, and the list shows 100 |
@@ -115,8 +115,9 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `current_bom_id` | Not kept: the version that is used now, always worked out |
 | `will_update_version` | Not kept: a version of a bill of materials always gets the next number here |
 | `kanban_state` | Not kept as a field: whether it can go on follows from the approvals. A blocked one gets a message |
-| `document_ids` `displayed_image_id` | Attachments of the change; documents of a product are not versioned here |
-| `email_cc` | Not kept: no mail alias. The address is in the messages |
+| `document_ids` | `document_ids`: `product.document` with `res_model` `pan.plm.change` and the change as `res_id`, `pan_origin_ref` as below. Of an applied change they stay on it |
+| `displayed_image_id` | Not kept: a cover on the board. The picture is with the attachments |
+| `email_cc` | `email_cc`. The sender of a mail is in `email_from` |
 | `bom_change_ids` `bom_change_ids_on_line` `bom_change_ids_on_byproduct` `routing_change_ids` | `line_ids`, worked out from the two versions |
 | `bom_rebase_ids` `previous_change_ids` | `conflict_line_ids`, worked out |
 
@@ -136,12 +137,12 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | none | `pan.plm.change` `base`: what the new version was copied from, as text for comparing. Not written by hand: the method that starts a change makes it, with the bill's `code` and `subcontractor_ids` in it |
 | `mrp.eco.stage` `legend_blocked` `legend_done` `legend_normal` | Not kept, as `kanban_state` |
 | `mrp.eco.tag` `name` `color`; `mrp.eco.type` `name` `sequence` `color` `stage_ids` | `pan.plm.tag`; `pan.plm.type` |
-| `mrp.eco.type` `alias_id` | Not kept: no mail alias. Said in the report of the migration when it had an address |
+| `mrp.eco.type` `alias_id` | `alias_id`, required: an alias of model `pan.plm.change` with `{'type_id': id}` as its defaults. A type made without one gets one without an address |
 | `mrp.bom` `active` | Odoo's |
 | `mrp.bom` `version` `previous_bom_id` `eco_ids` | `pan_version` `pan_previous_bom_id` `pan_change_ids` |
 | `product.template` `version` `eco_ids` | `pan_version` `pan_change_ids` |
 | `mrp.production` `eco_ids` | `pan_change_ids` |
-| `product.document` `origin_attachment_id` | Not kept: which file a document of a new version was copied from |
+| `product.document` `origin_attachment_id` | `pan_origin_ref`: the id of the `product.document` it was copied from, not of its attachment; 0 when it was added |
 | Groups `group_plm_user` `group_plm_manager` | `pan_plm.group_user` `pan_plm.group_manager` |
 
 `sale_mrp_renting` and `stock_barcode_mrp` add no columns. The empty lines in the list (models a module extends without a stored
