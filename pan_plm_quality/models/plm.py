@@ -28,6 +28,10 @@ STEP = (
     "frequency_count",
     "frequency_unit",
     "sample_percentage",
+    "picking_type_ids",
+    "team_id",
+    "user_id",
+    "reason",
 )
 
 
@@ -87,9 +91,9 @@ class PanPlmSnapshot(models.AbstractModel):
             before = (known or {}).get("step", {})
             bom = bom.with_context(active_test=False, lang=None)
             points = self._records(bom, "operation_ids").pan_point_ids
+            keys = self._keys(points.filtered("active"), before)
             result["step"] = {
-                self._key(point, before): self._one(point, STEP, {})
-                for point in points.filtered("active")
+                key: self._one(point, STEP, {}) for point, key in keys.items()
             }
         return result
 

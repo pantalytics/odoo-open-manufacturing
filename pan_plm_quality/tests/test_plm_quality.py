@@ -243,3 +243,28 @@ class TestPlmQuality(PlmCommon):
                 ("step", "update", "Length", "tolerance_max"),
             },
         )
+
+    def test_a_step_does_not_hide_another(self):
+        change = self._change()
+        length = self._steps(change)[1]
+        vals = {"title": "Hidden", "operation_id": length.operation_id.id}
+        with self.assertRaises(UserError):
+            length.copy({**vals, "pan_origin_ref": length.pan_origin_ref})
+        with self.assertRaises(UserError):
+            length.pan_origin_ref = 0
+        copied = length.with_context(pan_plm_new_version=True).copy(vals)
+        self.assertFalse(copied.pan_origin_ref)
+        copied.sudo().pan_origin_ref = length.pan_origin_ref
+        change.sudo().base = change.base
+        self.assertEqual(
+            change.line_ids.mapped(lambda x: (x.kind, x.action, x.name)),
+            [("step", "add", "Hidden")],
+        )
+
+    def test_who_looks_after_a_step(self):
+        team = self.env["pan.quality.team"].create({"name": "Night"})
+        change = self._change()
+        self.length.team_id = team
+        self.assertEqual(change.conflict_line_ids.field_name, "team_id")
+        self._steps(change)[0].reason = "<p>Asked by a customer</p>"
+        self.assertEqual(change.line_ids.mapped("field_name"), ["reason"])
