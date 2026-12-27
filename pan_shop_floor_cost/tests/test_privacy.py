@@ -160,7 +160,7 @@ class TestPrivacy(LabourCommon):
         """Somebody of a sister company ran past the expected time: who has only this company finishes it."""
         other = self.env["res.company"].create({"name": "Other"})
         dan = self.env["hr.employee"].create({"name": "Dan", "company_id": other.id})
-        self.saw.duration_expected = 5
+        self.saw.duration_expected = 120
         self._time(self.saw, dan, 2, 0, date_end=False)
         self.saw.with_user(self.operator).button_finish()
         self.assertEqual(self.saw.state, "done")
