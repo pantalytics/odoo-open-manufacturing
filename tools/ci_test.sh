@@ -13,7 +13,7 @@
 #   does not have. They go in an image of our own on top of it, built the first time and used again after.
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead, against the Postgres in
 #   DB_HOST/DB_USER/DB_PASSWORD (default localhost, odoo, odoo). Needs google-chrome and the package websocket-client.
-# SEEDS=0-200 STEPS=350: a longer random run (tools/random_run.py) than the short one here.
+# SEEDS=0-200 STEPS=350: a longer random run (tools/random_run.py and random_chain.py) than the short one here.
 # RUNS="all plm": only those. ODOO_IMAGE / PG_IMAGE override the images. CI_NAME: what its containers are called.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -148,6 +148,8 @@ run() {
   if [[ ",$ours," == *,pan_shop_floor,* ]]; then
     odoo "$db" shell --no-http --log-level=error <"$here/tools/random_run.py" >"$log" 2>&1 || { tail -40 "$log"; fail "the random run stopped."; }
     grep "^RANDOM RUN" "$log" || { tail -40 "$log"; fail "the random run found a difference."; }
+    odoo "$db" shell --no-http --log-level=error <"$here/tools/random_chain.py" >"$log" 2>&1 || { tail -40 "$log"; fail "the random chain stopped."; }
+    grep "^RANDOM CHAIN" "$log" || { tail -40 "$log"; fail "the random chain found a difference."; }
   fi
   odoo "$db" shell --no-http --log-level=info <"$here/tools/ci_uninstall.py" >"$log" 2>&1 || { tail -40 "$log"; fail "uninstall stopped."; }
   bad="$(grep -E " (WARNING|ERROR|CRITICAL) |LEFT BEHIND|NOT CLEAN|Traceback|Error:" "$log" | grep -vE "odoo.tools.config|$in_use" || true)"

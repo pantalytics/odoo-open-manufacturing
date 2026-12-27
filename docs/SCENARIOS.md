@@ -7,6 +7,7 @@ leaves over it. The last column says how each was run:
 - `js`: a unit test of the screen's code (Hoot)
 - `browser`: `tools/e2e/run.cjs`, a real browser, with the number of the check
 - `random`: `tools/random_run.py`, random taps against a small model of its own; a few seeds in `tools/ci_test.sh`, hundreds by hand
+- `chain`: `tools/random_chain.py`, an order that goes on in backorders until all is made, counted over all orders together; run the same way
 - `hand`: run once on a lab database, not kept as a script
 - `✗`: does not do what is expected, or was not tried, with the reason
 
@@ -82,6 +83,12 @@ leaves over it. The last column says how each was run:
 | F29 | Operator | 5 sawn, 2 failed at painting, closes with a backorder | The backorder asks to saw again what failed, with its steps | must | unit, random |
 | F30 | Operator | Makes less or more than was asked, with a by-product | As much of the by-product as came with what was made | must | unit, random |
 | F31 | Planner | Cancels an order while somebody works on it | Time stops, all of it stays, and what it cost | must | unit, random |
+| F32 | Operator | Backorder after backorder, with one to four work orders, failed pieces at each, components at any of them | Over all orders: components, lots and by-products of what was made, once | must | unit, chain |
+| F33 | Operator | Serial numbers in a backorder of what is halfway | Closes with as many as were made | must | unit, random, chain |
+| F34 | Planner | Splits a backorder in parts | What is halfway is in one of them, and is not made again | must | unit, chain |
+| F35 | Operator | No Backorder on a backorder with pieces halfway | Their components are used too, after a yes | must | unit, chain |
+| F36 | Office | Never uses the tablet: uneven work orders, splits, kits, steps, own orders for components, subcontracting, unbuild | The same as without Shop Floor | must | hand: 70 random orders beside Community, nothing differs |
+| F37 | Manager | Archives or deletes the only Allowed Operator | The work center stays closed and says why; deleting is refused | must | unit |
 
 ## What goes wrong on the shop floor
 

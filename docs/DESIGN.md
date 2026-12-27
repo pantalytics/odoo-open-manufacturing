@@ -79,12 +79,14 @@ test. Here that is several control points, shown one after the other.
     the operator signs out, gets another PIN or badge, or leaves. A PIN is a few digits: it tells people apart, it is no password. Wrong ones are counted per employee (5) and per tablet
     (10): then a minute, and twice as long every time, to an hour. A right one clears the count of that employee only. A manager gives a first PIN on the tablet.
     Signing out while time runs asks: pause, or keep running.
-12. An operator can be allowed on some work centers only (on the work center; empty is everybody). Checked at every tap, not only on the list. Companies are those of the work order,
+12. An operator can be allowed on some work centers only (on the work center; empty is everybody). When the only one is archived the work center stays closed: the tablet says so, and
+    a manager sees the name on the work center and changes it. Who is the only one cannot be deleted. Checked at every tap, not only on the list. Companies are those of the work order,
     not the one that is chosen in Odoo.
 13. **Done asks the amount**, with what is left filled in, and how many failed: scrapped, or in a quality alert. What failed took its components and is not in stock. More than asked needs
     a yes. Less is fine: at Close Production Odoo's question about the backorder follows. What comes into stock is what the last work order counted.
 14. Components: what Odoo consumes by itself is shown with its amount and can be corrected until the order is closed. **Of what has lots only the scanned lots are used**, never what Odoo had
-    reserved; less than needed is asked once, at Done. A component without an operation, which is Odoo's default, is at the last work order. Scrap is never more than there is.
+    reserved; less than needed is asked once, at Done. A component without an operation, which is Odoo's default, is at the last work order; one of a work order
+    that is cancelled, or has nothing left to do in a backorder, at the next. Scrap is never more than there is.
 15. The list and the open order are read again every 15 seconds and after every tap. No websocket: a proxy in a factory often breaks those. What runs, has a star or can be closed is always in
     the list; of the rest the first 100, and search or a scan of the paper finds the others.
 
@@ -124,7 +126,8 @@ test. Here that is several control points, shown one after the other.
 38. A serial number that was typed by mistake and taken off is free again. One that failed, was ever in stock, or existed before the order, stays.
 39. A step can be asked again, and a serial number taken off, after Done. Close Production looks at both once more.
 49. **A backorder takes along what is halfway.** 5 sawn and 3 painted: the wood of the other 2 is consumed with the backorder, where there is nothing left to saw, and lots that were scanned
-    for them go with it, the last ones first. With No Backorder it is used in this order. What failed at a later work order is made again from the first one on, with its checks. Closed
+    for them go with it, the last ones first. With No Backorder it is used in this order. What failed at a later work order is made again from the first one on, with its checks; of
+    operations that do not wait for each other, only the one that failed. A backorder that is split in the office gives each part its share of what is halfway. Closed
     in the office it goes as Odoo does it: that asks about the difference, and uses the wood of the other 2 again in the backorder.
 
 **Assigning people**
@@ -162,6 +165,8 @@ What a user of Enterprise can run into. The number is the decision above.
 | A cost per hour for all people at a work center | The Hourly Cost of each employee (44) | Give the employees that cost |
 | How many people an operation takes, in its planned cost | Not there: the cost of a bill of materials is without people | Put it in the cost per hour of the work center |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
+| Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
+| Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 
 ## Rules

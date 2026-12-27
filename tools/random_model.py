@@ -266,6 +266,11 @@ class Model(Extra):
         if "backorder" not in yes:
             wood_on, glue_on = 0, {}
         wood = order.wood - wood_on
+        first, left = order.jobs[0], 0
+        if first.gone and "no_backorder" in yes:
+            left = halfway  # came in from the order before, and ends here
+            if order.at["wood"] == 0 and wood == 2 * (made + last.failed):
+                wood += 2 * left
         glue = sum(order.glue.values()) - sum(glue_on.values())
         differs = wood != 2 * made or glue != made
         # More only because some failed was said at Done.
@@ -303,6 +308,8 @@ class Model(Extra):
             halfway = 0
         if order.has_dust:
             first = order.jobs[0]
-            sawn = order.at["dust"] == 0 and not first.gone
-            self.stock["dust"] += first.out - halfway if sawn else made
+            dust = first.out - halfway if order.at["dust"] == 0 else made
+            if order.at["dust"] == 0 and first.gone:
+                dust = made + last.failed + left  # it came off what fails now too
+            self.stock["dust"] += dust
         return "ok"
