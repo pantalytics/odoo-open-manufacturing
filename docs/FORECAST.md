@@ -59,3 +59,11 @@ period, or an import. None of our modules needs the AGPL-3 ones. Not on a databa
 
 An estimate that was made with dates only does not show in the grid, and a second one typed there is added to it. Use one of the two.
 Not tried: more than a few products, subcontracting, and a Working Schedule on the warehouse.
+
+## To report to the OCA, not reported yet
+
+`mrp_multi_level` 19.0, OCA/manufacture at `6d35f741`, `_prepare_mrp_move_data_bom_explosion`: the demand for a component stays in the unit of the bill of materials line.
+
+- Steps: a component kept in kg, a line of 250 g of it, demand for 1 of the product, run MRP Multi Level.
+- Expected: 0.25 kg of the component. Seen: 250 kg.
+- Until it is solved there, `pan_mrp_forecast` converts it, with a test (`tests/test_forecast.py`).
