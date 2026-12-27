@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo.addons.pan_plm.tests.common import PlmCommon
+from odoo.addons.pan_quality.tests.common import pdf
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
@@ -57,6 +58,38 @@ class TestPlmQuality(PlmCommon):
             },
         )
         self.assertEqual(self.length.tolerance_max, 11, "the current one is as it was")
+
+    def test_worksheet_in_what_changed(self):
+        self.read.write(
+            {"worksheet_document": pdf("A"), "worksheet_document_name": "a"}
+        )
+        self._role(self.review, self.approver)
+        change = self._change()
+        read = self._steps(change)[0]
+        self.assertEqual(read.worksheet_document_name, "a")
+        self.assertFalse(change.line_ids, "the copy is the same file")
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        read.write({"worksheet_document": pdf("B"), "worksheet_document_name": "b"})
+        rows = change.line_ids.mapped(
+            lambda x: (x.field_name, x.old_value, x.new_value)
+        )
+        self.assertEqual(rows, [("worksheet_document", "a", "b")])
+        self.assertLess(len(str(change.base)), 20000, "which file, not the file")
+        self.assertEqual(change.approval_ids.state, "outdated")
+
+    def test_worksheet_of_the_current_version(self):
+        change = self._change()
+        self.read.write(
+            {"worksheet_document": pdf("C"), "worksheet_document_name": "c"}
+        )
+        self.assertEqual(change.conflict_line_ids.mapped("new_value"), ["c"])
+        self.env["pan.plm.update.wizard"].browse(
+            change.action_up_to_date()["res_id"]
+        ).action_theirs()
+        read = self._steps(change)[0]
+        self.assertEqual(read.worksheet_document, self.read.worksheet_document)
+        self.assertEqual(read.worksheet_document_name, "c")
 
     def test_approval_is_for_the_steps_too(self):
         self._role(self.review, self.approver)

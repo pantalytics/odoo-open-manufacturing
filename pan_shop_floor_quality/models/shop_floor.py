@@ -49,6 +49,7 @@ class PanShopFloor(models.AbstractModel):
             "state": check.state,
             "blocks": check.is_blocking,
             "note": check.note or "",
+            "worksheet": check._worksheet(),
             "limits": check._limits_text() or "",
             "unit": check.norm_unit or "",
             "sample": check.sample or "",

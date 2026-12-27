@@ -82,6 +82,13 @@
                         <page string="Instructions" name="note">
                             <field name="note" />
                         </page>
+                        <page string="Worksheet" name="worksheet">
+                            <group invisible="not worksheet_document">
+                                <field name="worksheet_document_page" />
+                            </group>
+                            <field name="worksheet_document_name" invisible="1" />
+                            <field name="worksheet_document" widget="pdf_viewer" filename="worksheet_document_name" />
+                        </page>
                         <page string="Message If Failed" name="failure" invisible="test_type == 'instructions'">
                             <field name="failure_message" />
                         </page>

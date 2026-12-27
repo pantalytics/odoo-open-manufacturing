@@ -89,6 +89,8 @@
                         </group>
                     </group>
                     <field name="note" invisible="not note" />
+                    <field name="has_worksheet" invisible="1" />
+                    <field name="worksheet_document_page" widget="pan_worksheet" nolabel="1" readonly="1" invisible="not id or not has_worksheet" />
                 </sheet>
                 <chatter />
             </form>

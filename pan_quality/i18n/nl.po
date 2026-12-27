@@ -132,6 +132,12 @@ msgstr "%s: het minimum is hoger dan het maximum."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_worksheet.py:0
+msgid "%s: the worksheet is not a PDF."
+msgstr "%s: het werkblad is geen pdf."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s: there is nothing to accept."
 msgstr "%s: er is niets te accepteren."
@@ -667,6 +673,11 @@ msgid "Failure Locations"
 msgstr "Afkeurlocaties"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document_name
+msgid "File Name"
+msgstr "Bestandsnaam"
+
+#. module: pan_quality
 #: model:pan.quality.alert.stage,name:pan_quality.stage_cause
 msgid "Finding the Cause"
 msgstr "Oorzaak zoeken"
@@ -740,6 +751,12 @@ msgstr "Heeft bericht"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__has_rest
 msgid "Has Rest"
 msgstr "Heeft een rest"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_worksheet
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__has_worksheet
+msgid "Has Worksheet"
+msgstr "Heeft werkblad"
 
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_alert__priority__2
@@ -1103,6 +1120,13 @@ msgid "Open"
 msgstr "Open"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document_page
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__worksheet_document_page
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document_page
+msgid "Open at Page"
+msgstr "Openen op pagina"
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__measure_on__operation
 msgid "Operation"
 msgstr "Bewerking"
@@ -1449,6 +1473,18 @@ msgid "Teams"
 msgstr "Teams"
 
 #. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_worksheet_page
+msgid "The first page is 1."
+msgstr "De eerste pagina is 1."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__worksheet_document_page
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check_wizard__worksheet_document_page
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__worksheet_document_page
+msgid "The page that is shown first."
+msgstr "De pagina die als eerste te zien is."
+
+#. module: pan_quality
 #: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_percentage
 msgid "The percentage is above 0 and at most 100."
 msgstr "Het percentage is hoger dan 0 en hoogstens 100."
@@ -1595,6 +1631,15 @@ msgstr "Wizard"
 #: model:pan.quality.reason,name:pan_quality.reason_method
 msgid "Work Instructions"
 msgstr "Werkinstructies"
+
+#. module: pan_quality
+#. odoo-javascript
+#: code:addons/pan_quality/static/src/worksheet_field.xml:0
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Worksheet"
+msgstr "Werkblad"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form

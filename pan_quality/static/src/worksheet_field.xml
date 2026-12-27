@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_quality.WorksheetField">
+        <iframe t-if="url" t-ref="frame" t-key="url" class="o_pan_worksheet w-100 border" title="Worksheet" t-att-src="url" />
+    </t>
+</templates>

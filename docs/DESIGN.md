@@ -150,6 +150,11 @@ test. Here that is several control points, shown one after the other.
     is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
 
+**What a check can have and do**
+50. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
+    Instructions step with a worksheet, because Community has no document or Google Slides link on an operation. The tablet reads the worksheets when an order opens and keeps the last ten in memory;
+    one that did not come says No network.
+
 ## Not built
 
 Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, mail aliases for alerts and changes.

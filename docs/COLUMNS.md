@@ -25,7 +25,8 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `testing_percentage_within_lot` | `sample_percentage` |
 | `operation_id` | `operation_id` (with Manufacturing) |
 | `component_id` | Not kept: which component a step registers. Components are on the shop floor's own list |
-| `worksheet_document` | An attachment on the control point |
+| `worksheet_document` | The same name; only a PDF. Its file name goes in `worksheet_document_name` |
+| none | `worksheet_document_page`: the page it opens at. Starts at 1 |
 | `test_report_type` | Not kept: print label as a step is not built |
 | `spreadsheet_template_id` | Not kept: Community has no spreadsheets to open it with |
 | none | `must_pass` comes in off: a failed check does not block in Enterprise |
@@ -45,7 +46,7 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `component_id` `move_id` `finished_product_sequence` | Not kept: how the tablet of Enterprise split a registration. What was consumed and made is in Odoo's stock moves |
 | `next_check_id` `previous_check_id` | Not kept: the order comes from `sequence` of the control point and then the id |
 | `is_deleted` | A deleted step comes in as passed with the note "Deleted" when its order is closed; on an open order it is left out |
-| `worksheet_document` | An attachment on the check |
+| `worksheet_document` | Read from the control point. A check that had another file: an attachment on the check |
 | `spreadsheet_id` `spreadsheet_template_id` | Not kept, as above; the result in `state` is |
 
 ### quality.alert to `pan.quality.alert`

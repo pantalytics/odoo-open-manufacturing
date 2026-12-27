@@ -10,6 +10,8 @@ STEP = (
     "product_ids",
     "product_category_ids",
     "note",
+    "worksheet_document",
+    "worksheet_document_page",
     "norm",
     "norm_unit",
     "tolerance_min",
@@ -63,6 +65,13 @@ class PanPlmSnapshot(models.AbstractModel):
             }
         return result
 
+    def _value(self, record, name, keys):
+        """Of a file: which one it is, not what is in it."""
+        if name == "worksheet_document":
+            key = record._worksheet_key()
+            return [key, key and (record.worksheet_document_name or "PDF") or ""]
+        return super()._value(record, name, keys)
+
     @api.model
     def _label(self, kind, one):
         if kind == "step":
@@ -84,6 +93,14 @@ class PanPlmChange(models.Model):
     def _parts(self, bom, kind):
         parts = super()._parts(bom, kind)
         return parts.pan_point_ids if kind == "step" else parts
+
+    def _take_theirs(self, there, here, theirs):
+        """A worksheet comes with its name."""
+        super()._take_theirs(there, here, theirs)
+        for kind, key, field in theirs:
+            part, mine = there.get((kind, key)), here.get((kind, key))
+            if field == "worksheet_document" and part and mine:
+                mine.worksheet_document_name = part.worksheet_document_name
 
     def _match_parts(self, current, known):
         result = super()._match_parts(current, known)

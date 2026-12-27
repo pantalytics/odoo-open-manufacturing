@@ -21,6 +21,8 @@ class PanQualityCheckWizard(models.TransientModel):
     title = fields.Char(related="check_id.title")
     test_type = fields.Selection(related="check_id.test_type")
     note = fields.Html(related="check_id.note")
+    has_worksheet = fields.Boolean(related="check_id.has_worksheet")
+    worksheet_document_page = fields.Integer(related="check_id.worksheet_document_page")
     product_id = fields.Many2one(related="check_id.product_id")
     lot_name = fields.Char(related="check_id.lot_name")
     sample = fields.Char(related="check_id.sample")

@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.addons.pan_quality.tests.common import png
+from odoo.addons.pan_quality.tests.common import pdf, png
 from odoo.addons.pan_shop_floor.tests.common import ShopFloorCommon
 from odoo.tests import tagged
 
@@ -50,6 +50,18 @@ class TestSteps(ShopFloorCommon):
         self.assertEqual({s["state"] for s in steps}, {"pass"})
         self.assertEqual(steps[1]["measure"], 10.5)
         self.ok(saw, "done", qty=5, seen=0)
+
+    def test_worksheet(self):
+        saw = self._order().workorder_ids[0]
+        self.assertFalse(self._steps(saw)[0]["worksheet"])
+        self.point.write(
+            {"worksheet_document": pdf("A", "B"), "worksheet_document_page": 2}
+        )
+        first = self._steps(saw)[0]["worksheet"]
+        self.assertEqual(first["page"], 2)
+        self.point.worksheet_document = pdf("C")
+        second = self._steps(saw)[0]["worksheet"]
+        self.assertNotEqual(first["url"], second["url"], "not the one in memory")
 
     def test_failed_step_holds_back(self):
         saw = self._order().workorder_ids[0]

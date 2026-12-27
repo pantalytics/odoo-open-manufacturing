@@ -1,0 +1,87 @@
+// Copyright 2026 Pantalytics B.V.
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+// What a check can have and do, in the office and on the tablet: a worksheet, a label, a part that failed.
+const {check, open} = require("./lib.cjs");
+const {floor, pdf} = require("./floor.cjs");
+
+module.exports = async ({f, shot}) => {
+    const s = f.admin;
+    const worksheet_document = pdf("Page one", "Page two", "Page three");
+    const u = await floor(f.operator.login);
+    const {page} = u;
+    // Whether something was drawn on the page: not only white.
+    const drawn = () =>
+        page.waitForFunction(() => {
+            const canvas = document.querySelector(".o_pan_floor_worksheet canvas");
+            const {data} = canvas?.width ? canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height) : {data: []};
+            return data.some((value, at) => at % 4 === 0 && value < 100 && data[at + 3] > 0);
+        });
+
+    await check("F38", "a step with a worksheet: at its page, further and back", async () => {
+        const bench = await f.product("Bench");
+        const {operations} = await f.bom(bench, [[f.wood, 1]], ["Cutting"]);
+        await f.point("Instructions", {operation_id: operations[0], test_type: "instructions", sequence: 1, worksheet_document, worksheet_document_page: 2});
+        await f.point("Second", {operation_id: operations[0], test_type: "instructions", sequence: 2, worksheet_document: pdf("Other")});
+        f.bench = await f.order(bench, 2);
+        await u.order(f.bench.workorders[0]);
+        await drawn();
+        await shot(page, "worksheet");
+        const text = () => page.innerText(".o_pan_floor_worksheet");
+        const first = await text();
+        await u.press("next_page");
+        await drawn();
+        const wide = () => page.evaluate(() => document.querySelector(".o_pan_floor_worksheet canvas").width);
+        const before = await wide();
+        await page.click(".o_pan_floor_paper");
+        await page.waitForTimeout(300);
+        const large = (await wide()) / before;
+        await shot(page, "worksheet-large");
+        await page.click(".o_pan_floor_paper");
+        return (large > 2 && first.includes("2 / 3") && (await text()).includes("3 / 3")) || first;
+    });
+    await check("N16", "no network: the worksheets of the open order are there, another one says so and comes back", async () => {
+        await u.away();
+        await u.step("confirm");
+        await drawn();
+        const second = await page.innerText(".o_pan_floor_step");
+        await u.back();
+        await u.booked();
+        const other = await f.order(await s.get("mrp.production", f.bench.id, "product_id").then((one) => one[0]), 1);
+        let blocked = true;
+        await page.route("**/worksheet_document*", (route) => (blocked ? route.abort("internetdisconnected") : route.continue()));
+        await u.order(other.workorders[0]);
+        await page.waitForSelector('.o_pan_floor_worksheet:has-text("No network")');
+        await shot(page, "worksheet-no-network");
+        blocked = false;
+        await u.press("retry");
+        await drawn();
+        await page.unroute("**/worksheet_document*");
+        return second.includes("Second") || second;
+    });
+
+    const w = await open(f.worker.login);
+    await check("Q23", "the worksheet of a check on a receipt", async () => {
+        const resin = await f.product("Resin");
+        await f.point("Colour", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, resin]], worksheet_document, worksheet_document_page: 3});
+        const receipt = await f.receipt(resin, 10);
+        await w.go(`odoo/action-stock.action_picking_tree_all/${receipt}`);
+        await w.page.click("button[name=button_validate]");
+        const shown = async () => {
+            const frame = w.page.frameLocator("iframe.o_pan_worksheet");
+            await frame.locator('.page[data-page-number="3"] .textLayer >> text=Page three').waitFor();
+        };
+        await shown();
+        await shot(w.page, "worksheet-receipt");
+        await w.page.click(".modal footer:not(.d-none) button[name=action_pass]:visible");
+        const [one] = await s.call("pan.quality.check", "search", [[["picking_id", "=", receipt]]]);
+        await w.go(`odoo/action-pan_quality.action_check/${one}`);
+        await shown();
+        await shot(w.page, "worksheet-check");
+    });
+    await check("Q00", "no error in the browser", () => {
+        const errors = [...u.errors, ...w.errors].filter((line) => !line.includes("ERR_INTERNET_DISCONNECTED"));
+        return errors.join(" | ") || true;
+    });
+    await u.close();
+    await w.close();
+};

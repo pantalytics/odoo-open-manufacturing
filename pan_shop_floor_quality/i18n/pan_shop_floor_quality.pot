@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:55+0000\n"
-"PO-Revision-Date: 2026-12-26 22:55+0000\n"
+"POT-Creation-Date: 2026-12-27 05:36+0000\n"
+"PO-Revision-Date: 2026-12-27 05:36+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -42,13 +42,37 @@ msgid "ID"
 msgstr ""
 
 #. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Loading"
+msgstr ""
+
+#. module: pan_shop_floor_quality
 #: model:ir.model,name:pan_shop_floor_quality.model_mrp_production
 msgid "Manufacturing Order"
 msgstr ""
 
 #. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Next Page"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.js:0
+msgid "No network"
+msgstr ""
+
+#. module: pan_shop_floor_quality
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__employee_id
 msgid "Operator"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Previous Page"
 msgstr ""
 
 #. module: pan_shop_floor_quality
@@ -71,4 +95,22 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
 msgid "This step is not there any more."
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.js:0
+msgid "This worksheet cannot be read."
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Try Again"
+msgstr ""
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/worksheet.xml:0
+msgid "Worksheet"
 msgstr ""
