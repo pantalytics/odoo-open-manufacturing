@@ -93,7 +93,12 @@ class PanQualityPoint(models.Model):
     norm = fields.Float(digits=(16, 6), tracking=True)
     norm_unit = fields.Char("Unit of Measure", default="mm")
     tolerance_min = fields.Float("Minimum", digits=(16, 6), tracking=True)
-    tolerance_max = fields.Float("Maximum", digits=(16, 6), tracking=True)
+    tolerance_max = fields.Float(
+        "Maximum",
+        digits=(16, 6),
+        tracking=True,
+        help="Minimum and maximum both zero: no limits, who measures chooses Pass or Fail.",
+    )
     must_pass = fields.Boolean(
         default=True,
         tracking=True,

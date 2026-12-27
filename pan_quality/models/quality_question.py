@@ -178,18 +178,31 @@ class PanQualityCheck(models.Model):
             return text or None, "none"
         number = isinstance(value, int | float) and not isinstance(value, bool)
         if kind == "measure" and number and math.isfinite(value):
-            value, low, high = (
-                float_round(one, precision_digits=6)
-                for one in (value, question["minimum"], question["maximum"])
-            )
-            if not low and not high:
+            value = float_round(value, precision_digits=6)
+            low, high = question["minimum"], question["maximum"]
+            if not self._is_limited(low, high):
                 return value, "none"
-            return value, "pass" if low <= value <= high else "fail"
+            return value, "pass" if self._is_inside(value, low, high) else "fail"
         raise UserError(self.env._("%s: this is not an answer.", question["name"]))
+
+    def _outside_limits(self, measure, extra):
+        if self.test_type != "worksheet":
+            return super()._outside_limits(measure, extra)
+        return [
+            f"{question['name']}: {text}"
+            for question, answer in zip(self.questions, extra["answers"], strict=True)
+            if question["answer_type"] == "measure" and answer["value"] is not None
+            for text in self._outside(
+                answer["value"],
+                question["minimum"],
+                question["maximum"],
+                question["unit"],
+            )
+        ]
 
     def _question_limits(self, question):
         low, high = question["minimum"], question["maximum"]
-        if question["answer_type"] != "measure" or (not low and not high):
+        if question["answer_type"] != "measure" or not self._is_limited(low, high):
             return ""
         return self.env._(
             "%(low)s to %(high)s %(unit)s",

@@ -40,10 +40,12 @@ class TestWorksheetQuestions(QualityCommon):
             ],
         )
 
-    def _give(self, check, clean="pass", depth=2, remark=None):
+    def _give(self, check, clean="pass", depth=2, remark=None, confirmed=False):
         values = {"Clean": clean, "Depth": depth, "Remark": remark}
         answers = [{"name": name, "value": value} for name, value in values.items()]
-        return check.with_user(self.worker)._answer(answers=answers)
+        return check.with_user(self.worker)._answer(
+            answers=answers, confirmed=confirmed
+        )
 
     def test_rule(self):
         """It passes when every answer is good; a text is never wrong."""
@@ -55,13 +57,20 @@ class TestWorksheetQuestions(QualityCommon):
             ("fail", 2, "fail"),
         ):
             check = self._receipt().pan_check_ids
-            self.assertEqual(self._give(check, clean, depth, "bad"), state)
+            self.assertEqual(self._give(check, clean, depth, "bad", True), state)
             self.assertEqual(check.state, state)
         self.assertEqual(
             [(a["value"], a["state"]) for a in check.answers],
             [("fail", "fail"), (2, "pass"), ("bad", "none")],
         )
         self.assertIn("1 to 2.5 mm", check.answers_table)
+
+    def test_measure_outside_the_limits_is_asked(self):
+        check = self._receipt().pan_check_ids
+        with self.assertRaisesRegex(UserError, "Depth: You measured 3 mm"):
+            self._give(check, depth=3)
+        self.assertEqual((check.state, check.answers), ("none", False))
+        self.assertEqual(self._give(check, "fail"), "fail", "only a measure is asked")
 
     def test_refused(self):
         check = self._receipt().pan_check_ids
@@ -139,6 +148,11 @@ class TestWorksheetQuestions(QualityCommon):
             wizard.action_pass()
         wizard.question_ids[1].answer = "3"
         wizard.action_pass()
+        self.assertEqual((wizard.phase, picking.pan_check_state), ("confirm", "none"))
+        wizard.action_correct_measure()
+        self.assertEqual(wizard.question_ids.mapped("result")[0], "pass")
+        wizard.action_pass()
+        wizard.action_confirm_measure()
         self.assertEqual(wizard.phase, "failed")
         self.assertIn("3 mm", wizard.answers_table)
         wizard.action_check_again()

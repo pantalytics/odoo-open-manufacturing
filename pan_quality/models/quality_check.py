@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_round, is_html_empty
 
 from .quality_point import TEST_TYPES
@@ -56,6 +56,7 @@ class PanQualityCheck(models.Model):
     tolerance_min = fields.Float("Minimum", digits=(16, 6))
     tolerance_max = fields.Float("Maximum", digits=(16, 6))
     must_pass = fields.Boolean(default=True)
+    has_limits = fields.Boolean(compute="_compute_has_limits")
     note = fields.Html("Instructions", compute="_compute_note")
     failure_message = fields.Html(related="point_id.failure_message")
     sample = fields.Char("To Test", compute="_compute_sample")
@@ -105,6 +106,13 @@ class PanQualityCheck(models.Model):
     def _compute_display_name(self):
         for check in self:
             check.display_name = " ".join(filter(None, [check.name, check.title]))
+
+    @api.depends("tolerance_min", "tolerance_max")
+    def _compute_has_limits(self):
+        for check in self:
+            check.has_limits = self._is_limited(
+                check.tolerance_min, check.tolerance_max
+            )
 
     @api.depends("point_id.note")
     def _compute_note(self):
@@ -162,7 +170,7 @@ class PanQualityCheck(models.Model):
     def _limits_text(self):
         """10 to 10.2 mm"""
         self.ensure_one()
-        if self.test_type != "measure":
+        if self.test_type != "measure" or not self.has_limits:
             return False
         return self.env._(
             "%(low)s to %(high)s %(unit)s",
@@ -298,6 +306,17 @@ class PanQualityCheck(models.Model):
                 self.env._("A check is only answered and changed with its buttons.")
             )
         return super().write(vals)
+
+    @api.constrains("test_type", "tolerance_min", "tolerance_max")
+    def _check_tolerance(self):
+        for check in self:
+            if (
+                check.test_type == "measure"
+                and check.tolerance_min > check.tolerance_max
+            ):
+                raise ValidationError(
+                    self.env._("%s: the minimum is above the maximum.", check.title)
+                )
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_by_hand_made(self):

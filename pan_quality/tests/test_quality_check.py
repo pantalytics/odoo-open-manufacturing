@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import base64
 
+from odoo.addons.pan_quality.models.quality_check_answer import OutsideLimits
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -130,7 +131,11 @@ class TestCheck(QualityCommon):
             (-10, "fail"),
         ):
             check = self._receipt().pan_check_ids
-            check._answer("pass", measure=value)
+            if state == "fail":
+                with self.assertRaises(OutsideLimits):
+                    check._answer("pass", measure=value)
+                self.assertEqual((check.state, check.has_measure), ("none", False))
+            check._answer("pass", measure=value, confirmed=True)
             self.assertEqual(check.state, state, value)
         check = self._receipt().pan_check_ids
         for value in (None, "10", True, float("nan"), float("inf")):

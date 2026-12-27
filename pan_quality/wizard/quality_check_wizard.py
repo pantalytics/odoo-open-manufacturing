@@ -3,6 +3,8 @@
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
+from ..models.quality_check_answer import OutsideLimits
+
 CLOSE = {"type": "ir.actions.act_window_close"}
 
 
@@ -16,8 +18,12 @@ class PanQualityCheckWizard(models.TransientModel):
     check_ids = fields.Many2many("pan.quality.check", string="Checks", required=True)
     check_id = fields.Many2one("pan.quality.check", required=True, readonly=True)
     phase = fields.Selection(
-        [("ask", "Ask"), ("failed", "Failed")], default="ask", readonly=True
+        [("ask", "Ask"), ("confirm", "Confirm"), ("failed", "Failed")],
+        default="ask",
+        readonly=True,
     )
+    asked = fields.Text(readonly=True)
+    result = fields.Char(readonly=True)
     position = fields.Char(compute="_compute_position")
     title = fields.Char(related="check_id.title", related_sudo=False)
     test_type = fields.Selection(related="check_id.test_type", related_sudo=False)
@@ -30,6 +36,7 @@ class PanQualityCheckWizard(models.TransientModel):
     lot_name = fields.Char(related="check_id.lot_name", related_sudo=False)
     sample = fields.Char(related="check_id.sample", related_sudo=False)
     norm_unit = fields.Char(related="check_id.norm_unit", related_sudo=False)
+    has_limits = fields.Boolean(related="check_id.has_limits", related_sudo=False)
     limits = fields.Char("Allowed", compute="_compute_limits")
     failure_message = fields.Html(
         related="check_id.failure_message", related_sudo=False
@@ -121,6 +128,8 @@ class PanQualityCheckWizard(models.TransientModel):
         return {
             "check_id": check.id,
             "phase": "ask",
+            "asked": False,
+            "result": False,
             "measure": 0,
             "picture": False,
             "additional_note": False,
@@ -133,19 +142,31 @@ class PanQualityCheckWizard(models.TransientModel):
 
     def _give(self, result=None):
         self.ensure_one()
+        confirmed = self.phase == "confirm"
         measure = None
-        if self.test_type == "measure" and result != "fail":
+        if self.test_type == "measure" and (result != "fail" or not self.has_limits):
             measure = self.measure
-            check = self.check_id
-            if not measure and not check.tolerance_min <= 0 <= check.tolerance_max:
-                raise UserError(self.env._("%s: enter the measure.", self.title))
-        state = self.check_id._answer(
-            result,
-            measure,
-            self.picture,
-            self.additional_note,
-            **self._answer_values(),
-        )
+            if not measure and not confirmed:
+                check = self.check_id
+                if not self.has_limits:
+                    # Nobody typed anything, or zero was measured: the field cannot tell.
+                    unit = f"0 {self.norm_unit or ''}".strip()
+                    return self._ask_confirm(
+                        result, self.env._("You measured %s.", unit)
+                    )
+                if not check.tolerance_min <= 0 <= check.tolerance_max:
+                    raise UserError(self.env._("%s: enter the measure.", self.title))
+        try:
+            state = self.check_id._answer(
+                result,
+                measure,
+                self.picture,
+                self.additional_note,
+                confirmed=confirmed,
+                **self._answer_values(),
+            )
+        except OutsideLimits as outside:
+            return self._ask_confirm(result, str(outside))
         if state == "fail" and (
             self.must_pass or self.failure_message or self.location_ids
         ):
@@ -153,7 +174,18 @@ class PanQualityCheckWizard(models.TransientModel):
         return self._next()
 
     def action_pass(self):
-        return self._give("pass")
+        return self._answer_first("pass")
+
+    def _ask_confirm(self, result, text):
+        return self._reopen(phase="confirm", result=result, asked=text)
+
+    def action_correct_measure(self):
+        return self._reopen(phase="ask")
+
+    def action_confirm_measure(self):
+        if self.phase != "confirm":
+            raise UserError(self.env._("%s: enter the measure.", self.title))
+        return self._give(self.result)
 
     def action_print(self):
         """Print the label; the browser passes the check after that."""
@@ -168,7 +200,12 @@ class PanQualityCheckWizard(models.TransientModel):
         }
 
     def action_fail(self):
-        return self._give("fail")
+        return self._answer_first("fail")
+
+    def _answer_first(self, result):
+        """Pass and Fail are never the yes to what was measured."""
+        self.phase = "ask"
+        return self._give(result)
 
     def action_next(self):
         if self.failure_location_id:
