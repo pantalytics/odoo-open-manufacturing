@@ -79,20 +79,22 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | Enterprise | Here |
 |---|---|
 | `mrp.workcenter` `employee_ids` | `pan_employee_ids` |
-| `mrp.workcenter` `employee_costs_hour` | `pan_employee_cost`, on when it was above 0. The amount is not kept: here every employee has their own (`hourly_cost`, Odoo's). Odoo's own cost per hour of the work center stays |
+| `mrp.workcenter` `employee_costs_hour` | `pan_cost_per_employee`, the same amount: the planned cost of one person for an hour. And `pan_employee_cost`, on when it was above 0. Odoo's own cost per hour of the work center stays |
+| none | `mrp.workcenter` `pan_same_cost`: hours worked count at that amount too, not at the cost of each employee. Starts off, as in Enterprise |
 | `mrp.workcenter.productivity` `employee_id` | `pan_employee_id` |
 | `mrp.workcenter.productivity` `employee_cost` | `pan_hourly_cost`, of closed orders. Of open ones it stays empty and follows the employee |
 | `mrp.workorder` `employee_ids` | Who is working now: the open time lines |
 | `mrp.workorder` `employee_assigned_ids` | `pan_assigned_employee_ids` (table `pan_workorder_employee_rel`). Who is not in `pan_employee_ids` of the work center cannot be assigned |
 | none | `mrp.workcenter.productivity` `pan_is_filled_in`: Odoo booked the expected time, nobody clocked it. Starts off |
 | `mrp.workorder` `employee_costs_hour` | `pan_employee_costs_hour`, of closed orders |
+| none | `mrp.workorder` `pan_planned_costs_hour`: what people were planned to cost in an hour, of closed orders. For those of Enterprise `employee_costs_hour` of the work center times `employee_ratio` of the operation; at 0 the planned cost in the report of a closed order has no people in it |
 | none | `mrp.workorder` `pan_qty_failed`: how many failed at Done. Starts at 0 |
 | none | `pan.shop.floor.op` `pan.shop.floor.pass` `pan.shop.floor.try`: taps, who is signed in, wrong PINs. Start empty |
 | `mrp.workorder` `check_ids` `quality_alert_ids` | `pan_check_ids`, and `workorder_id` of the alert |
 | `mrp.workorder` `quality_point_ids` | The control points of its operation |
 | `mrp.workorder` `current_quality_check_id` `allow_producing_quantity_change` `worksheet_page` | What a tablet had open, no data |
 | `mrp.routing.workcenter` `quality_point_ids` | `pan_point_ids` |
-| `mrp.routing.workcenter` `employee_ratio` | Not kept: how many people an operation takes is only used for a planned cost, and the cost of a bill of materials here is without people |
+| `mrp.routing.workcenter` `employee_ratio` | `pan_employee_ratio`, the same. 1 for a new operation |
 | `mrp.production` `log_note` | A message on the manufacturing order |
 | `mrp.bom` `activity_ids` | Not kept: Community's bill of materials has no activities. Open ones are named in the report of the migration |
 | `mrp_production.additional.workorder` `name` `production_id` `workcenter_id` `date_start` `duration_expected` `blocked_by_workorder_id` `employee_assigned_ids` | A screen that was open, no data |
@@ -101,6 +103,17 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `stock.picking.type` `auto_close_production` `prefill_shop_floor_lots` | Not kept: closing always asks, and lots are never filled in without a scan or a choice |
 | `res.config.settings` `group_mrp_wo_shop_floor` `group_mrp_wo_tablet_timer` `wo_shop_floor_maximum_card_count` | A screen, no data. The first is the setting Operators Sign In when employees were used; the others have no counterpart: time always runs, and the list shows 100 |
 | Groups `group_mrp_wo_tablet_timer` `group_mrp_wo_shop_floor` | Not kept: Manufacturing's own user group opens the shop floor |
+
+## Maintenance of work centers
+
+| Enterprise | Here |
+|---|---|
+| `maintenance.equipment` `workcenter_id` | `pan_workcenter_id` |
+| `maintenance.request` `workcenter_id` | `pan_workcenter_id`. Of a request for equipment it is where that stands; written as it was, it stays |
+| `maintenance.request` `production_id` `workorder_id` | `pan_production_id` `pan_workorder_id` |
+| `maintenance.request` `block_workcenter` `leave_ids` | `pan_block_workcenter`, and `pan_leave_id`: made again from the planned time when the request is written, so the old time off is not copied as well |
+| `mrp.workcenter` `equipment_ids` `maintenance_ids` | The other side of `pan_workcenter_id` |
+| `mrp.workcenter` `effective_date` `expected_mtbf` | `pan_effective_date` `pan_expected_mtbf`. The time between failures, to repair and the next failure are computed |
 
 ## Engineering changes
 

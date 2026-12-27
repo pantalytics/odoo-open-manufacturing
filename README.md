@@ -12,7 +12,7 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 **Shop Floor**, for operators on a tablet
 - The work orders of a work center; start, pause, done, the amount made, components and lots, scrap, a blocked machine.
 - Several operators on one tablet, with the badge or PIN of Employees. Who is assigned to a work order sees it first, under My Work.
-- The hourly cost of who worked in the cost of an order, as a choice on the work center.
+- The hourly cost of who worked in the cost of an order, as a choice on the work center, and planned people in the cost of a bill of materials.
 - Without network for a moment the taps wait on the tablet and are booked once, in order, when it is back. Green is only what is booked.
 
 **Quality**
@@ -24,6 +24,10 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 
 **Production Analysis**
 - Under Manufacturing > Reporting: cost per unit, components, operations, people, duration and yield of the orders that are done, per product and month, in a pivot, graph or list.
+
+**Maintenance of work centers**
+- Equipment and maintenance requests on the work center, with the time between failures and to repair. Orders are planned around maintenance that blocks it.
+- Operators request maintenance from the shop floor.
 
 **Engineering Changes**
 - A change makes the next version of a bill of materials. Production goes on with the current one until the change is applied, now or at a date.
@@ -42,6 +46,8 @@ In English and Dutch.
 | `pan_shop_floor_cost` | What people cost in the cost of an order; installs itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
 | `pan_mrp_analysis` | Production Analysis: what orders cost, how long they took and what they yielded | `mrp_account` |
 | `pan_mrp_analysis_labour` | What people cost in Production Analysis; installs itself, and Production Analysis with it | `pan_shop_floor_cost`, `pan_mrp_analysis` |
+| `pan_mrp_maintenance` | Equipment and maintenance of work centers; installs itself | `mrp`, `maintenance` |
+| `pan_shop_floor_maintenance` | Request Maintenance on the shop floor; installs itself | `pan_shop_floor`, `pan_mrp_maintenance` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | Quality steps in an engineering change; installs itself | `pan_plm`, `pan_quality_mrp` |
 

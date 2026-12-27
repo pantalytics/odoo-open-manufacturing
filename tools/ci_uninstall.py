@@ -46,6 +46,16 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
             "bom_line_ids": [(0, 0, {"product_id": wood.id, "product_qty": 2})],
         }
     )
+    if "pan_mrp_maintenance" in names:
+        request = env["maintenance.request"].create(
+            {
+                "name": "CI",
+                "pan_workcenter_id": center.id,
+                "schedule_date": "2040-01-02 10:00:00",
+                "pan_block_workcenter": True,
+            }
+        )
+        assert request.pan_leave_id
     if "pan_quality_mrp" in names:
         env["pan.quality.point"].create(
             {"title": "CI step", "operation_id": bom.operation_ids.id}
@@ -85,6 +95,8 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
         center.pan_employee_ids = workorder.pan_assigned_employee_ids = person
         if "pan_shop_floor_cost" in names:
             person.hourly_cost, center.pan_employee_cost = 30, True
+        if "pan_shop_floor_maintenance" in names:
+            tap("maintenance", title="CI")
         tap("start")
         for step in floor.workorder(workorder.id)["steps"]:
             tap("step", step=step["id"], result="pass")
@@ -124,6 +136,7 @@ for query in (
     "SELECT count(*) FROM mail_message WHERE model LIKE 'pan.%'",
     "SELECT count(*) FROM mail_followers WHERE res_model LIKE 'pan.%'",
     "SELECT count(*) FROM ir_attachment WHERE res_model LIKE 'pan.%'",
+    "SELECT count(*) FROM resource_calendar_leaves WHERE date_from >= '2040-01-01'",
     "SELECT count(*) FROM ir_sequence WHERE code LIKE 'pan.%'",
     "SELECT count(*) FROM ir_cron c JOIN ir_act_server a ON a.id = c.ir_actions_server_id WHERE a.name->>'en_US' LIKE 'Engineering Changes%'",
     "SELECT count(*) FROM res_groups WHERE name->>'en_US' = 'CI'",

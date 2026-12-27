@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_maintenance.MaintenancePanel">
+        <Panel title.translate="Maintenance Request" close="props.close">
+            <textarea t-ref="title" class="form-control form-control-lg mb-2" name="title" rows="2" maxlength="200" placeholder="What is wrong?" t-model="state.title" />
+            <div t-if="props.equipment.length" class="d-flex flex-wrap gap-2 mb-2">
+                <button t-foreach="props.equipment" t-as="one" t-key="one.id" class="btn btn-lg border" name="equipment" t-att-class="state.equipment === one.id ? 'btn-secondary active' : 'btn-light'" t-att-aria-pressed="state.equipment === one.id" t-on-click="() => this.choose(one)" t-esc="one.name" />
+            </div>
+            <PictureButton picture="state.picture" onPicture="(picture) => (this.state.picture = picture)" />
+            <button class="btn btn-lg btn-primary w-100 mt-2" name="confirm" t-att-disabled="!state.title.trim()" t-on-click="() => this.confirm()">Request Maintenance</button>
+        </Panel>
+    </t>
+
+    <t t-inherit="pan_shop_floor.Order" t-inherit-mode="extension">
+        <xpath expr="//button[@name='block']" position="before">
+            <button t-if="isOpen and order.maintenance and !order.by_order" class="btn btn-secondary" name="maintenance" t-on-click="() => this.open('maintenance')"><i class="fa fa-wrench me-2" />Request Maintenance</button>
+        </xpath>
+        <xpath expr="//AlertPanel" position="after">
+            <MaintenancePanel t-elif="state.panel.type === 'maintenance'" equipment="order.maintenance.equipment" onDone="(values) => this.tap('maintenance', values, values.title)" close.bind="close" />
+        </xpath>
+    </t>
+</templates>

@@ -28,6 +28,8 @@ A company takes only what it needs. The modules marked "by itself" install when 
 | `pan_shop_floor_cost` | What people cost in the cost of an order, by itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
 | `pan_mrp_analysis` | Production Analysis over all orders that are done | `mrp_account` |
 | `pan_mrp_analysis_labour` | What people cost in it, by itself | `pan_shop_floor_cost`, `pan_mrp_analysis` |
+| `pan_mrp_maintenance` | Equipment and maintenance of work centers, and planning around it, by itself | `mrp`, `maintenance` |
+| `pan_shop_floor_maintenance` | Request Maintenance on the operator's screen, by itself | `pan_shop_floor`, `pan_mrp_maintenance` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
 
@@ -159,6 +161,22 @@ test. Here that is several control points, shown one after the other.
 51. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for officers of Employees (48); for others it is
     in no total and no cost per unit.
 
+**What people cost, planned**
+52. A work center with Employee Cost can have a Cost per Employee, and an operation says how many Employees it takes (1 for a new one). That is what people cost in a bill of materials and
+    in the planned cost of an order. Without that amount all stays as it was: a bill of materials is without people, and an order is planned at what its people cost.
+53. What was worked still counts at the hourly cost of who did it. With Same for Everybody it counts at the amount of the work center, per person and hour. An operation that is costed
+    at its planned time takes the planned amount. Closed orders keep both, the real and the planned one (46). The amount is of the work center and of nobody in particular, so who sees the work
+    center sees it; what an order cost in people is still only for officers of Employees (48).
+
+**Maintenance**
+54. A maintenance request is for a work center: chosen, or where its equipment stands at that moment. Moving the equipment later moves no request. The time between failures and to repair are Odoo's
+    own sums, over the work center and its equipment together, because either stops the work.
+55. Block Work Center is a choice on the request. Its planned time is then time off of the work center, so everything that plans goes around it: work stops before it and goes on after it, as
+    for the night, or goes to the alternative work center. Time off follows the request: another time or work center, done, cancelled, reopened, deleted, repeated. Work orders that were planned
+    there already are not moved by themselves: the request shows how many there are.
+56. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
+    center is for who works with Manufacturing or manages equipment.
+
 ## Not built
 
 Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check, printing labels as a step, mail aliases for alerts and changes.
@@ -171,8 +189,7 @@ What a user of Enterprise can run into. The number is the decision above.
 |---|---|---|
 | A change on a kit with open sales orders | Refused, said at Start (35) | Deliver and invoice those first, or make a new product |
 | Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
-| A cost per hour for all people at a work center | The Hourly Cost of each employee (44) | Give the employees that cost |
-| How many people an operation takes, in its planned cost | Not there: the cost of a bill of materials is without people | Put it in the cost per hour of the work center |
+| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (55) | The calendar of Maintenance shows both |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |

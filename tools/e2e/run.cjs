@@ -2,11 +2,11 @@
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 // The apps in a real browser. Makes a factory of its own; needs admin/admin on a database that may be written to.
 // Numbers are those of docs/SCENARIOS.md.
-//   BASE=http://127.0.0.1:8069 DB=manufacturing node tools/e2e/run.cjs [floor] [tablet] [trouble] [quality] [plm] [people] [analysis]
+//   BASE=http://127.0.0.1:8069 DB=manufacturing node tools/e2e/run.cjs [floor] [tablet] [trouble] [quality] [plm] [people] [analysis] [maintenance]
 // SHOTS=folder: also screenshots, at 1440, 1024 and 390 wide. ONLY="F01 F02": just those.
 const {check, done, quit, SIZES} = require("./lib.cjs");
 const {Factory} = require("./data.cjs");
-const PARTS = ["floor", "tablet", "trouble", "quality", "plm", "people", "analysis"];
+const PARTS = ["floor", "tablet", "trouble", "quality", "plm", "people", "analysis", "maintenance"];
 
 async function shot(page, name) {
     if (!process.env.SHOTS) {

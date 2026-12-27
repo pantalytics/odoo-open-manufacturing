@@ -38,7 +38,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Work centers on this tablet | Choose which ones show | partly | The tablet opens its last work center; the first screen always lists them all | 4 |
 | Undo Done | Take back Mark as Done or Close Production before the card is gone | missing | Only Start can be undone | 6 |
 | Install as an app | An icon on the tablet, only for Shop Floor | partly | Has the address Odoo needs for it, but no button on its own screen; not tried | 6 |
-| Request maintenance | A maintenance request from the card | missing | Needs the link between work centers and equipment, see Manufacturing | 7 |
+| Request maintenance | A maintenance request from the card | there | `pan_shop_floor_maintenance`, with the equipment of the work center and a picture | |
 | Suggest other instructions | An operator proposes a change of a step, which becomes an engineering change | missing | | 8 |
 | Add a by-product | Register a by-product that was not planned | missing | | 9 |
 | Close orders on the tablet, on or off | A setting | not doing | Closing on the tablet is always possible and always asks first | |
@@ -95,7 +95,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Moving what depends on it | Later work orders move along, with or without the time between them | partly | Moving an order plans its work orders again; moving one work order moves nothing else and marks the conflict. Belongs in Open Planning | |
 | Manufacturing orders on a Gantt | The orders themselves on a time line | there | Same module | |
 | Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | there | | |
-| Equipment of a work center | Equipment and maintenance requests on the work center, time between failures | missing | Community has Maintenance and Manufacturing, and nothing between them | 7 |
-| Employee cost | What operators cost, in the cost of an order | partly | Of who worked, at their own hourly cost. No amount per work center, and not in the expected cost of a bill of materials | 10 |
+| Equipment of a work center | Equipment and maintenance requests on the work center, time between failures | there | `pan_mrp_maintenance`; a request can block the work center in the planning | |
+| Employee cost | What operators cost, in the cost of an order | there | Of who worked, at their own hourly cost or one for everybody at the work center; planned with that amount and how many people an operation takes | |
 | Orders in Barcode | Components and products of an order in the Barcode app | there | `pan_barcode_mrp` of Open Barcode | |
 | Master Production Schedule | Forecast per product and period, and what to make or buy for it | not doing | Few companies of this size make to stock from a forecast; reordering rules do for the rest. Who needs it: `mrp_multi_level` with `mrp_multi_level_estimate` of the OCA is on 19.0 (LGPL-3) | |
