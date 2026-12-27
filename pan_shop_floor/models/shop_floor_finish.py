@@ -77,19 +77,21 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _set_byproducts(self, workorder):
-        """What this operation gives beside the product goes with what was made too. Odoo would take what was started."""
+        """What this operation gives beside the product goes with what was made too. Odoo would take what was started.
+        Of an operation with nothing left to do here: with what came in, also when that fails now."""
         moves = workorder.production_id.move_byproduct_ids.filtered(
             lambda m: (
-                m.operation_id
-                and m.operation_id == workorder.operation_id
+                m.workorder_id
+                and self._place(m) == workorder
                 and not m.picked
                 and m.state not in ("done", "cancel")
             )
         )
         for move in moves:
-            move._set_quantity_done(
-                move.product_uom.round(workorder._pan_qty_out() * move.unit_factor)
-            )
+            made = workorder._pan_qty_out()
+            if move.workorder_id != workorder:
+                made += workorder.pan_qty_failed
+            move._set_quantity_done(move.product_uom.round(made * move.unit_factor))
         moves.picked = True
 
     @api.model
@@ -184,8 +186,9 @@ class PanShopFloor(models.AbstractModel):
         self._check_scanned(
             production.move_raw_ids, op, self._done_here(production.workorder_ids)
         )
-        if production.product_tracking != "serial" and last.qty_produced:
-            # What came out of the last one is there, also when an earlier one counted less: Odoo takes the least.
+        if last.qty_produced:
+            # What came out of the last one is there, also when an earlier one counted less, or nothing because it had
+            # nothing to do: Odoo takes the least.
             self._set_total(production, last.qty_produced)
         yes = self._yes(op)
         scanned = []
@@ -195,6 +198,8 @@ class PanShopFloor(models.AbstractModel):
                 self._ask_backorder(production, last.qty_produced)
             if "backorder" in yes:
                 scanned = self._take_along(production)
+        if "no_backorder" in yes:
+            self._use_up(production)
         if production.consumption != "strict" and self._only_failed(production):
             yes.add("consumption")
         # Odoo books the expected time of a work order that has none: that is not the time of who closes it.
@@ -220,7 +225,8 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _set_total(self, production, qty):
-        """How many were made. A by-product of no operation in particular goes with it, unless somebody put it right."""
+        """How many were made. A by-product of no operation in particular goes with it, unless somebody put it right: Odoo
+        has filled in what the order asks, or what it took for made."""
         before = production.qty_producing
         if production.product_uom_id.compare(before, qty) == 0:
             return
@@ -229,10 +235,10 @@ class PanShopFloor(models.AbstractModel):
                 not m.operation_id
                 and not m.picked
                 and m.state not in ("done", "cancel")
-                and m.product_uom.compare(
-                    m.quantity, m.product_uom.round(before * m.unit_factor)
+                and any(
+                    m.product_uom.compare(m.quantity, m.product_uom.round(filled)) == 0
+                    for filled in (before * m.unit_factor, m.product_uom_qty)
                 )
-                == 0
             )
         )
         production.qty_producing = qty

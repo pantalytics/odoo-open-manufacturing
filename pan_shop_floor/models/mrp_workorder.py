@@ -43,6 +43,31 @@ class MrpWorkorder(models.Model):
         self.ensure_one()
         return self.qty_produced + self.qty_reported_from_previous_wo
 
+    def _pan_after(self):
+        """The work orders that what comes out of this one goes through."""
+        self.ensure_one()
+        production = self.production_id
+        order = production.workorder_ids
+        if not production.allow_workorder_dependencies:
+            return order[order.ids.index(self.id) + 1 :]
+        found, todo = self.browse(), self.needed_by_workorder_ids
+        while todo:
+            found |= todo
+            todo = todo.needed_by_workorder_ids - found
+        return order & found
+
+    def _pan_set_there(self, qty):
+        """How many were made already in the order this one is a backorder of. With all of them there is nothing to do."""
+        for workorder in self:
+            uom = workorder.product_uom_id
+            if uom.compare(qty, workorder.qty_reported_from_previous_wo):
+                workorder.qty_reported_from_previous_wo = qty
+            nothing = uom.compare(qty, workorder.qty_production) >= 0
+            if nothing and workorder.state not in ("done", "cancel"):
+                workorder.action_cancel()
+            elif not nothing and workorder.state == "cancel":
+                workorder.state = "ready"
+
     def _pan_not_allowed(self):
         """Who is assigned here and cannot work at this work center."""
         self.ensure_one()

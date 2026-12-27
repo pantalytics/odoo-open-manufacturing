@@ -91,17 +91,10 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _components(self, workorder):
-        """What this work order consumes. What says no operation, or one that is not made, is at the last one."""
-        production = workorder.production_id
-        active = production.workorder_ids.filtered(lambda w: w.state != "cancel")
-        moves = production.move_raw_ids.filtered(
-            lambda m: m.state != "cancel" and not m.scrap_id
-        )
-        is_last = workorder == active[-1:]
-        return moves.filtered(
+        """What this work order consumes."""
+        return workorder.production_id.move_raw_ids.filtered(
             lambda m: (
-                m.workorder_id == workorder
-                or (is_last and m.workorder_id not in active)
+                m.state != "cancel" and not m.scrap_id and self._place(m) == workorder
             )
         )
 
@@ -148,19 +141,22 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _place(self, move):
-        """The work order that consumes it."""
-        orders = move.raw_material_production_id.workorder_ids
+        """The work order that consumes it, or books it when it is a by-product. What says no operation is at the last
+        one, and of an operation that is not made here at the one after it: that is where the pieces come in."""
+        orders = (move.raw_material_production_id or move.production_id).workorder_ids
         active = orders.filtered(lambda w: w.state != "cancel")
-        return move.workorder_id if move.workorder_id in active else active[-1:]
+        own = move.workorder_id
+        if own in active:
+            return own
+        return (own and own._pan_after() & active)[:1] or active[-1:]
 
     @api.model
     def _failed_with(self, move):
         """How many failed with this component in them: where it is consumed, and after that."""
-        orders = move.raw_material_production_id.workorder_ids
-        active = orders.filtered(lambda w: w.state != "cancel")
         place = self._place(move)
-        after = active[active.ids.index(place.id) :] if place else active
-        return sum(after.mapped("pan_qty_failed"))
+        return (
+            sum((place | place._pan_after()).mapped("pan_qty_failed")) if place else 0
+        )
 
     @api.model
     def _component(self, move):
