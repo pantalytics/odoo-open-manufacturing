@@ -5,7 +5,7 @@ const {RUN, open} = require("./lib.cjs");
 
 module.exports = async ({f, shot, check}) => {
     const s = f.admin;
-    const manager = await f.person("planner", "mrp.group_mrp_manager");
+    const manager = await f.person("analyst", "mrp.group_mrp_manager");
     const plank = await f.product("Plank", {standard_price: 3});
     await f.quant(plank, 1000);
     const bench = await f.product("Bench");
