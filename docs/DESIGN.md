@@ -255,6 +255,11 @@ What a user of Enterprise can run into. The number is the decision above.
 | Taking back Close Production | Not on the tablet (73) | An unbuild order |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
+| A component with a lot was added on the tablet, then the office changes the quantity to make | The added component is asked in proportion, at the last work order | Put it right on the tablet before Close Production |
+| An order of which every work order was cancelled | No work order can be added on the tablet | Add one in Manufacturing |
+| Undo Done after the office finished a reopened work order | The tablet takes back its own older Done. No wrong stock was seen | Look at the amounts before closing |
+| Adding a kit that itself has lots | Not tried | Add its parts |
+| An absurd amount of an added or untracked component | Booked without a question | Undo or put it right before Close Production |
 
 ## Rules
 
