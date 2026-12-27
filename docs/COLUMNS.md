@@ -14,9 +14,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 |---|---|
 | `active` `company_id` `name` `title` `sequence` `team_id` `user_id` `note` `reason` | The same name |
 | `picking_type_ids` `product_ids` `product_category_ids` `failure_location_ids` `failure_message` `check_ids` | The same name |
-| `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name |
+| `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name. Both limits 0: no limits |
 | `test_type_id` | `test_type`: instructions, pass_fail, measure, picture, print_label, worksheet. Register production, consumed or by-products: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet: instructions, with the file attached |
-| `worksheet_template_id` | `question_ids`, one per field of the template a person fills in: `name` is its label, `answer_type` measure for a number, pass_fail for a checkbox, else text; `required` off, as a template has no such rule. Its own pass rule is not kept: named in the report of the migration. A template without such a field: instructions |
+| `worksheet_template_id` | `template_id`: a `pan.quality.template` with `name`, `company_id` (empty: all companies) and `question_ids`, one per field of the template a person fills in: `name` is its label, `answer_type` measure for a number, pass_fail for a checkbox, else text; `required` off, as a template has no such rule. Its own pass rule is not kept: named in the report of the migration. A template without such a field: instructions |
 | `measure_on` | `measure_on`: operation, product, move_line is per lot or line |
 | `measure_frequency_type` | `frequency`; `nth` (every so many units) is a kind of ours |
 | `measure_frequency_value` | `frequency_percentage` |
@@ -35,7 +35,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 
 | Enterprise | Here |
 |---|---|
-| `name` `title` `company_id` `team_id` `user_id` `control_date` `point_id` `picking_id` `product_id` `note` `additional_note` `picture` `measure` `alert_ids` `failure_location_id` `move_line_id` | The same name |
+| `name` `title` `company_id` `team_id` `user_id` `control_date` `point_id` `picking_id` `product_id` `additional_note` `picture` `measure` `alert_ids` `failure_location_id` `move_line_id` | The same name |
+| `note` `reason` | `own_note`, only of a check without a control point: `note` shows that, or the one of the control point. `reason`: the same name |
+| `worksheet_template_id` | `template_id`, for an open check |
 | `quality_state` | `state` |
 | `test_type_id` `measure_on` | As on the control point; `measure_on` is not kept on the check, its product and line say it |
 | `measure_success` | `state`; for a measure the server judges again only when it is answered again |
@@ -116,8 +118,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 |---|---|
 | `maintenance.equipment` `workcenter_id` | `pan_workcenter_id` |
 | `maintenance.request` `workcenter_id` | `pan_workcenter_id`. Of a request for equipment it is where that stands; written as it was, it stays |
+| Request Confirmed on a maintenance stage | `maintenance.stage` `pan_confirmed` |
 | `maintenance.request` `production_id` `workorder_id` | `pan_production_id` `pan_workorder_id` |
-| `maintenance.request` `block_workcenter` `leave_ids` | `pan_block_workcenter`, and `pan_leave_id`: made again from the planned time when the request is written, so the old time off is not copied as well |
+| `maintenance.request` `block_workcenter` `leave_ids` | `pan_block_workcenter`, and `pan_leave_id`: made again from the planned time when the request is written, so the old time off is not copied as well. Set the stages first: a request in a stage that is not confirmed has no time off |
 | `mrp.workcenter` `equipment_ids` `maintenance_ids` | The other side of `pan_workcenter_id` |
 | `mrp.workcenter` `effective_date` `expected_mtbf` | `pan_effective_date` `pan_expected_mtbf`. The time between failures, to repair and the next failure are computed |
 

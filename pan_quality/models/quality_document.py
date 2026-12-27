@@ -42,9 +42,10 @@ class PanQualityDocument(models.AbstractModel):
 
     # -- which checks --------------------------------------------------------------------------
 
-    def _pan_plan(self):
+    def _pan_plan(self, on_demand=False):
         """What has to be checked on this document: (point, product, line, lot name, more values). The line is
-        None when the check is about all of the product, or about the whole document."""
+        None when the check is about all of the product, or about the whole document. `on_demand`: of the control
+        points that wait until somebody asks, instead."""
         return []
 
     def _pan_find_check(self, checks, point, product, line, lot, extra):
@@ -62,6 +63,8 @@ class PanQualityDocument(models.AbstractModel):
                 )
             )
         if line is not None:
+            # A part that was split off because it failed was checked with the line it comes from.
+            lines = line | line.pan_split_from_id
             if lot:
                 same = found.filtered(lambda c: c.lot_name == lot)
                 # The lot was entered after the check was made.
@@ -73,7 +76,8 @@ class PanQualityDocument(models.AbstractModel):
             else:
                 found = found.filtered(
                     lambda c: (
-                        c.move_line_id == line and (not c.lot_name or c.state == "none")
+                        (c.move_line_id in lines or c.move_line_id == line)
+                        and (not c.lot_name or c.state == "none")
                     )
                 )
         return found

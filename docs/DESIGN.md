@@ -221,7 +221,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
 57. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
     because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
-    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
+    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder. For a pick or a pack the final location says so: Odoo makes the
+    next transfer only after it. A move in another unit goes to the unit of the product when a part of it fails, because two pieces are no round number of dozens.
 58. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
 59. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
 60. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
@@ -230,11 +231,12 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     pictures per line and an offline store of their own, and Quality would then need them. Signatures, a picture per question and a layout are not there: one picture and one note per check.
 
 **Production Analysis**
-62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once and nothing can differ. The cost of a
-    subcontractor is in the total too: the overview leaves it out, the value of the product has it in. Of a group the cost of one is all cost divided by all that was made, not the average of
-    the orders.
-63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for officers of Employees (48); for others it is
-    in no total and no cost per unit.
+62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once. Where the overview and the value of the
+    product differ, it follows the value, in two places. The cost of a subcontractor is in the total, as it was billed: the price of the purchase order for what has no bill. A by-product
+    that was not made takes no part of the cost. Of a group the cost of one is all cost divided by all that was made, not the average of the orders. Landed costs, and a value somebody typed
+    on the move, are in no amount.
+63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for
+    officers of Employees (48); for others it is in no total and no cost per unit.
 
 **What people cost, planned**
 64. A work center with Employee Cost can have a Cost per Employee, and an operation says how many Employees it takes (1 for a new one). That is what people cost in a bill of materials and
@@ -246,11 +248,37 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 **Maintenance**
 66. A maintenance request is for a work center: chosen, or where its equipment stands at that moment. Moving the equipment later moves no request. The time between failures and to repair are Odoo's
     own sums, over the work center and its equipment together, because either stops the work.
-67. Block Work Center is a choice on the request. Its planned time is then time off of the work center, so everything that plans goes around it: work stops before it and goes on after it, as
-    for the night, or goes to the alternative work center. Time off follows the request: another time or work center, done, cancelled, reopened, deleted, repeated. Work orders that were planned
-    there already are not moved by themselves: the request shows how many there are.
+67. Block Work Center is a choice on the request, and holds in a stage with **Request Confirmed**. Its planned time is then time off of the work center, so everything that plans goes around it: work
+    stops before it and goes on after it, as for the night, or goes to the alternative work center. Time off follows the request: another time, stage or work center, done, cancelled, reopened, deleted,
+    repeated. Confirmed are, in a new installation, the open stages after the first one (In Progress). Where this module was there already every open stage is, so nothing that blocked stops blocking.
 68. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
-    center is for who works with Manufacturing or manages equipment.
+    center is for who works with Manufacturing or manages equipment. Who may not block may also not change the dates, the work center or the repetition of a request that blocks, nor move it to a stage
+    where it starts to block. Finishing or cancelling it is for every technician, also when Odoo then makes the next one, which blocks as this one did.
+76. **The planned time is not free, or there is none: the first free moment.** Not free is a planned work order, time off, or other maintenance that blocks. The request gets the time that was found, and
+    says from when it was moved. It is found as Odoo finds it for a work order, in the working hours; a time somebody chose outside the working hours is free. A time that began already is what happened and
+    is not moved: the request shows the work orders that are planned there. A request that is confirmed after its planned time was over is planned from now. Once planned, it stays where it is.
+77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its planned time to its planned end, or to when it was finished if
+    that is earlier. Finished later than planned the planned end counts: when somebody noted it says nothing about the machine; who knows better corrects the time on the request. It is booked in Odoo's own
+    productivity records when it began, within the hour, and never before. Cancelled or deleted it did not happen. The record is changed on the request only.
+78. A minute that a work center is down counts once. What somebody blocked by hand stays as it is and the breakdown gets the time around it, also when the block is made, ended or changed later; of two
+    breakdowns at once the first one has the time they share. Downtime is in working hours, as Odoo counts it: the time off of the breakdown itself does not make it zero.
+79. Preventive maintenance is time off, and no downtime. What was finished before this version is not booked afterwards.
+
+### Quality, after comparing with the documentation
+
+80. A measure outside the limits is asked once: Correct Measure or Confirm Measure. The server asks, not the screen: `_answer` raises `OutsideLimits` and writes nothing until it is called
+    with `confirmed`. The dialog and the tablet turn that into a question; another caller gets it as an error, never as a failed check. A worksheet names each question that is outside.
+81. Minimum and maximum both 0 is no limits, on a check as on a question. Nothing can judge such a Measure, so the one who measures says Pass or Fail. In the dialog an empty number and 0 look
+    the same, so there 0 is asked. A control point that was 0 to 0 around a norm of 0 meant exactly 0: the update writes it as -0.000001 to 0.000001.
+82. Questions are on a worksheet template, for as many control points and checks as want them. The update makes one template per company, title and list of questions. A change of a template changes
+    all open checks of it, so only who may change every control point that uses it may change it; anybody else who makes templates makes a copy. An answered check has its own copy of the questions.
+83. Who processes a transfer or order can make a check for it, through one method (`_pan_make_check`) that looks at the document, its products and its lots. They have no right to make checks
+    in another way. A control point on demand makes what it would have made by itself: a check per product or lot. A check by hand is open like any other, and holds the document back.
+    What it is about can end up on a backorder: then it goes along, as no plan makes it again.
+84. A picture passes when it is taken, as somebody has to go on. A user of Quality can fail it later, with a reason. When the document is done nothing moves by itself, as the goods can be
+    anywhere by then: the dialog offers an alert.
+85. A dialog is a table too, that anybody who may open it can fill over RPC. Every dialog of Quality inherits `pan.quality.dialog`, that looks whether its user may read each record it names, and
+    its fields read the check as that user.
 
 ## Not built
 
@@ -264,11 +292,12 @@ What a user of Enterprise can run into. The number is the decision above.
 |---|---|---|
 | A change on a kit with open sales orders | Refused, said at Start (35) | Deliver and invoice those first, or make a new product |
 | Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
-| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (55) | The calendar of Maintenance shows both |
+| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (67). When both block, the second gets the first free moment (76) | The calendar of Maintenance shows both |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
 | Taking back Close Production | Not on the tablet (73) | An unbuild order |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
+| A by-product that was planned and not made | Takes no part of the cost in Production Analysis, as in the value of the product. Odoo's overview of the order still gives it its part (62) | The value on stock is the one to compare with |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 
 ## Rules

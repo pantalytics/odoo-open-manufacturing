@@ -3,6 +3,20 @@
 from odoo import api, fields, models
 from odoo.tools import SQL
 
+# Whose a clock is and when it ran, for the index below and for who looks with it: in the same words, or Postgres does not
+# use it. An employee is a range too, because this kind of index cannot take a number. A clock that runs has no end, and
+# one that ends before it starts took no time.
+WHO = "int4range({0}pan_employee_id, {0}pan_employee_id, '[]')"
+RAN = "tsrange({0}date_start, CASE WHEN {0}date_end < {0}date_start THEN {0}date_start ELSE {0}date_end END)"
+
+
+class MrpWorkcenterProductivity(models.Model):
+    _inherit = "mrp.workcenter.productivity"
+
+    # What somebody did at the same time, however many clocks there are: an index on the dates themselves reads all that
+    # came later.
+    _pan_ran_idx = models.Index(f"USING gist ({WHO.format('')}, {RAN.format('')})")
+
 
 class PanMrpAnalysis(models.Model):
     """What people cost, for who may see that. For others it is in no amount: not in the total and not per unit."""
@@ -47,17 +61,13 @@ class PanMrpAnalysis(models.Model):
                     FROM mrp_workcenter_productivity
                     WHERE workorder_id = work.id AND pan_employee_id IS NOT NULL AND date_end IS NOT NULL
                 ), elsewhere AS (
-                    SELECT other.workorder_id, other.pan_employee_id AS person, other.date_start AS begin,
+                    SELECT other.workorder_id, own.person, other.date_start AS begin,
                         COALESCE(other.date_end, GREATEST(%(now)s, other.date_start)) AS until
-                    FROM mrp_workcenter_productivity other
-                    WHERE other.workorder_id != work.id
-                        AND other.pan_is_filled_in IS NOT TRUE
-                        AND EXISTS (
-                            SELECT FROM own
-                            WHERE own.person = other.pan_employee_id
-                                AND own.until > other.date_start
-                                AND (other.date_end IS NULL OR other.date_end > own.begin)
-                        )
+                    FROM own
+                    JOIN mrp_workcenter_productivity other
+                        ON %(who)s = int4range(own.person, own.person, '[]')
+                        AND %(ran)s && tsrange(own.begin, GREATEST(own.begin, own.until))
+                    WHERE other.workorder_id != work.id AND other.pan_is_filled_in IS NOT TRUE
                 ), moment AS (
                     SELECT person, begin AS at FROM own
                     UNION SELECT person, until FROM own
@@ -85,4 +95,6 @@ class PanMrpAnalysis(models.Model):
             ) END
             """,
             now=fields.Datetime.now(),
+            who=SQL(WHO.format("other.")),
+            ran=SQL(RAN.format("other.")),
         )

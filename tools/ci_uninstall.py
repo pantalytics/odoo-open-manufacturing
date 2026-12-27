@@ -54,6 +54,9 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
                 "pan_workcenter_id": center.id,
                 "schedule_date": "2040-01-02 10:00:00",
                 "pan_block_workcenter": True,
+                "stage_id": env["maintenance.stage"]
+                .search([("pan_confirmed", "=", True)], limit=1)
+                .id,
             }
         )
         assert request.pan_leave_id

@@ -27,6 +27,7 @@
                     <button name="action_open_wizard" type="object" string="Do Check" class="oe_highlight" invisible="not id or state != 'none' or not is_document_open" />
                     <button name="action_check_again_open" type="object" string="Check Again" invisible="state == 'none' or replaced_by_id or not is_document_open" />
                     <button name="action_print_label" type="object" string="Print Label" invisible="test_type != 'print_label' or state == 'none'" />
+                    <button name="action_open_reject" type="object" string="Fail" groups="pan_quality.group_user" invisible="test_type != 'picture' or state != 'pass' or replaced_by_id" />
                     <button name="action_open_accept" type="object" string="Accept" groups="pan_quality.group_manager" invisible="state != 'fail' or not is_blocking or not is_document_open" />
                     <button name="action_create_alert" type="object" string="Create Alert" invisible="not id" />
                     <field name="state" widget="statusbar" statusbar_visible="none,pass" />
@@ -56,13 +57,15 @@
                         </group>
                         <group name="question">
                             <field name="test_type" readonly="id" />
+                            <field name="template_id" readonly="id" invisible="test_type != 'worksheet' or (id and not template_id)" required="test_type == 'worksheet' and not id and not point_id" />
                             <label for="norm" invisible="test_type != 'measure'" />
                             <div class="o_row" invisible="test_type != 'measure'">
                                 <field name="norm" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                                 <field name="norm_unit" readonly="id" class="oe_inline ms-1" />
                             </div>
-                            <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure'" />
-                            <div class="o_row" invisible="test_type != 'measure'">
+                            <field name="has_limits" invisible="1" />
+                            <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure' or (id and not has_limits)" />
+                            <div class="o_row" invisible="test_type != 'measure' or (id and not has_limits)">
                                 <field name="tolerance_min" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
                                 <span class="mx-1">to</span>
                                 <field name="tolerance_max" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
@@ -92,9 +95,16 @@
                         </group>
                     </group>
                     <field name="answers_table" nolabel="1" invisible="test_type != 'worksheet'" />
-                    <field name="note" invisible="not note" />
                     <field name="has_worksheet" invisible="1" />
                     <field name="worksheet_document_page" widget="pan_worksheet" nolabel="1" readonly="1" invisible="not id or not has_worksheet" />
+                    <notebook>
+                        <page string="Instructions" name="note" invisible="not note and (point_id or state != 'none')">
+                            <field name="note" readonly="point_id or state != 'none'" />
+                        </page>
+                        <page string="Notes" name="reason">
+                            <field name="reason" />
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter />
             </form>

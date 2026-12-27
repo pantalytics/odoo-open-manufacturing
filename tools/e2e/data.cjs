@@ -68,6 +68,9 @@ class Factory {
         }
         return {id, operations: ids};
     }
+    template(name, question_ids) {
+        return this.admin.create("pan.quality.template", {name, company_id: this.company, question_ids});
+    }
     point(title, vals) {
         return this.admin.create("pan.quality.point", {title, company_id: this.company, ...vals});
     }

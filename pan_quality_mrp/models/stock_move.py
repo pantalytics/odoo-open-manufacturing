@@ -22,6 +22,17 @@ class StockMove(models.Model):
         """What a subcontractor made is there, whatever is wrong with it."""
         return not self._pan_is_subcontract() and super()._pan_is_owed()
 
+    def _pan_split_to(self, location, lines):
+        """The part of a by-product that failed takes its part of the cost share along: together never more."""
+        share = self.production_id and self.cost_share
+        total = sum(self.move_line_ids.mapped("quantity_product_uom"))
+        failed = sum(lines.mapped("quantity_product_uom"))
+        new = super()._pan_split_to(location, lines)
+        if new and share and total:
+            new.cost_share = share * failed / total
+            self.cost_share = share - new.cost_share
+        return new
+
     def _pan_failed_move_values(self, location, quantity):
         vals = super()._pan_failed_move_values(location, quantity)
         if self._pan_is_subcontract():

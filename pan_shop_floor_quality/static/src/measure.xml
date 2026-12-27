@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_quality.StepMeasure" t-inherit="pan_shop_floor.Step" t-inherit-mode="extension">
+        <xpath expr="//Numpad[@t-if=&quot;props.step.type === 'measure'&quot;]" position="attributes">
+            <attribute name="value">state.value</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if=&quot;props.step.type === 'pass_fail'&quot;]" position="attributes">
+            <attribute name="t-if">isJudged</attribute>
+        </xpath>
+        <xpath expr="//button[@name='pass']" position="attributes">
+            <attribute name="t-att-disabled">!canConfirm</attribute>
+        </xpath>
+        <xpath expr="//button[@name='fail']" position="attributes">
+            <attribute name="t-att-disabled">!canConfirm</attribute>
+        </xpath>
+    </t>
+</templates>

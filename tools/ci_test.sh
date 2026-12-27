@@ -179,8 +179,8 @@ run() {
   echo "uninstall $name: clean"
 }
 
-# What ours only meets when somebody has it: subcontracting, kits in sales orders, purchase orders and batches.
-with=",mrp_subcontracting,sale_mrp,purchase,stock_picking_batch"
+# What ours only meets when somebody has it: subcontracting, kits in sales orders, purchase orders, batches and landed costs.
+with=",mrp_subcontracting,sale_mrp,purchase,stock_picking_batch,mrp_landed_costs"
 runs=" ${RUNS:-all quality floor plm suggest cost analysis maintenance forecast} "
 [[ "$runs" != *" all "* ]] || run all "$list" "$with" --with-demo
 [[ "$runs" != *" quality "* ]] || run quality pan_quality ""
