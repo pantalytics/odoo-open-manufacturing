@@ -18,6 +18,31 @@ class MrpProduction(models.Model):
         for production in self:
             production.pan_alert_count = len(production.pan_alert_ids)
 
+    @api.depends(
+        "workorder_ids.state",
+        "move_finished_ids",
+        "move_finished_ids.quantity",
+        "move_finished_ids.product_uom",
+    )
+    def _get_produced_qty(self):
+        """Odoo adds up the finished moves as if all are in the unit of the order. After a part failed they are in
+        the unit of the product."""
+        res = super()._get_produced_qty()
+        for production in self:
+            unit = production.product_uom_id
+            moves = production.move_finished_ids.filtered(
+                lambda m, p=production: (
+                    m.state != "cancel" and m.picked and m.product_id == p.product_id
+                )
+            )
+            if moves.product_uom - unit:
+                made = sum(
+                    m.product_uom._compute_quantity(m.quantity, unit, round=False)
+                    for m in moves
+                )
+                production.qty_produced = unit.round(made)
+        return res
+
     def _pan_check_link(self):
         return {"production_id": self.id}
 

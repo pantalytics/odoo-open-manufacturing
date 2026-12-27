@@ -73,7 +73,7 @@ class StockPicking(models.Model):
                 return check.product_id in lines.product_id
             if check.lot_name:
                 return (check.product_id, check.lot_name) in lots
-            return check.move_line_id in lines
+            return check.move_line_id in lines | lines.pan_split_from_id
 
         checks = self.sudo().pan_check_ids.filtered(is_of)
         return checks.filtered(lambda c: not self._pan_only_good(c, lines))

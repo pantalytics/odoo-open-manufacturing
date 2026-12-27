@@ -4,6 +4,7 @@ from . import test_quality_label
 from . import test_quality_measure
 from . import test_quality_failure
 from . import test_quality_failure_next
+from . import test_failure_routes
 from . import test_quality_point
 from . import test_quality_check
 from . import test_quality_dialog
