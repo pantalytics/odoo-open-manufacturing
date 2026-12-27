@@ -5,6 +5,7 @@ from . import test_goods
 from . import test_access
 from . import test_assigned
 from . import test_backorder
+from . import test_change_quantity
 from . import test_concurrent
 from . import test_js
 from . import test_add

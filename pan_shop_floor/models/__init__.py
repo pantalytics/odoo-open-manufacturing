@@ -13,5 +13,6 @@ from . import shop_floor_undo
 from . import mrp_production
 from . import mrp_workcenter
 from . import mrp_workorder
+from . import change_production_qty
 from . import res_company
 from . import res_config_settings
