@@ -27,20 +27,20 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Quality alert | Make an alert from the card | there | With Quality | |
 | Quality checks as steps | The checks of an operation on the card | there | With Quality | |
 | Allowed operators | Only chosen employees can work at a work center | there | | |
-| Add a component | Use a product that was not planned | missing | Only planned components can be registered | 1 |
-| Add a work order, move to another work center | Change the routing of this order from the card | missing | Only in the back office | 1 |
-| Log a note, open the order | Leave a note on the order, open it in Manufacturing | missing | | 1 |
-| Overview of all orders | One page with every order that is open, not only per work center | missing | The first screen has work centers and My Work | 2 |
-| Orders without work orders | Register and close them on the tablet | missing | They are not on the tablet at all | 2 |
-| Components available | Show only what is ready to be made | partly | The state of the work order shows, whether its components are in stock does not | 2 |
+| Add a component | Use a product that was not planned | there | Only in this order, never in its backorder. With consumption Blocked only a manager | |
+| Add a work order, move to another work center | Change the routing of this order from the card | there | Not before a work order that was started | |
+| Log a note, open the order | Leave a note on the order, open it in Manufacturing | there | Opening it takes the right to see manufacturing orders | |
+| Overview of all orders | One page with every order that is open, not only per work center | there | | |
+| Orders without work orders | Register and close them on the tablet | there | No question how many failed | |
+| Components available | Show only what is ready to be made | there | On the card, and a filter | |
 | Worksheet in PDF | The work instruction of an operation as PDF or Google Slides | there | As a step of the operation with the PDF on its control point. No Google Slides: Community has no field for the link | |
-| Open Shop Floor from an order | A button on the order and the work order | partly | Only on the work center | 4 |
-| Work centers on this tablet | Choose which ones show | partly | The tablet opens its last work center; the first screen always lists them all | 4 |
-| Undo Done | Take back Mark as Done or Close Production before the card is gone | missing | Only Start can be undone | 6 |
-| Install as an app | An icon on the tablet, only for Shop Floor | partly | Has the address Odoo needs for it, but no button on its own screen; not tried | 6 |
+| Open Shop Floor from an order | A button on the order and the work order | there | | |
+| Work centers on this tablet | Choose which ones show | there | Kept per tablet | |
+| Undo Done | Take back Mark as Done or Close Production before the card is gone | partly | Mark as Done until the order is closed; Close Production cannot be taken back: a choice | |
+| Install as an app | An icon on the tablet, only for Shop Floor | there | Over the page of Community; not tried on a real tablet | |
 | Request maintenance | A maintenance request from the card | there | `pan_shop_floor_maintenance`, with the equipment of the work center and a picture | |
 | Suggest other instructions | An operator proposes a change of a step, which becomes an engineering change | there | With Engineering Changes. A new step or other steps with Quality, else as text | |
-| Add a by-product | Register a by-product that was not planned | missing | | 9 |
+| Add a by-product | Register a by-product that was not planned | there | With By-Products on in the settings | |
 | Close orders on the tablet, on or off | A setting | not doing | Closing on the tablet is always possible and always asks first | |
 | Devices | Foot pedals, cameras, scales and printers over an IoT box | not doing | Needs Odoo's IoT box, which is Enterprise | |
 

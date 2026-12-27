@@ -25,8 +25,10 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _op_component(self, workorder, op, employee, age):
         """How much of a component is used, of one lot when it has lots."""
-        if not (workorder.state == "done" and self._is_order_open(workorder)):
-            # What was used can be put right until the order is closed, also when the work is done.
+        # What was used can be put right until the order is closed, also when the work is done.
+        if self._is_order(workorder):
+            self._check_order_open(workorder)
+        elif not (workorder.state == "done" and self._is_order_open(workorder)):
             self._check_open(workorder)
         move = self._move(workorder, op)
         qty = move.product_uom.round(self._number(op, "qty"))
@@ -51,6 +53,8 @@ class PanShopFloor(models.AbstractModel):
         if move.has_tracking == "none":
             # Not with lots: writing it on the move says that every lot Odoo had set aside was used.
             move.picked = True
+        if move.additional and move.product_uom.is_zero(self._used(move)):
+            self._take_off(move)
 
     @api.model
     def _scanned(self, move):
@@ -198,9 +202,10 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _op_lot(self, workorder, op, employee, age):
         """The lot of what is made; one more serial number, or one less."""
-        production = workorder.production_id
+        production = self._order_of(workorder)
         if production.state in ("done", "cancel"):
-            self._check_open(workorder)
+            if not self._is_order(workorder):
+                self._check_open(workorder)
             raise Refused("closed", self.env._("%s is not open.", production.name))
         if production.product_tracking == "none":
             raise Refused("lot", self.env._("This product has no lots."))
@@ -284,7 +289,7 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _op_scrap(self, workorder, op, employee, age):
-        production = workorder.production_id
+        production = self._order_of(workorder)
         if production.state in ("draft", "cancel"):
             raise Refused("closed", self.env._("%s is not open.", production.name))
         qty = self._number(op, "qty")
@@ -312,7 +317,7 @@ class PanShopFloor(models.AbstractModel):
                 "scrap_qty": qty,
                 "lot_id": lot.id,
                 "production_id": production.id,
-                "workorder_id": workorder.id,
+                "workorder_id": self._workorder_of(workorder).id,
                 "location_id": production.location_src_id.id,
                 "company_id": production.company_id.id,
             }

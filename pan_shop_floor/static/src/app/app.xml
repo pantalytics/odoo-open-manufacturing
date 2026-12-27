@@ -30,8 +30,8 @@
                     <button class="btn btn-lg btn-primary" t-on-click="() => this.open('home')">Work Centers</button>
                 </div>
                 <Home t-elif="state.screen === 'home'" open.bind="open" />
-                <Center t-elif="state.screen === 'center'" t-key="state.id" id="state.id" open.bind="open" />
-                <Order t-else="" t-key="state.id" id="state.id" back.bind="back" />
+                <Center t-elif="state.screen !== 'order'" t-key="state.id" id="state.id" open.bind="open" />
+                <Order t-else="" t-key="state.id" id="state.id" open.bind="open" />
             </main>
             <OperatorPanel t-if="state.operators" workcenterId="centerId" close.bind="closeOperators" />
         </div>
@@ -94,7 +94,10 @@
                 <h2 class="h5 mt-3">Work Centers</h2>
             </t>
             <div class="o_pan_floor_cards">
-                <button t-foreach="home.workcenters" t-as="center" t-key="center.id" class="o_pan_floor_card btn btn-light border text-start" t-att-disabled="!center.allowed and !home.sign_in" t-on-click="() => props.open('center', center.id)">
+                <button t-if="home.workcenters.length" class="o_pan_floor_card o_pan_floor_all btn btn-light border text-start" name="all_orders" t-on-click="() => props.open('all', 'all')">
+                    <strong class="fs-3"><i class="fa fa-list me-2" />All Orders</strong>
+                </button>
+                <button t-foreach="centers" t-as="center" t-key="center.id" class="o_pan_floor_card btn btn-light border text-start" t-att-disabled="!center.allowed and !home.sign_in" t-on-click="() => props.open('center', center.id)">
                     <div class="d-flex justify-content-between align-items-start gap-2">
                         <strong class="fs-3" t-esc="center.name" />
                         <span t-if="center.blocked" class="badge text-bg-danger">Blocked</span>
@@ -107,6 +110,18 @@
                     </div>
                 </button>
             </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button t-if="home.workcenters.length gt 1" class="btn btn-secondary" name="choose_centers" t-on-click="() => this.choose()"><i class="fa fa-sliders me-2" />Work Centers on This Tablet</button>
+                <button t-if="canInstall" class="btn btn-secondary" name="install" t-on-click="() => this.install()"><i class="fa fa-download me-2" />Install App</button>
+            </div>
+            <Panel t-if="state.chosen" title.translate="Work Centers on This Tablet" close="() => (this.state.chosen = null)">
+                <div class="d-grid gap-2">
+                    <button t-foreach="home.workcenters" t-as="center" t-key="center.id" class="btn btn-lg btn-light border text-start" t-att-aria-pressed="state.chosen.includes(center.id) ? 'true' : 'false'" t-on-click="() => this.toggle(center)">
+                        <i class="fa fa-fw me-2" t-att-class="state.chosen.includes(center.id) ? 'fa-check-square-o' : 'fa-square-o'" /><t t-esc="center.name" />
+                    </button>
+                </div>
+                <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="!state.chosen.length" t-on-click="() => this.keep()">Confirm</button>
+            </Panel>
         </div>
     </t>
 
@@ -122,10 +137,11 @@
             </div>
             <strong class="d-block fs-4" t-esc="props.card.product" />
             <div class="d-flex justify-content-between align-items-end gap-2">
-                <span><t t-esc="props.card.name" /><t t-if="props.card.workcenter"> · <t t-esc="props.card.workcenter" /></t></span>
+                <span class="min-w-0"><t t-esc="props.card.name" /><t t-if="props.card.workcenter"> · <t t-esc="props.card.workcenter" /></t></span>
                 <span class="fs-4 text-nowrap"><t t-if="props.card.made"><t t-esc="amount(props.card.made)" /> / </t><t t-esc="amount(props.card.qty)" /> <t t-esc="props.card.unit" /></span>
             </div>
             <div t-if="props.card.start and props.card.state !== 'close'" class="text-muted"><i class="fa fa-calendar me-1" /><t t-esc="when(props.card.start)" /></div>
+            <div t-if="available" t-attf-class="o_pan_floor_available_{{props.card.available.state}}" t-att-class="{ 'text-danger': props.card.available.state === 'missing' }"><i class="fa fa-cubes me-1" /><t t-esc="available" /></div>
             <div t-if="people.length" class="mt-1" t-att-class="props.card.running.length ? '' : 'text-muted'">
                 <i class="fa me-1" t-att-class="props.card.running.length ? 'fa-user' : 'fa-user-o'" /><t t-esc="people.join(', ')" />
             </div>
@@ -134,12 +150,15 @@
 
     <t t-name="pan_shop_floor.Center">
         <div class="p-2">
-            <div t-if="list.workcenter.blocked" class="alert alert-danger p-2 mb-2">
+            <div t-if="list.workcenter?.blocked" class="alert alert-danger p-2 mb-2">
                 <i class="fa fa-ban me-2" />Blocked <t t-if="list.workcenter.blocked_by">· <t t-esc="list.workcenter.blocked_by" /></t>
             </div>
             <p t-if="!list.orders.length" class="o_pan_floor_empty fs-4">Nothing to do</p>
-            <input type="search" class="form-control form-control-lg mb-2" name="search" placeholder="Search..." autocomplete="off" t-model="state.search" t-on-input="() => this.look()" />
-            <p t-if="state.found and !state.found.length" class="o_pan_floor_empty">Nothing found</p>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <input type="search" class="o_pan_floor_search form-control form-control-lg" name="search" placeholder="Search..." autocomplete="off" t-model="state.search" t-on-input="() => this.look()" />
+                <button class="btn" t-att-class="state.available ? 'btn-primary' : 'btn-secondary'" name="available" t-att-aria-pressed="state.available ? 'true' : 'false'" t-on-click="() => this.toggleAvailable()"><i class="fa fa-cubes me-2" />Components Available</button>
+            </div>
+            <p t-if="list.orders.length and !cards.length" class="o_pan_floor_empty">Nothing found</p>
             <t t-foreach="parts" t-as="part" t-key="part_index">
                 <h2 t-if="part.title" class="h5 mt-2" t-esc="part.title" />
                 <div class="o_pan_floor_cards">

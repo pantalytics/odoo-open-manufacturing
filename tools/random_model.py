@@ -60,6 +60,8 @@ class Order:
             "glue": moves.filtered(lambda m: m.has_tracking != "none").id,
         }
         self.wood = None  # as somebody set it, or Done did
+        self.wood_before = None  # as somebody set it before that Done
+        self.more = {}  # job: wood that was added there
         self.glue = {}  # lot: amount scanned
         self.closed = False
         self.rates = None  # what people cost when it was closed
@@ -203,7 +205,10 @@ class Model(Extra):
 
     def on_scrap(self, job, order, op, person, at, now):
         what = op.get("lot") or "wood"
-        used = sum(order.glue.values()) if op.get("lot") else order.wood
+        used = sum(order.glue.values())
+        if not op.get("lot"):
+            used = (order.job_of("wood") is job and order.wood) or 0
+            used += order.more.get(job, 0)
         if order.closed and not used:
             return "gone"  # the order was closed without it
         if op.get("lot") and self.serial_glue and op["qty"] != 1:
@@ -224,6 +229,8 @@ class Model(Extra):
         bad = [name for name in op.get("failed_lots", []) if name in order.serials]
         if bad and len(bad) != failed:
             return "lot"
+        if op["seen"]:  # the screen of before somebody undid it
+            return "changed"
         first = order.jobs[0]
         asked = order.qty - job.before
         if job.place and first.done:
@@ -232,7 +239,10 @@ class Model(Extra):
             return "ask"
         if not made:
             return "number"
-        if order.serial and job.place and len(order.serials) - len(bad) != made:
+        other = order.jobs[1 - job.place]
+        out = made if job.place else other.made
+        # Asked at whichever of the two is done last.
+        if order.serial and other.over and len(order.serials) - len(bad) != out:
             return "lot"
         glue_here = order.job_of("glue") is job
         if glue_here and "less" not in yes:
@@ -241,9 +251,33 @@ class Model(Extra):
         order.serials = [name for name in order.serials if name not in bad]
         order.failed_serials += bad
         job.done, job.made, job.failed = True, made, failed
+        job.bad = bad
+        if order.job_of("wood") is job:
+            order.wood_before = order.wood
         if order.job_of("wood") is job and order.wood is None:
             order.wood = 2 * (job.before + made + failed)
         self.stop(job, at, now, person)
+        return "ok"
+
+    def on_undo_done(self, job, order, op, person, at, now):
+        if order.closed:
+            return "closed"
+        if not job.done:
+            return "changed"
+        if not job.place and order.jobs[1].done:
+            return "later"
+        if order.job_of("wood") is job and order.wood_before is None:
+            if order.wood == 2 * (job.out + job.failed):
+                order.wood = None  # nobody put it right
+        order.serials += job.bad
+        order.failed_serials = [n for n in order.failed_serials if n not in job.bad]
+        job.done, job.made, job.failed = False, 0, 0
+        return "ok"
+
+    def on_add_component(self, job, order, op, person, at, now):
+        if order.closed:
+            return "closed"
+        order.more[job] = order.more.get(job, 0) + op["qty"]
         return "ok"
 
     def on_close(self, job, order, op, person, at, now):
@@ -272,7 +306,8 @@ class Model(Extra):
             if order.at["wood"] == 0 and wood == 2 * (made + last.failed):
                 wood += 2 * left
         glue = sum(order.glue.values()) - sum(glue_on.values())
-        differs = wood != 2 * made or glue != made
+        more = sum(order.more.values())
+        differs = wood + more != 2 * made or glue != made
         # More only because some failed was said at Done.
         failed = {
             what: sum(j.failed for j in order.jobs[order.job_of(what).place :])
@@ -280,8 +315,11 @@ class Model(Extra):
         }
         right = {what: made + failed[what] for what in failed}
         why = any(failed.values()) and all(
-            used == each * made or used == each * right[what]
-            for what, used, each in (("wood", wood, 2), ("glue", glue, 1))
+            used == each * made or (used == each * right[what] and not added)
+            for what, used, each, added in (
+                ("wood", wood + more, 2, more),
+                ("glue", glue, 1, 0),
+            )
         )
         if differs and not why and "consumption" not in yes:
             return "ask"
@@ -298,7 +336,7 @@ class Model(Extra):
         order.at_close, order.closed_at = self.all_times(), now
         order.rates = dict(self.rates)
         order.machine_hours = [self.machine_hours(one) for one in order.jobs]
-        self.stock["wood"] -= order.wood
+        self.stock["wood"] -= order.wood + more
         self.stock[order.made] += made
         for lot, amount in order.glue.items():
             self.stock[lot] -= amount

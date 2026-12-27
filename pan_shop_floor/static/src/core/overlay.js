@@ -7,6 +7,7 @@ export function withWaiting(order, entries) {
         ...order,
         steps: order.steps.map((step) => ({ ...step })),
         components: order.components.map((one) => ({ ...one, lots: one.lots.map((lot) => ({ ...lot })) })),
+        byproducts: (order.byproducts || []).map((one) => ({ ...one })),
         lots: [...order.lots],
         waiting: {},
     };
@@ -23,6 +24,9 @@ export function withWaiting(order, entries) {
             view.made = values.qty;
         } else if (step && ["step", "again", "location"].includes(kind)) {
             step.waiting = true;
+        } else if (kind === "byproduct") {
+            const one = view.byproducts.find((one) => one.id === values.move);
+            Object.assign(one || {}, { qty: values.qty, waiting: true });
         } else if (kind === "component" && component) {
             component.waiting = true;
             if (component.tracking === "none") {
@@ -47,6 +51,11 @@ export function withWaiting(order, entries) {
 /** The step to do now: the first that holds the work order back and is not answered yet on this device. */
 export function nextStep(view) {
     return view.steps.find((step) => step.blocks && !step.waiting);
+}
+
+/** Whether there is nothing to wait for: the components are there, or none is needed. */
+export function isAvailable(card) {
+    return !card.available || card.available.state === "available";
 }
 
 /** What is still needed before Done, in the order the operator does it. */

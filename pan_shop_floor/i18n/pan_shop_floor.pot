@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:41+0000\n"
-"PO-Revision-Date: 2026-12-27 01:41+0000\n"
+"POT-Creation-Date: 2026-12-27 07:19+0000\n"
+"PO-Revision-Date: 2026-12-27 07:19+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -36,6 +36,7 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
 msgid "%(made)s instead of %(asked)s?"
 msgstr ""
 
@@ -92,8 +93,26 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%(workorder)s added at %(workcenter)s"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%(workorder)s: from %(old)s to %(new)s"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
 #: code:addons/pan_shop_floor/models/mrp_workcenter.py:0
 msgid "%s cannot be started twice by the same operator."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
+msgid "%s goes by its work orders."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -104,6 +123,13 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%s is a kit."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "%s is blocked."
 msgstr ""
@@ -111,6 +137,7 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
 msgid "%s is closed already."
 msgstr ""
 
@@ -124,6 +151,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 msgid "%s is not closed."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s is not done."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -147,6 +180,25 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s was done after it."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s was not done here."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%s was started already."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "%s was used before."
 msgstr ""
@@ -159,12 +211,19 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s: Done was undone"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
 msgid "A PIN has at least 4 digits."
 msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "A serial number is one piece."
 msgstr ""
@@ -183,8 +242,36 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Add"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Add By-Product"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Add Component"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+msgid "Add Work Order"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+msgid "After"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -197,6 +284,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Alert"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.js:0
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "All Orders"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -213,6 +307,12 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Available"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Back"
@@ -221,6 +321,11 @@ msgstr ""
 #. module: pan_shop_floor
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
 msgid "Badges and PINs"
+msgstr ""
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__before
+msgid "Before"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -234,6 +339,18 @@ msgstr ""
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Blocked"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "By-Products"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "By-products are off."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -268,8 +385,20 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Choose a product."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "Choose a reason."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Choose a work center."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -288,6 +417,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 msgid "Choose the serial numbers that failed."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Choose the work order before it."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -315,6 +450,12 @@ msgid "Components"
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Components Available"
+msgstr ""
+
+#. module: pan_shop_floor
 #: model:ir.model,name:pan_shop_floor.model_res_config_settings
 msgid "Config Settings"
 msgstr ""
@@ -323,6 +464,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Confirm"
@@ -414,14 +556,29 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Enter a name."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Enter a note."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "Enter an amount."
 msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "Enter the lot or serial number."
@@ -436,6 +593,18 @@ msgstr ""
 #. module: pan_shop_floor
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workcenter_form
 msgid "Everybody"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Expected"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+msgid "Expected Minutes"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -471,8 +640,14 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "How many made?"
+msgstr ""
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_pan_shop_floor_op__before
+msgid "How the work order was before Done, for Undo Done."
 msgstr ""
 
 #. module: pan_shop_floor
@@ -494,6 +669,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "In Progress"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Install App"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -546,6 +727,13 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+msgid "Log Note"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "Log in"
 msgstr ""
@@ -558,6 +746,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Lot/Serial Number"
@@ -578,7 +767,20 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "More"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Move to"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Move to Another Work Center"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -592,6 +794,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
 msgid "My Work Orders"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+msgid "Name"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -620,7 +828,9 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
 #: code:addons/pan_shop_floor/static/src/app/app.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.js:0
 msgid "No network"
 msgstr ""
@@ -645,6 +855,13 @@ msgstr ""
 msgid ""
 "Nobody else is an Allowed Operator of %s. Change it on the work center "
 "first."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Not Available"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -675,6 +892,13 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Notes"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "Nothing found"
 msgstr ""
@@ -717,6 +941,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 msgid "Only the first 100"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+msgid "Open Manufacturing Order"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -775,6 +1005,11 @@ msgid "Picture"
 msgstr ""
 
 #. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__production_id
+msgid "Production"
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Production closed"
@@ -813,6 +1048,7 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
 #: code:addons/pan_shop_floor/static/src/app/app.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Search..."
@@ -833,14 +1069,17 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_production.py:0
 #: code:addons/pan_shop_floor/models/mrp_workcenter.py:0
 #: code:addons/pan_shop_floor/models/mrp_workorder.py:0
 #: code:addons/pan_shop_floor/static/src/app/app.js:0
 #: model:ir.actions.client,name:pan_shop_floor.action_shop_floor
 #: model:ir.model,name:pan_shop_floor.model_pan_shop_floor
 #: model:ir.ui.menu,name:pan_shop_floor.menu_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_production_form
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
 #: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workcenter_kanban
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_form
 msgid "Shop Floor"
 msgstr ""
 
@@ -946,6 +1185,12 @@ msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "This by-product is not there any more."
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
 msgid "This component is not there any more."
 msgstr ""
@@ -1041,11 +1286,18 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Undo Done"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Undo Start"
 msgstr ""
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_run.py:0
 msgid "Unknown action."
 msgstr ""
@@ -1107,6 +1359,8 @@ msgid ""
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
 #: model:ir.model,name:pan_shop_floor.model_mrp_workcenter
 msgid "Work Center"
 msgstr ""
@@ -1118,8 +1372,20 @@ msgid "Work Centers"
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Work Centers on This Tablet"
+msgstr ""
+
+#. module: pan_shop_floor
 #: model:ir.model,name:pan_shop_floor.model_mrp_workorder
 msgid "Work Order"
+msgstr ""
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Work Orders"
 msgstr ""
 
 #. module: pan_shop_floor
@@ -1153,6 +1419,7 @@ msgstr ""
 #. module: pan_shop_floor
 #. odoo-python
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
 msgid "Yes"
 msgstr ""
 

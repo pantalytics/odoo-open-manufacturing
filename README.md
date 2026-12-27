@@ -11,6 +11,8 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 
 **Shop Floor**, for operators on a tablet
 - The work orders of a work center; start, pause, done, the amount made, components and lots, scrap, a blocked machine.
+- All open orders on one page, also those without work orders, and which have their components there.
+- What was not planned: a component, a by-product, a work order, another work center, a note. Done can be undone until the order is closed.
 - Several operators on one tablet, with the badge or PIN of Employees. Who is assigned to a work order sees it first, under My Work.
 - The hourly cost of who worked in the cost of an order, as a choice on the work center, and planned people in the cost of a bill of materials.
 - Without network for a moment the taps wait on the tablet and are booked once, in order, when it is back. Green is only what is booked.

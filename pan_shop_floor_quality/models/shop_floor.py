@@ -12,12 +12,12 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _checks(self, workorder):
-        """The checks of a work order. Those of the order as a whole are at its last one."""
-        production = workorder.production_id
+        """The checks of a work order. Those of the order as a whole are at its last one, or on the order itself."""
+        production = self._order_of(workorder)
         checks = production.sudo().pan_check_ids
-        own = checks.filtered(lambda c: c.workorder_id == workorder)
-        siblings = production.workorder_ids.filtered(lambda w: w.state != "cancel")
-        if workorder == siblings[-1:]:
+        own = checks.filtered(lambda c: c.workorder_id == self._workorder_of(workorder))
+        siblings = self._active(production)
+        if self._workorder_of(workorder) == siblings[-1:]:
             own |= checks.filtered(lambda c: c.workorder_id not in siblings)
         return own.filtered(lambda c: not c.replaced_by_id).sorted(
             lambda c: (c.point_id.sequence, c.id)
@@ -25,7 +25,7 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _payload(self, workorder, operator):
-        workorder.production_id._pan_sync_checks()
+        self._order_of(workorder)._pan_sync_checks()
         return {**super()._payload(workorder, operator), "has_alerts": True}
 
     @api.model
@@ -108,11 +108,17 @@ class PanShopFloor(models.AbstractModel):
     # -- taps ----------------------------------------------------------------------------------
 
     @api.model
+    def _order_kinds(self):
+        return super()._order_kinds() | {"step", "again", "location", "alert"}
+
+    @api.model
     def _check_of(self, workorder, op):
         """The check of a tap, as it is now: somebody else may have been first."""
-        if workorder.state != "done":
+        if self._is_order(workorder):
+            self._check_order_open(workorder)
+        elif workorder.state != "done":
             self._check_open(workorder)
-        workorder.production_id._pan_sync_checks()
+        self._order_of(workorder)._pan_sync_checks()
         check = self.env["pan.quality.check"].browse(
             [i for i in [op.get("step")] if isinstance(i, int)]
         )
@@ -181,7 +187,8 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _make_alert(self, workorder, title, check=None, picture=None):
         check = check or self.env["pan.quality.check"].sudo()
-        production = workorder.production_id
+        production = self._order_of(workorder)
+        workorder = self._workorder_of(workorder)
         self.env["pan.quality.alert"].create(
             {
                 "title": title,

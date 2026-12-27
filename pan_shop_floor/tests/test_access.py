@@ -19,6 +19,10 @@ class TestAccess(ShopFloorCommon):
                 floor.home,
                 floor.operators,
                 floor.reasons,
+                floor.all_orders,
+                lambda floor=floor: floor.look_up(workorder.barcode),
+                lambda floor=floor: floor.products(workorder.id, "Wood"),
+                lambda floor=floor: floor.places(workorder.id),
                 lambda floor=floor: floor.orders(self.saw_center.id),
                 lambda floor=floor: floor.workorder(workorder.id),
                 lambda floor=floor: floor.sign_in(badge="x"),
@@ -48,6 +52,15 @@ class TestAccess(ShopFloorCommon):
         self.assertTrue(self.floor().workorder(workorder.id)["gone"])
         self.refused("gone", workorder, "start")
         self.assertTrue(self.floor().orders(center.id)["gone"])
+        self.refused("gone", order, "close", qty=1)
+        self.assertTrue(self.floor().workorder(self.key(order))["gone"])
+        self.assertFalse(self.floor().look_up(order.name))
+        self.assertEqual(self.floor().places(workorder.id), [])
+        self.assertEqual(self.floor().products(workorder.id, "Wood"), [])
+        ours = self._order().workorder_ids[0]
+        self.refused("gone", ours, "move", to=center.id)
+        names = [c["name"] for c in self.floor().places(ours.id)]
+        self.assertNotIn("Theirs", names)
         self.assertFalse(workorder.sudo().time_ids)
 
     def test_ready_to_use_after_the_install(self):

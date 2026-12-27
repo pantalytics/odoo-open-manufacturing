@@ -7,3 +7,6 @@ from . import test_assigned
 from . import test_backorder
 from . import test_concurrent
 from . import test_js
+from . import test_add
+from . import test_orders
+from . import test_undo

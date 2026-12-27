@@ -29,17 +29,18 @@ class PanShopFloor(models.AbstractModel):
         """Book taps in order. One that is refused changes nothing and does not stop the next. The answer says of
         every tap whether it was booked, and how the work orders are now."""
         self._check_user()
-        results, workorders = [], self.env["mrp.workorder"]
+        results, works = [], []
         operator = None
         for op in ops[:ATONCE]:
-            workorder = self._readable("mrp.workorder", op.get("workorder"))
-            results.append(self._take(workorder, op))
-            workorders |= workorder
+            work = self._work(op.get("workorder"))
+            results.append(self._take(work, op))
+            if work and work not in works:
+                works.append(work)
             operator = op.get("operator")
         return {
             "results": results,
             "workorders": [
-                self._payload(workorder, operator) for workorder in workorders.exists()
+                self._payload(work, operator) for work in works if work.exists()
             ],
         }
 
@@ -98,14 +99,23 @@ class PanShopFloor(models.AbstractModel):
         age = self._age(op)
         employee = self._employee(op.get("operator"), age)
         workorder = workorder.with_company(workorder.company_id)
-        if not self._is_allowed(workorder.workcenter_id, employee):
-            raise Refused(
-                "not_allowed", self._not_allowed_text(workorder.workcenter_id, employee)
-            )
-        taken.write({"employee_id": employee.id, "workorder_id": workorder.id})
+        production = self._order_of(workorder)
+        taken.write({"employee_id": employee.id, "production_id": production.id})
         workorder.check_access("write")
-        self._lock(workorder.production_id)
-        self._by_hand(workorder.production_id)
+        if self._is_order(workorder):
+            self._lock(production)
+            self._check_order_tap(production, kind)
+        else:
+            if not self._is_allowed(workorder.workcenter_id, employee):
+                raise Refused(
+                    "not_allowed",
+                    self._not_allowed_text(workorder.workcenter_id, employee),
+                )
+            taken.workorder_id = workorder
+            self._lock(production)
+        self._by_hand(production)
+        if kind == "done":
+            taken.before = self._before_done(workorder, op)
         handler(workorder.with_context(pan_employee_id=employee.id), op, employee, age)
 
     @api.model
@@ -176,13 +186,13 @@ class PanShopFloor(models.AbstractModel):
             )
 
     @api.model
+    def _check_order_open(self, production):
+        if production.state in ("draft", "done", "cancel"):
+            raise Refused("closed", self.env._("%s is not open.", production.name))
+
+    @api.model
     def _done_by(self, workorder):
-        last = (
-            self.env["pan.shop.floor.op"]
-            .sudo()
-            .search([("workorder_id", "=", workorder.id), ("kind", "=", "done")])
-            .filtered(lambda o: (o.result or {}).get("ok"))[:1]
-        )
+        last = self._done_taps(workorder)[:1]
         return last.employee_id.name or last.user_id.name or ""
 
     @api.model

@@ -64,14 +64,24 @@ class Run(Factory):
         kinds += ["close"] * (20 if not ready else 0)
         kinds += ["lot"] * (6 if order.serial else 0)
         kinds += ["step"] * (12 if job.checks else 0) + ["again"] * bool(job.checks)
+        kinds += ["add_component"]
         kind = dice.choice(kinds)
+        if order.jobs[0].done and dice.random() < 0.1:
+            kind, job = (
+                "undo_done",
+                dice.choice([one for one in order.jobs if not one.gone]),
+            )
         if self.model.blocked and dice.random() < 0.3:
             kind = "unblock"
             job = order.jobs[min(self.model.blocked)]
             if job.gone:
                 return None
         op = {"kind": kind, "workorder": job.id}
-        parts = shown["components"]
+        parts = [
+            one for one in shown["components"] if one["id"] in order.moves.values()
+        ]
+        if kind == "add_component":
+            op.update(product=self.wood.id, qty=dice.randint(1, 3))
         if kind in ("component", "scrap"):
             if not parts:
                 return None
@@ -367,7 +377,8 @@ class Run(Factory):
             made = record.move_finished_ids.filtered(
                 lambda m: m.state == "done" and m.product_id == record.product_id
             )
-            value = order.wood + machines + order.labour
+            wood = order.wood + sum(order.more.values())
+            value = wood + machines + order.labour
             near(f"{record.name} value", sum(made.mapped("value")), value)
 
     def compare_books(self, same):

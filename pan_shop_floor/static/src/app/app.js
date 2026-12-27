@@ -12,8 +12,14 @@ const EVERY = 15000;
 
 /** Which screen, from its name in the address: a reload keeps it. */
 export function readScreen(name) {
-    const [, screen, id] = /^(center|order)-(\d+)$/.exec(name || "") || [];
-    return screen ? { screen, id: Number(id) } : { screen: "home", id: 0 };
+    if (name === "all") {
+        return { screen: "all", id: "all" };
+    }
+    const [, screen, id] = /^(center|order)-((?:mo-)?\d+)$/.exec(name || "") || [];
+    if (!screen || (screen === "center" && isNaN(id))) {
+        return { screen: "home", id: 0 };
+    }
+    return { screen, id: isNaN(id) ? id : Number(id) };
 }
 
 export class ShopFloorApp extends Component {
@@ -29,6 +35,7 @@ export class ShopFloorApp extends Component {
         this.live = useState(this.shopFloor.state);
         const name = this.props.action.params?.screen || this.shopFloor.read("screen", "");
         this.state = useState({ ...readScreen(name), operators: false, failed: false });
+        this.trail = []; // the screens to go back to
         onWillStart(() => this.load());
         const timer = setInterval(() => this.load(), EVERY);
         const back = () => document.visibilityState === "visible" && this.load();
@@ -49,6 +56,9 @@ export class ShopFloorApp extends Component {
 
     get title() {
         const { screen } = this.state;
+        if (screen === "all") {
+            return _t("All Orders");
+        }
         if (!this.data || this.data.gone || screen === "home") {
             return _t("Shop Floor");
         }
@@ -56,12 +66,12 @@ export class ShopFloorApp extends Component {
     }
 
     get centerId() {
-        return this.state.screen === "home" ? undefined : this.data?.workcenter?.id;
+        return this.data?.workcenter?.id || undefined;
     }
 
     async load() {
         const { screen, id } = this.state;
-        const loads = { home: "loadHome", center: "loadList", order: "loadOrder" };
+        const loads = { home: "loadHome", all: "loadList", center: "loadList", order: "loadOrder" };
         try {
             await this.shopFloor[loads[screen]](id);
             this.state.failed = false;
@@ -70,10 +80,14 @@ export class ShopFloorApp extends Component {
         }
     }
 
-    open(screen, id = 0) {
-        this.cameFrom = this.state.screen;
+    open(screen, id = 0, isBack = false) {
+        if (screen === "home") {
+            this.trail = [];
+        } else if (!isBack) {
+            this.trail.push([this.state.screen, this.state.id]);
+        }
         Object.assign(this.state, { screen, id, failed: false });
-        const name = screen === "home" ? "" : `${screen}-${id}`;
+        const name = { home: "", all: "all" }[screen] ?? `${screen}-${id}`;
         // The tablet comes back to its work center.
         this.shopFloor.write("screen", screen === "order" ? this.shopFloor.read("screen", "") : name);
         this.props.updateActionState?.({ screen: name });
@@ -81,8 +95,12 @@ export class ShopFloorApp extends Component {
     }
 
     back() {
-        if (this.state.screen === "order" && this.data?.workcenter && this.cameFrom !== "home") {
-            return this.open("center", this.data.workcenter.id);
+        const last = this.trail.pop();
+        if (last) {
+            return this.open(...last, true);
+        }
+        if (this.state.screen === "order" && this.data?.workcenter) {
+            return this.data.by_order ? this.open("all", "all", true) : this.open("center", this.centerId, true);
         }
         return this.open("home");
     }
@@ -95,7 +113,7 @@ export class ShopFloorApp extends Component {
         if (this.state.operators || !this.data) {
             return;
         }
-        if (this.state.screen === "center" && (await this.find(code))) {
+        if (this.state.screen !== "order" && (await this.find(code))) {
             return;
         }
         if (!this.data.sign_in) {
@@ -114,13 +132,18 @@ export class ShopFloorApp extends Component {
         }
     }
 
-    /** The order on a paper, scanned at the work center: open it. */
+    /** The order on a paper: open it, at this work center when it is there. */
     async find(code) {
-        const answer = await this.shopFloor.call("orders", [this.state.id, this.shopFloor.pass, code]).catch(() => null);
-        if (answer?.orders?.length !== 1) {
+        let id;
+        if (this.state.screen === "center") {
+            const { orders } = await this.shopFloor.readList(this.state.id, code).catch(() => ({}));
+            id = orders?.length === 1 && orders[0].id;
+        }
+        id ||= await this.shopFloor.call("look_up", [code]).catch(() => false);
+        if (!id) {
             return false;
         }
-        this.open("order", answer.orders[0].id);
+        this.open("order", id);
         return true;
     }
 

@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
 LIMIT = 100
+WIDE = 1000
 
 
 class Refused(Exception):
@@ -101,7 +102,7 @@ class PanShopFloor(models.AbstractModel):
         }
 
     @api.model
-    def orders(self, workcenter_id, operator=None, search=None):
+    def orders(self, workcenter_id, operator=None, search=None, available=False):
         """The work orders of a work center, what is running first. What runs, what has a star and what is assigned to who
         stands here is always there."""
         self._check_user()
@@ -131,14 +132,15 @@ class PanShopFloor(models.AbstractModel):
             ]
         )
         more = False
+        limit = WIDE if available else LIMIT
         for state in ("ready", "blocked"):
             # In the order of the manufacturing orders: what is cut off is what comes last.
             found = Workorder.search(
                 [*domain, ("state", "=", state), ("id", "not in", records.ids)],
                 order="production_id, sequence, id",
-                limit=max(LIMIT - len(records), 0) + 1,
+                limit=max(limit - len(records), 0) + 1,
             )
-            room = max(LIMIT - len(records), 0)
+            room = max(limit - len(records), 0)
             more = more or len(found) > room
             records |= found[:room]
         # Everything is made, but the order still has to be closed: here, at its last work center.
@@ -153,6 +155,10 @@ class PanShopFloor(models.AbstractModel):
                 ),
             ]
         ).filtered(self._is_to_close)
+        if available:
+            records = records.filtered(
+                lambda w: self._is_available(self._components(w))
+            )
         return {
             **self._who(operator),
             "workcenter": self._center(center, employee),
@@ -244,6 +250,7 @@ class PanShopFloor(models.AbstractModel):
             "running": self._running(workorder),
             "assigned": workorder.sudo().pan_assigned_employee_ids.mapped("name"),
             "todo": self._steps_todo(workorder),
+            "available": self._availability(self._components(workorder)),
         }
 
     @api.model

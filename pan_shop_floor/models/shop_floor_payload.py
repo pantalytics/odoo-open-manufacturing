@@ -10,15 +10,17 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def workorder(self, workorder_id, operator=None):
-        """One work order with everything on its screen."""
+        """One work order, or one order, with everything on its screen."""
         self._check_user()
-        workorder = self._readable("mrp.workorder", workorder_id)
+        workorder = self._work(workorder_id)
         if not workorder:
             return {"id": workorder_id, "gone": True}
         return self._payload(workorder, operator)
 
     @api.model
     def _payload(self, workorder, operator):
+        if self._is_order(workorder):
+            return self._order_payload(workorder, operator)
         self = self.with_company(workorder.company_id)
         workorder = workorder.with_company(workorder.company_id)
         employee = self._employee(operator, strict=False)
@@ -26,7 +28,6 @@ class PanShopFloor(models.AbstractModel):
         siblings = production.workorder_ids.filtered(lambda w: w.state != "cancel")
         place = siblings.ids.index(workorder.id) + 1 if workorder in siblings else 0
         running = self._running(workorder)
-        product = production.product_id
         waiting = workorder.blocked_by_workorder_ids.filtered(
             lambda w: w.state not in ("done", "cancel")
         )
@@ -35,7 +36,12 @@ class PanShopFloor(models.AbstractModel):
             **self._who(operator),
             "workcenter": self._center(workorder.workcenter_id, employee),
             "not_allowed": self._why_not_allowed(workorder.workcenter_id, employee),
-            "production_state": production.state,
+            **self._production_payload(production),
+            "by_order": False,
+            "workorders": [
+                {"id": w.id, "name": w.name, "state": w.state}
+                for w in production.workorder_ids
+            ],
             "place": self.env._(
                 "%(place)s of %(total)s", place=place, total=len(siblings)
             )
@@ -45,9 +51,6 @@ class PanShopFloor(models.AbstractModel):
             "waits_for": ", ".join(waiting.mapped("name"))
             if workorder.state == "blocked"
             else "",
-            "image": f"/web/image/product.product/{product.id}/image_256"
-            if product.image_128
-            else False,
             "minutes": workorder.get_duration(),
             "expected": workorder.duration_expected,
             "failed": workorder.pan_qty_failed,
@@ -56,16 +59,48 @@ class PanShopFloor(models.AbstractModel):
             ],
             "mine": any(self._is_own(entry, employee) for entry in running),
             "undo": self._undo_until(workorder, employee),
+            "undo_done": workorder.state == "done" and not self._why_no_undo(workorder),
             "elsewhere": self._clocks_of(self._elsewhere(workorder, employee)),
-            "is_open": self._is_order_open(workorder),
+            "steps": self._steps(workorder),
+            **self._goods(workorder),
+        }
+
+    @api.model
+    def _production_payload(self, production):
+        """What is the same on the screens of all its work orders."""
+        product = production.product_id
+        return {
+            "production_id": production.id,
+            "production_state": production.state,
+            "image": f"/web/image/product.product/{product.id}/image_256"
+            if product.image_128
+            else False,
+            "is_open": production.state in ("confirmed", "progress", "to_close"),
             "tracking": production.product_tracking,
             "lots": production.lot_producing_ids.mapped("name"),
-            "steps": self._steps(workorder),
             "has_alerts": False,
-            "components": [
-                self._component(move) for move in self._components(workorder)
-            ],
+            "notes": self._notes(production),
+            "can_open": production.has_access("write"),
             "digits": self.env["decimal.precision"].precision_get("Product Unit"),
+        }
+
+    @api.model
+    def _goods(self, work):
+        return {
+            "can_add_byproduct": self._can_add_byproduct(),
+            "components": [self._component(move) for move in self._components(work)],
+            "byproducts": [
+                {
+                    "id": move.id,
+                    "product": move.product_id.display_name,
+                    "unit": move.product_uom.name,
+                    "qty": move.quantity,
+                    "tracking": move.has_tracking,
+                    "lot": move.move_line_ids.lot_id[:1].name or "",
+                    "done": move.state == "done",
+                }
+                for move in self._byproducts(work)
+            ],
         }
 
     @api.model
@@ -91,11 +126,10 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _components(self, workorder):
-        """What this work order consumes."""
-        return workorder.production_id.move_raw_ids.filtered(
-            lambda m: (
-                m.state != "cancel" and not m.scrap_id and self._place(m) == workorder
-            )
+        """What this work order consumes, or an order without them."""
+        place = self._workorder_of(workorder)
+        return self._order_of(workorder).move_raw_ids.filtered(
+            lambda m: m.state != "cancel" and not m.scrap_id and self._place(m) == place
         )
 
     @api.model
@@ -123,6 +157,9 @@ class PanShopFloor(models.AbstractModel):
     @api.model
     def _needed(self, move):
         """For what is made where it is consumed, good or not; before that is known, for what there is to make."""
+        if move.additional:  # all of it, whatever is made
+            by_hand = move.has_tracking == "none" and self._is_by_hand(move)
+            return self._used(move) if by_hand else move.product_uom_qty
         production = move.raw_material_production_id
         place = self._place(move)
         qty = place.qty_produced + place.pan_qty_failed
@@ -134,7 +171,10 @@ class PanShopFloor(models.AbstractModel):
                 lambda w: w.state == "done"
             )
             made = [w._pan_qty_out() for w in before]
-            qty = min([production.product_qty, *made])
+            asked = production.product_qty
+            if not place:
+                asked = production.qty_producing or asked
+            qty = min([asked, *made])
         return move.product_uom.round(
             max(qty - production.qty_produced, 0) * move.unit_factor
         )
@@ -174,6 +214,7 @@ class PanShopFloor(models.AbstractModel):
             "tracking": move.has_tracking,
             "done": move.state == "done",
             "scrapped": self._scrapped(move),
+            "missing": self._availability(move) == {"state": "missing"},
             "lots": [
                 {
                     "name": line.lot_id.name,

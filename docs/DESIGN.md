@@ -112,7 +112,7 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     the list; of the rest the first 100, and search or a scan of the paper finds the others.
 
 **Quality**
-16. One control point is one question, or one worksheet with several (56). Types: Instructions, Pass or Fail, Measure, Picture, Print Label, Worksheet. Per transfer, per product, or per line (lot).
+16. One control point is one question, or one worksheet with several (61). Types: Instructions, Pass or Fail, Measure, Picture, Print Label, Worksheet. Per transfer, per product, or per line (lot).
 17. Whoever may process a transfer or order answers its checks. Control points and accepting a failed check are for quality managers.
 18. A periodical point looks at the last check of that point. Every so many units: counted from the last check, per product, over transfers or over what a work order made. On demand: only when
     somebody makes the check from the document. What a subcontractor made is checked at its receipt: by the control points of the receipt, and by those of the manufacturing order behind it.
@@ -160,6 +160,23 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     for them go with it, the last ones first. With No Backorder it is used in this order. What failed at a later work order is made again from the first one on, with its checks; of
     operations that do not wait for each other, only the one that failed. A backorder that is split in the office gives each part its share of what is halfway. Closed
     in the office it goes as Odoo does it: that asks about the difference, and uses the wood of the other 2 again in the backorder.
+
+**What was not planned, and orders without work orders**
+
+69. **An order without work orders is registered and closed as a work order is**, by the same methods: the same questions, steps and guards. The amount is asked at closing, for there is no Done
+    before it. It asks no failed pieces: nothing says at which moment they failed, so what failed is scrapped, or left for the backorder. An order that a subcontractor makes is not on the tablet.
+70. **What is added is all used, or made, in this order.** A component or by-product that was not planned is one of this order only, as Odoo marks it (additional): it stays the amount that was
+    entered however much is made, and a backorder does not get it. It leaves or enters the stock when the order is closed. When the consumption of the bill of materials is Blocked only a manufacturing
+    manager can add a component.
+71. A work order can be added until a work order after it was started, or every piece went past that place in an order before this one. A component that says no operation is used at the last work
+    order: it stays at the one that was the last. In a backorder an added work order is there again, for the rest. Community gives a backorder what is left by the order in which work orders were made and not by
+    the order of the work; with an added one those differ, and here each gets its own.
+72. Moving a work order to another work center stops the time that runs: it was spent at the old one. What an hour costs is Odoo's: of the work center where the work order is at the end, for all of its time.
+73. **Done can be undone as long as the order is open**, by who did it or somebody else, and no work order after it is done. Nothing has left or entered the stock then: at Done it is only
+    written down. After Close Production there is no undo: stock moves that are done are never taken back; that is an unbuild order in Manufacturing. Minutes that were worked stay, and no clock runs.
+    An amount that somebody corrected stays too, and so does an alert about what failed. A Done of the office has no undo: what it changed is not known.
+74. Whether components are available is Odoo's own forecast, as on the order: available, expected at a date, or not available. On a work order it is about the components of that work order.
+75. Which work centers a tablet shows is kept on the tablet, not on the user: one user can be on ten tablets. It hides, it does not forbid; Allowed Operators does that.
 
 **Assigning people**
 40. Two fields, two meanings. Allowed Operators, on the work center, is who can; empty is everybody. Assigned, on the work order, is who is asked to. Somebody who can and is not assigned
@@ -235,6 +252,7 @@ What a user of Enterprise can run into. The number is the decision above.
 | Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (55) | The calendar of Maintenance shows both |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
+| Taking back Close Production | Not on the tablet (73) | An unbuild order |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 

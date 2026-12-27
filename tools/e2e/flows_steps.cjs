@@ -17,7 +17,7 @@ module.exports = async ({f, shot}) => {
             return data.some((value, at) => at % 4 === 0 && value < 100 && data[at + 3] > 0);
         });
 
-    await check("F38", "a step with a worksheet: at its page, further and back", async () => {
+    await check("F48", "a step with a worksheet: at its page, further and back", async () => {
         const bench = await f.product("Bench");
         const {operations} = await f.bom(bench, [[f.wood, 1]], ["Cutting"]);
         await f.point("Instructions", {operation_id: operations[0], test_type: "instructions", sequence: 1, worksheet_document, worksheet_document_page: 2});
@@ -39,7 +39,7 @@ module.exports = async ({f, shot}) => {
         await page.click(".o_pan_floor_paper");
         return (large > 2 && first.includes("2 / 3") && (await text()).includes("3 / 3")) || first;
     });
-    await check("N16", "no network: the worksheets of the open order are there, another one says so and comes back", async () => {
+    await check("N19", "no network: the worksheets of the open order are there, another one says so and comes back", async () => {
         await u.away();
         await u.step("confirm");
         await drawn();
@@ -59,7 +59,7 @@ module.exports = async ({f, shot}) => {
         return second.includes("Second") || second;
     });
 
-    await check("F39", "a step that prints the label: passed when the file is there, not without network", async () => {
+    await check("F49", "a step that prints the label: passed when the file is there, not without network", async () => {
         const crate = await f.product("Crate", {barcode: `ST${RUN}`});
         const {operations} = await f.bom(crate, [[f.wood, 1]], ["Cutting"]);
         await f.point("Label", {operation_id: operations[0], test_type: "print_label", test_report_type: "zpl"});
@@ -98,7 +98,7 @@ module.exports = async ({f, shot}) => {
     const [rejected] = await s.call("stock.location", "create", [[{name: `Rejected ${RUN}`, usage: "internal"}]]);
     const failure_location_ids = [[4, rejected]];
 
-    await check("F40", "two of five fail: two go to the failure location, also sent without network", async () => {
+    await check("F50", "two of five fail: two go to the failure location, also sent without network", async () => {
         const shelf = await f.product("Shelf");
         const {operations} = await f.bom(shelf, [[f.wood, 1]], ["Cutting"]);
         await f.point("Straight", {operation_id: operations[0], failure_location_ids});
@@ -132,7 +132,7 @@ module.exports = async ({f, shot}) => {
         return `${one.state} ${(one.answers || []).map(({value}) => value).join(",")}`;
     };
 
-    await check("F41", "a worksheet with questions at a step, sent without network", async () => {
+    await check("F51", "a worksheet with questions at a step, sent without network", async () => {
         const rack = await f.product("Rack");
         const {operations} = await f.bom(rack, [[f.wood, 1]], ["Cutting"]);
         await f.point("Final look", {operation_id: operations[0], test_type: "worksheet", question_ids});
