@@ -169,6 +169,18 @@ module.exports = async ({f, shot}) => {
         const scraps = await s.count("stock.scrap", [["workorder_id", "=", workorders[0]]]);
         return scraps === 1 || `${scraps} scraps`;
     });
+    await check("N20", "a double tap on Done of a phone: asked how many, nothing booked", async () => {
+        const {workorders} = await shelf();
+        const before = page.viewportSize();
+        await page.setViewportSize({width: 390, height: 844});
+        await u.order(workorders[0]);
+        await page.locator(".o_pan_floor_foot button[name=done]").dblclick({delay: 20});
+        await page.waitForTimeout(800);
+        const asked = await page.locator(".o_pan_floor_sheet button[name=confirm]").count();
+        const state = await s.get("mrp.workorder", workorders[0], "state");
+        await page.setViewportSize(before);
+        return (asked === 1 && state !== "done") || `${asked}, ${state}`;
+    });
     await check("N00", "no error in the browser besides the network", () => {
         const real = u.errors.filter((text) => !/Failed to load resource|ERR_|\/pan.shop.floor\//.test(text));
         return real.join(" | ") || true;

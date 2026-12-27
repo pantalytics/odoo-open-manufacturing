@@ -144,7 +144,20 @@ export class Order extends Component {
         return "fa-circle-o";
     }
 
-    tap(kind, values = {}, label = "") {
+    /** What the button says, for the screen that says what waits or what is asked. */
+    label(kind) {
+        return {
+            pause: _t("Pause"),
+            undo_start: _t("Undo Start"),
+            undo_done: _t("Undo Done"),
+            done: _t("Done"),
+            close: _t("Close Production"),
+            lot: _t("Generate"),
+            note: _t("Log Note"),
+        }[kind] || "";
+    }
+
+    tap(kind, values = {}, label = this.label(kind)) {
         this.state.panel = null;
         this.state.step = null;
         this.shopFloor.tap(kind, this.order, values, label);

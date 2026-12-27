@@ -139,6 +139,7 @@ msgstr "%s is geblokkeerd."
 
 #. module: pan_shop_floor
 #. odoo-python
+#: code:addons/pan_shop_floor/models/change_production_qty.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
 #: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
 msgid "%s is closed already."
@@ -437,6 +438,7 @@ msgstr "Sluiten"
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Close Production"
 msgstr "Productie afsluiten"
@@ -533,6 +535,7 @@ msgstr "Schermnaam"
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Done"
@@ -631,6 +634,7 @@ msgstr "Afgekeurd ·"
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 msgid "Generate"
 msgstr "Genereren"
@@ -996,6 +1000,7 @@ msgstr "Goedgekeurd"
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 #: code:addons/pan_shop_floor/static/src/app/panels.xml:0
 #: code:addons/pan_shop_floor/static/src/app/shop_floor_service.js:0
@@ -1296,12 +1301,14 @@ msgstr "Deblokkeren"
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Undo Done"
 msgstr "Gereed ongedaan maken"
 
 #. module: pan_shop_floor
 #. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Undo Start"
 msgstr "Start ongedaan maken"

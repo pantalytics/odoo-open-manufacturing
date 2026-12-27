@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
     <t t-name="pan_shop_floor.Panel">
         <div class="o_pan_floor_panel" t-on-click.self="() => this.beside()">
-            <section class="o_pan_floor_sheet" role="dialog" aria-modal="true" t-att-aria-label="props.title">
+            <section class="o_pan_floor_sheet" t-att-class="{ 'pe-none': !state.ready }" role="dialog" aria-modal="true" t-att-aria-label="props.title">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                     <h2 class="h4 m-0" t-esc="props.title" />
                     <button class="btn btn-light flex-shrink-0" t-on-click="() => props.close()" aria-label="Close"><i class="fa fa-times" /></button>

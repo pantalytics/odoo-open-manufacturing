@@ -12,6 +12,8 @@ export function amount(value, digits = 6) {
 
 // A second tap of the finger that opened a panel is not a tap next to it.
 const SETTLE = 500;
+// Nor one on the button that comes under it.
+const DOUBLE = 350;
 
 /** What a panel is on: dark behind it, a title, a way out. */
 export class Panel extends Component {
@@ -20,6 +22,9 @@ export class Panel extends Component {
 
     setup() {
         this.opened = Date.now();
+        this.state = useState({ ready: false });
+        const ready = setTimeout(() => (this.state.ready = true), DOUBLE);
+        onWillUnmount(() => clearTimeout(ready));
         const key = (ev) => ev.key === "Escape" && this.props.close();
         onMounted(() => document.addEventListener("keydown", key));
         onWillUnmount(() => document.removeEventListener("keydown", key));

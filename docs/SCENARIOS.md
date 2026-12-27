@@ -115,6 +115,7 @@ leaves over it. The last column says how each was run:
 | F49 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F49 |
 | F50 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F50. The subcontractor: run `all` |
 | F51 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure fails the step and it is done again | must | unit, js, browser F51 |
+| F52 | Operator | Some fail, or are halfway, with a kit in them | The parts of the kit go with what they are in, as other components do | must | unit |
 
 ## What goes wrong on the shop floor
 
@@ -139,6 +140,10 @@ leaves over it. The last column says how each was run:
 | N17 | Operator | A component that is added is sent twice, also at the same moment | Added once | must | unit, two real transactions |
 | N18 | Two operators | Both close an order without work orders | One closes it, the other is told | must | unit, two real transactions |
 | N19 | Operator | No network at a step with a PDF | The PDFs of the open order are there; one that was not read yet says No network, and comes with Try Again | must | js, browser N19 |
+| N20 | Operator | Taps twice on a button that opens a panel | The second tap is not one on the button that comes under the finger | must | js, browser N20 |
+| N21 | Operator | Undoes Done without network, meanwhile a colleague undid it and did it again | Refused: the Done of the colleague stays | must | unit |
+| N22 | Office | Has Change Quantity open while a tablet closes the order | Refused: the stock is what was made | must | unit, hand: at the same moment over HTTP, 4 times |
+| N23 | Office | Asks for more after a work order was done | It is open again, and the next Done uses the components of all; what was put right by hand stays | must | unit |
 
 ## Engineering changes
 
