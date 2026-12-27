@@ -184,12 +184,15 @@ leaves over it. The last column says how each was run:
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | T01 | Equipment manager | Puts equipment at a work center | On the work center, with its time between failures and to repair; a request for it is a request for the work center | must | unit, browser T01 |
-| T02 | Planner | Plans maintenance and blocks the work center | Orders are planned around it, or at the alternative work center; changed, cancelled, reopened, done, deleted and repeated the time off follows | must | unit, browser T02 |
-| T03 | Planner | Blocks a time where work is planned already | The request shows how many work orders, and opens them | must | unit, browser T02 |
+| T02 | Planner | Plans maintenance and blocks the work center | From a stage with Request Confirmed orders are planned around it, or at the alternative work center; changed, cancelled, reopened, done, deleted and repeated the time off follows | must | unit, browser T02 |
+| T03 | Planner | Blocks a time where work is planned already, or time off, or no time at all | The request gets the first free moment. A time that began stays, and shows how many work orders are planned there | must | unit, browser T02 and T08 |
 | T04 | Planner | Requests maintenance from an order | Order, work order and work center are filled in; it is on the order | | unit, browser T04 |
 | T05 | Operator | Taps Request Maintenance, says what is wrong, for which equipment, with a picture | One request, also when the tap is sent twice or without network; an empty one or equipment of another work center is refused | must | unit, browser T05 |
-| T06 | Employee without Manufacturing or Maintenance | Blocks a work center over RPC; looks at requests of others | Refused | must | unit; browser T06: a mechanic and a planner with one of the two |
+| T06 | Employee without Manufacturing or Maintenance | Blocks a work center over RPC, also by a default, a confirmed stage or other dates; looks at requests of others | Refused. Finishing a request that repeats is allowed | must | unit; browser T06: a mechanic and a planner with one of the two |
 | T07 | User of one company | Work centers, equipment and requests of another company | Not seen, and never mixed | must | unit |
+| T08 | Production manager | Looks at the overall equipment effectiveness after a breakdown | Equipment Failure for as long as it took, once, also with the work center blocked by hand at the same time or two breakdowns at once; moved, finished early, cancelled or deleted it is corrected | must | unit, also two transactions at once; browser T08 |
+| T10 | Mechanic, planner | Opens Maintenance, Equipment, Work Centers | The work centers with their equipment, also without rights in Manufacturing | | unit, browser T06 |
+| T11 | Administrator | Updates a database with requests that block | They block the same time as before, also in New Request and in stages of their own | must | unit; hand: a database of 19.0.1.0.0 with data |
 
 ## Planning from a forecast
 

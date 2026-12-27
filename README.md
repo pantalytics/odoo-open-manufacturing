@@ -31,6 +31,7 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 
 **Maintenance of work centers**
 - Equipment and maintenance requests on the work center, with the time between failures and to repair. Orders are planned around maintenance that blocks it.
+- A breakdown counts as Equipment Failure in the overall equipment effectiveness, once.
 - Operators request maintenance from the shop floor.
 
 **Engineering Changes**

@@ -7,7 +7,7 @@ What the public Odoo 19 documentation describes for Shop Floor, Quality, PLM and
 Order: what a manufacturer of 5 to 50 people needs first, 1 before 2. The numbers run over all tables.
 
 **Odoo Community does this already, so it has no row:** the Plan button with alternative work centers, working hours and time off of a work center, work order dependencies,
-lists, calendar and reports of work orders and work center loads, OEE and productivity losses, blocking a work center, the allocation report, the overview and cost of an order and of a bill of
+lists, calendar and reports of work orders and work center loads, the OEE report and its productivity losses, blocking a work center by hand, the allocation report, the overview and cost of an order and of a bill of
 materials, work in progress entries, split, merge, backorders, by-products, unbuild, scrap, subcontracting, and labels of finished products printed when an order is done.
 
 ## Shop Floor
@@ -94,8 +94,11 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Planning by order | The same per manufacturing order, with arrows between work orders | there | Same: arrows, and red when one starts before the one it waits for is finished | |
 | Moving what depends on it | Later work orders move along, with or without the time between them | partly | Moving an order plans its work orders again; moving one work order moves nothing else and marks the conflict. Belongs in Open Planning | |
 | Manufacturing orders on a Gantt | The orders themselves on a time line | there | Same module | |
-| Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | there | | |
-| Equipment of a work center | Equipment and maintenance requests on the work center, time between failures | there | `pan_mrp_maintenance`; a request can block the work center in the planning | |
+| Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | there | Orders that are done | |
+| Equipment of a work center | Equipment and maintenance requests on the work center, time between failures, a Work Centers menu in Maintenance | there | `pan_mrp_maintenance` | |
+| Maintenance that blocks a work center | From a stage with Request Confirmed, at the planned date or as soon as possible | there | Community's work center has the time off. Maintenance that does not block can still be planned at the same time | |
+| Equipment failure in OEE | The time a work center is down for a maintenance request | partly | Of corrective requests that block, in Community's report. Not of preventive ones: those are time off | |
+| Custom Maintenance Worksheets | A template on a request, to be filled in by who does the maintenance | missing | Community has instructions as PDF, Google Slides or text on the request, to read. A form to fill in is not built | |
 | Employee cost | What operators cost, in the cost of an order | there | Of who worked, at their own hourly cost or one for everybody at the work center; planned with that amount and how many people an operation takes | |
 | Orders in Barcode | Components and products of an order in the Barcode app | there | `pan_barcode_mrp` of Open Barcode | |
-| Master Production Schedule | Forecast per product and period, and what to make or buy for it | partly | With MRP Multi Level of the OCA and `pan_mrp_forecast`: [FORECAST.md](FORECAST.md). Forecast in a grid, plan over all levels of the bill of materials, orders from it. Not there: one screen for all, a maximum per period, a forecast suggested from past sales, ordering by itself. Most companies of this size do with reordering rules | |
+| Master Production Schedule | Forecast per product and period, and what to make or buy for it | partly | With MRP Multi Level of the OCA and `pan_mrp_forecast`: [FORECAST.md](FORECAST.md). Forecast in a grid, plan over all levels of the bill of materials, orders from it. Not there: one screen with demand, replenishment and stock per period; a forecast suggested from past sales; the actual demand of now and of one and two years ago next to it; an amount to replenish typed over per period, and a maximum (the OCA's cuts it into more orders); available to promise; colours and filters for what was ordered too little or too much; ordering by itself (Replenishment Trigger Automatic) | |

@@ -116,8 +116,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 |---|---|
 | `maintenance.equipment` `workcenter_id` | `pan_workcenter_id` |
 | `maintenance.request` `workcenter_id` | `pan_workcenter_id`. Of a request for equipment it is where that stands; written as it was, it stays |
+| Request Confirmed on a maintenance stage | `maintenance.stage` `pan_confirmed` |
 | `maintenance.request` `production_id` `workorder_id` | `pan_production_id` `pan_workorder_id` |
-| `maintenance.request` `block_workcenter` `leave_ids` | `pan_block_workcenter`, and `pan_leave_id`: made again from the planned time when the request is written, so the old time off is not copied as well |
+| `maintenance.request` `block_workcenter` `leave_ids` | `pan_block_workcenter`, and `pan_leave_id`: made again from the planned time when the request is written, so the old time off is not copied as well. Set the stages first: a request in a stage that is not confirmed has no time off |
 | `mrp.workcenter` `equipment_ids` `maintenance_ids` | The other side of `pan_workcenter_id` |
 | `mrp.workcenter` `effective_date` `expected_mtbf` | `pan_effective_date` `pan_expected_mtbf`. The time between failures, to repair and the next failure are computed |
 

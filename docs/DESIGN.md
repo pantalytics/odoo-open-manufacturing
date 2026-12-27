@@ -231,11 +231,21 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 **Maintenance**
 66. A maintenance request is for a work center: chosen, or where its equipment stands at that moment. Moving the equipment later moves no request. The time between failures and to repair are Odoo's
     own sums, over the work center and its equipment together, because either stops the work.
-67. Block Work Center is a choice on the request. Its planned time is then time off of the work center, so everything that plans goes around it: work stops before it and goes on after it, as
-    for the night, or goes to the alternative work center. Time off follows the request: another time or work center, done, cancelled, reopened, deleted, repeated. Work orders that were planned
-    there already are not moved by themselves: the request shows how many there are.
+67. Block Work Center is a choice on the request, and holds in a stage with **Request Confirmed**. Its planned time is then time off of the work center, so everything that plans goes around it: work
+    stops before it and goes on after it, as for the night, or goes to the alternative work center. Time off follows the request: another time, stage or work center, done, cancelled, reopened, deleted,
+    repeated. Confirmed are, in a new installation, the open stages after the first one (In Progress). Where this module was there already every open stage is, so nothing that blocked stops blocking.
 68. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
-    center is for who works with Manufacturing or manages equipment.
+    center is for who works with Manufacturing or manages equipment. Who may not block may also not change the dates, the work center or the repetition of a request that blocks, nor move it to a stage
+    where it starts to block. Finishing or cancelling it is for every technician, also when Odoo then makes the next one, which blocks as this one did.
+76. **The planned time is not free, or there is none: the first free moment.** Not free is a planned work order, time off, or other maintenance that blocks. The request gets the time that was found, and
+    says from when it was moved. It is found as Odoo finds it for a work order, in the working hours; a time somebody chose outside the working hours is free. A time that began already is what happened and
+    is not moved: the request shows the work orders that are planned there. A request that is confirmed after its planned time was over is planned from now. Once planned, it stays where it is.
+77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its planned time to its planned end, or to when it was finished if
+    that is earlier. Finished later than planned the planned end counts: when somebody noted it says nothing about the machine; who knows better corrects the time on the request. It is booked in Odoo's own
+    productivity records when it began, within the hour, and never before. Cancelled or deleted it did not happen. The record is changed on the request only.
+78. A minute that a work center is down counts once. What somebody blocked by hand stays as it is and the breakdown gets the time around it, also when the block is made, ended or changed later; of two
+    breakdowns at once the first one has the time they share. Downtime is in working hours, as Odoo counts it: the time off of the breakdown itself does not make it zero.
+79. Preventive maintenance is time off, and no downtime. What was finished before this version is not booked afterwards.
 
 ## Not built
 
@@ -249,7 +259,7 @@ What a user of Enterprise can run into. The number is the decision above.
 |---|---|---|
 | A change on a kit with open sales orders | Refused, said at Start (35) | Deliver and invoice those first, or make a new product |
 | Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
-| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (55) | The calendar of Maintenance shows both |
+| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (67). When both block, the second gets the first free moment (76) | The calendar of Maintenance shows both |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
 | Taking back Close Production | Not on the tablet (73) | An unbuild order |
