@@ -70,20 +70,22 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Feature | Enterprise | Here | What is missing or why not | Order |
 |---|---|---|---|---|
 | Changes with types, stages and tags | A board per type of change | there | | |
-| Approvals | Required and optional approvers per stage | there | Asked again when the change was edited after it | |
+| Approvals | Required and optional approvers per stage. A card says Done (approved) or Blocked (rejected) | there | Asked again when the change was edited after it. The card, list and form say To Approve, Approved or Rejected, and can be filtered on it | |
 | New version | A copy of the bill of materials that nobody produces with yet | there | | |
 | What changed | Components, operations and by-products, line by line | there | Also the quality steps, with Quality | |
 | Apply | Now or at a date | there | | |
 | Two changes at once | Solve what conflicts | there | A choice per line | |
 | Version | On the bill of materials and on the orders made with it | there | | |
+| Version history | From the bill of materials: its former, current and future versions, with the responsible and the effective date | there | On every version, with who applied each change and when, also when it had no date | |
 | Change from an order | Start a change from a manufacturing order | there | | |
-| Documents | Design files in a change, replacing the old ones when applied | there | An old version keeps its own files | |
+| Documents | Design files attached to the bill of materials, in a change, replacing the old ones when applied | there | Those of the product and those of the bill of materials itself. An old version keeps its own files. A file that is taken out of a change is not kept in it as archived; it is with the old version | |
 | Suggestions from the shop floor | See Shop Floor | there | | |
 | Back to an old version | Make an earlier version current again | there | A change as any other, with approvals | |
 | Orders that are still draft | Move them to the new version | there | Also confirmed ones that nobody started. Only when somebody asks for it | |
-| Overview | Types with the open changes, my approvals and all approvals | there | | |
+| Overview | Types with the open changes, my approvals and all approvals, with the rejected ones, and what can be applied | there | | |
 | Email address of a type | A mail to it becomes a change | there | The product is chosen by an engineer | |
-| Changes on a time line | A Gantt view of changes | partly | Has a calendar. Our own Gantt view is in another repository, and a change has a date only when it is applied at one: a bar has nothing to show | 11 |
+| Screen behind a type | The changes of a type by stage. One page of the documentation calls it a Kanban view, another a Gantt view | there | A board by stage, a list and a calendar of effective dates. There is no Gantt view: most changes have no date | |
+| Change for all companies | The company of a change can be left empty | missing | A change is of one company. It can be about a bill of materials for all companies | |
 | Approver who only comments | A third role | not doing | Optional does the same: it does not stop the change | |
 
 ## Manufacturing

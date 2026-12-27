@@ -36,7 +36,8 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 **Engineering Changes**
 - A change makes the next version of a bill of materials. Production goes on with the current one until the change is applied, now or at a date.
 - What changed, line by line. Approvals per stage; they count for what was seen, so a later edit asks again.
-- Design files are a part of it: an order made with an old version still shows the files of that version.
+- Design files are a part of it: an order made with an old version still shows the files of that version. They are of the product or of one bill of materials.
+- Every version shows its whole history: what was used from when, and who applied it.
 - Operators suggest a change from the shop floor, also without network. A mail to the address of a type is a change too.
 - Back to an old version, and orders that nobody started to the new one.
 

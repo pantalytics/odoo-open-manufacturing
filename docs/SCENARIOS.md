@@ -166,6 +166,12 @@ leaves over it. The last column says how each was run:
 | E20 | Planner | Moves orders to the new version after Apply | Components, by-products, work orders and what is reserved are those of the new version, also what is booked after it; a started order stays and is named | must | unit, counted by hand; browser E20 |
 | E21 | Approver | Opens the overview | Open changes, own approvals, all approvals and what can be applied, per type | | unit, browser E21 |
 | E22 | Customer | Mails the address of a type | A change with the text and files of the mail; an answer goes to the same change | | unit |
+| E23 | Engineer | Attaches a file to a bill of materials or its new version, with Attach Files; replaces or takes it out in a change | It is of that bill of materials and no other one, in what changed and in the conflicts; an operator sees it after Apply, and on the old version the old one | must | unit, over the chatter's own upload; two real transactions; browser E23 |
+| E24 | Manufacturing user, or somebody without Manufacturing | Attaches a file to a bill of materials; reads one over RPC | Refused | must | unit |
+| E25 | Quality manager | Looks for a recall which version was used when | Changes on the bill of materials, on every version of it: all versions with who applied them and when | must | unit, browser E25 |
+| E26 | Approver | Rejects a change | Rejected on the card, in the list and the form and in both filters of approvals, until it is edited or approved | must | unit, browser E26 |
+| E27 | Engineer | Makes a part look like the copy of another one over RPC, to keep it out of what changed | Refused; one that is there already is shown as added | must | unit |
+| E28 | Engineers of two companies | One applies a change on a bill of materials for both | The old and the new version have the files of both; each sees its own | must | unit |
 
 ## Reporting
 
