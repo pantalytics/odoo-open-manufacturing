@@ -55,8 +55,9 @@ class PanPlmChange(models.Model):
                         self.env._("%s is archived.", bom.display_name),
                     )
                 # Whoever may make a change may have its version made; the rest of the bill of materials stays closed.
+                source = change._version_to_copy()
                 new = (
-                    bom.sudo()
+                    source.sudo()
                     .with_context(**{COPYING: True})
                     .copy({"active": False, "code": bom.code})
                 )
@@ -70,11 +71,13 @@ class PanPlmChange(models.Model):
                 vals |= {"new_bom_id": new.id, "version": new.pan_version}
             else:
                 vals["version"] = change.product_tmpl_id.pan_version + 1
-            change._current_documents()._pan_copy(
+            change._documents_to_copy()._pan_copy(
                 change, company_id=change.company_id.id
             )
-            vals["base"] = change._take_current()
             change.sudo().write(vals)
+            if change.source_bom_id:
+                change.sudo()._match_source()
+            change.sudo().base = change._take_current()
             held = change._held_by()
             if held:
                 change.message_post(body=held)

@@ -3,6 +3,7 @@
 import json
 from importlib import util
 
+from odoo import http
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import file_path
@@ -197,7 +198,7 @@ class TestDocument(PlmCommon):
         self.assertEqual(
             self._of(change, "drawing.pdf").with_user(self.operator).raw, b"one"
         )
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(UserError):
             self._of(change, "drawing.pdf").with_user(self.engineer).write(
                 {"res_model": "product.template", "res_id": self.product.id}
             )
@@ -217,7 +218,7 @@ class TestDocument(PlmCommon):
             lambda user: self._file(change, "x.pdf", b"x", user=user),
         ):
             for user in (self.engineer, both):
-                with self.assertRaises((AccessError, UserError)):
+                with self.assertRaises(UserError):
                     act(user)
         change.action_reopen()
         file.with_user(self.engineer).raw = b"two"
@@ -271,7 +272,7 @@ class TestUpload(HttpCase, PlmCommon):
         answer = self.url_open(
             "/product/document/upload",
             data={
-                "csrf_token": self.csrf_token(),
+                "csrf_token": http.Request.csrf_token(self),
                 "res_model": change._name,
                 "res_id": change.id,
             },

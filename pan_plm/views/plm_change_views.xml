@@ -114,6 +114,7 @@
                             <field name="apply_on" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'" />
                             <field name="product_tmpl_id" readonly="state != 'draft'" />
                             <field name="bom_id" invisible="apply_on != 'bom'" required="apply_on == 'bom'" readonly="state != 'draft'" options="{'no_create': True}" />
+                            <field name="source_bom_id" invisible="not source_bom_id" context="{'active_test': False}" />
                             <field name="version" invisible="not version" />
                             <field name="production_id" invisible="not production_id" />
                         </group>
