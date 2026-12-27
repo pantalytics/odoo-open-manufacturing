@@ -164,6 +164,15 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 97. **Our modules are updated together.** Odoo updates what needs a module, not what that needs in its turn, and Quality in engineering changes needs both sides new. Upgrade in Apps takes the other side along.
     An update of `pan_plm` alone on the command line stops before it changes anything, with the command that works. The script at the end of an update leaves alone what was made or filled in since, so it can
     follow an update that stopped halfway.
+110. **The operation of a quality step counts**, as that of a component: moving a step to another operation is in what changed, in the approvals and in the conflicts. Taken over, it goes to the same operation of
+    the new version. When this change took that operation out, the step stays where it is and the history names it (95). For an open change the update takes the operation of the current version as where it started:
+    an approval stays, except where a step was moved in the new version already. Nobody who approved saw that, so it is asked again.
+111. In Up to Date an operation goes last, after the steps that moved out of it. What is still in it goes with it, also a step for which This Change was chosen. A step that moved to a new operation comes once.
+112. **What is updated together is looked up all the way** (97): what a module needs, what that needs, and so on, also through one of ours that did not change. What is older in the database than on the disk is in it.
+    Every module of ours that needs Quality or Engineering Changes looks, those of Shop Floor too.
+113. For Use New Version, manual consumption of a component with lots or serial numbers says nothing: the tablet turns it on at every tap, and scanning decides what is consumed. For one without it is still a change by hand (53).
+114. **A request for quotation that was sent, or waits for approval, is ordered** (53): an order that would need another amount of it keeps its version, Components ordered. Of a draft Odoo changes the amount itself, so the order goes.
+115. On a phone Odoo opens the first kanban of a model to choose a record. A model with an overview has a plain kanban for that, with only the name; the overview gets its own by its action and stands behind it.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.

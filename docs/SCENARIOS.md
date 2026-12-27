@@ -208,6 +208,12 @@ leaves over it. The last column says how each was run:
 | E40 | Engineer | Applies an archived change | Refused, also without a date | must | unit |
 | E41 | Administrator | Updates a database with open, scheduled and applied changes: in Apps with Upgrade on Quality or on Engineering Changes, on the command line, or after an update that stopped halfway | The same result each way: no change says Changed Meanwhile by itself, approvals count, planned changes are applied, files and Applied By are filled in. `-u pan_plm` alone is refused with the right command | must | unit; hand: a database of 58e10d3 with data, six ways |
 | E42 | Planner | Presses Use New Version on an order with a component that was bought or made for it, lots typed on the receipt | The receipt and its lots stay as they are; when the new version needs another amount of it, the order keeps its version | must | unit |
+| E43 | Engineer | Up to Date, Use All of the Current Version, after a colleague took out an operation with quality steps, or moved a step out of it first | The operation and what is in it are gone, the step that moved is at its new operation | must | unit |
+| E44 | Engineer | Moves a quality step to another operation, in an approved change or on the current version | In what changed and approved again; a conflict in the other changes, and it can be taken over | must | unit |
+| E45 | Administrator | Updates one module on the command line or in Apps, with one between them that did not change | Refused with the right command, or the rest comes along; approvals of open changes stay | must | unit; hand: databases of three older versions, each of seven modules alone, both ways |
+| E46 | Planner | Presses Use New Version on an order that an operator tapped on, without starting it, with a component with lots | It goes to the new version | must | unit; hand: a suggestion from the tablet |
+| E47 | Planner | Presses Use New Version when the request for quotation of a component was sent or waits for approval | Another amount: keeps its version, Components ordered. A draft follows | must | unit |
+| E48 | Engineer on a phone | Chooses the type of a change, or a quality team | A list of names, a tap chooses | must | unit, browser E48 |
 
 ## Reporting
 
