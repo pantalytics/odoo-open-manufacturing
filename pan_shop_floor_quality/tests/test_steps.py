@@ -84,7 +84,7 @@ class TestSteps(ShopFloorCommon):
     def test_failed_step_holds_back(self):
         saw = self._order().workorder_ids[0]
         step = self._steps(saw)[0]["id"]
-        self.ok(saw, "step", step=step, measure=20)
+        self.ok(saw, "step", step=step, measure=20, yes=["confirm_measure"])
         shown = self.last["workorders"][0]["steps"][0]
         self.assertEqual((shown["state"], shown["blocks"]), ("fail", True))
         self.refused("steps", saw, "done", qty=5, seen=0)
@@ -94,6 +94,34 @@ class TestSteps(ShopFloorCommon):
         again = self.last["workorders"][0]["steps"][0]["id"]
         self.ok(saw, "step", step=again, measure=10)
         self.ok(saw, "done", qty=5, seen=0)
+
+    def test_measure_outside_the_limits_is_asked(self):
+        saw = self._order().workorder_ids[0]
+        step = self._steps(saw)[0]["id"]
+        for yes in (None, [], ["correct_measure"], "confirm_measure"):
+            result = self.tap(saw, "step", step=step, measure=20, yes=yes)
+            self.assertEqual(result["code"], "ask", yes)
+            self.assertEqual(
+                [one["key"] for one in result["options"]],
+                ["correct_measure", "confirm_measure"],
+            )
+        self.assertIn("You measured 20 mm", result["message"])
+        shown = self._steps(saw)[0]
+        self.assertEqual((shown["state"], shown["measure"]), ("none", None))
+        self.ok(saw, "step", step=step, measure=10)
+        self.assertEqual(self._steps(saw)[0]["state"], "pass")
+
+    def test_measure_without_limits(self):
+        """Who measures says whether it is good."""
+        self.point.write({"tolerance_min": 0, "tolerance_max": 0})
+        for result, measure in (("pass", 0), ("fail", 20)):
+            saw = self._order().workorder_ids[0]
+            step = self._steps(saw)[0]
+            self.assertEqual((step["judged"], step["limits"]), (True, ""))
+            self.refused("error", saw, "step", step=step["id"], measure=measure)
+            self.ok(saw, "step", step=step["id"], measure=measure, result=result)
+            shown = self._steps(saw)[0]
+            self.assertEqual((shown["state"], shown["measure"]), (result, measure))
 
     def test_step_again_after_done(self):
         """Every work order is done, then a step is asked again: the order waits for it."""
@@ -112,7 +140,14 @@ class TestSteps(ShopFloorCommon):
     def test_answered_by_somebody_else(self):
         saw = self._order().workorder_ids[0]
         step = self._steps(saw)[0]["id"]
-        self.ok(saw, "step", step=step, measure=20, user=self.operator_2)
+        self.ok(
+            saw,
+            "step",
+            step=step,
+            measure=20,
+            yes=["confirm_measure"],
+            user=self.operator_2,
+        )
         message = self.refused("changed", saw, "step", step=step, measure=10)
         self.assertIn(self.operator_2.name, message)
         self.assertEqual(self._steps(saw)[0]["state"], "fail")
@@ -131,7 +166,7 @@ class TestSteps(ShopFloorCommon):
         order = self._order()
         saw, paint = order.workorder_ids
         step = self._steps(saw)[0]["id"]
-        self.ok(saw, "step", step=step, measure=20)
+        self.ok(saw, "step", step=step, measure=20, yes=["confirm_measure"])
         self.refused("error", saw, "location", step=step, location=self.stock.id)
         self.ok(saw, "location", step=step, location=location.id)
         self.ok(saw, "done", qty=5, seen=0)
@@ -175,7 +210,20 @@ class TestSteps(ShopFloorCommon):
         for wrong in (None, "x", answers("pass", None), answers("pass", "1")):
             self.refused("error", saw, "step", step=step["id"], answers=wrong)
         self.refused("error", saw, "step", step=step["id"], result="pass")
-        self.ok(saw, "step", step=step["id"], answers=answers("pass", 3))
+        said = self.refused(
+            "ask", saw, "step", step=step["id"], answers=answers("pass", 3)
+        )
+        self.assertEqual(
+            said, "Depth: You measured 3 mm and it should be between 0 mm and 2 mm."
+        )
+        self.assertEqual(self._steps(saw)[0]["state"], "none")
+        self.ok(
+            saw,
+            "step",
+            step=step["id"],
+            answers=answers("pass", 3),
+            yes=["confirm_measure"],
+        )
         shown = self._steps(saw)[0]
         self.assertEqual((shown["state"], shown["blocks"]), ("fail", True))
         self.assertEqual(shown["questions"][1]["answer"], "3 mm")
@@ -193,7 +241,7 @@ class TestSteps(ShopFloorCommon):
         self.point.failure_location_ids = location
         saw, paint = self._order().workorder_ids
         step = self._steps(saw)[0]["id"]
-        self.ok(saw, "step", step=step, measure=20)
+        self.ok(saw, "step", step=step, measure=20, yes=["confirm_measure"])
         self.assertEqual(
             self._steps(saw)[0]["failed_from"],
             {"total": 5, "unit": "Units", "digits": 2, "lots": []},
