@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_quality_point_plm,pan.quality.point plm user,pan_quality.model_pan_quality_point,pan_plm.group_user,1,1,1,1
 access_quality_question_plm,pan.quality.question plm user,pan_quality.model_pan_quality_question,pan_plm.group_user,1,1,1,1
+access_quality_template_plm,pan.quality.template plm user,pan_quality.model_pan_quality_template,pan_plm.group_user,1,1,1,0
