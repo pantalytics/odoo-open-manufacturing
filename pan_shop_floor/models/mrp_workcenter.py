@@ -48,16 +48,20 @@ class MrpWorkcenterProductivity(models.Model):
         "hr.employee", "Operator", index="btree_not_null", ondelete="restrict"
     )
 
-    @api.constrains("pan_employee_id", "workorder_id", "company_id")
+    @api.constrains("pan_employee_id")
     def _check_pan_employee_company(self):
+        """Somebody of a sister company may help out, but only who has that company books it: the cost of the order says
+        what that person costs."""
+        if self.env.su:
+            return
         for time in self:
-            company = time.workorder_id.company_id or time.company_id
-            if time.pan_employee_id.sudo().company_id not in (
-                company,
-                company.browse(),
-            ):
+            company = time.pan_employee_id.sudo().company_id
+            if company and company not in self.env.user.company_ids:
                 raise ValidationError(
-                    self.env._("Choose an operator of %s.", company.sudo().name)
+                    self.env._(
+                        "Choose an operator of %s.",
+                        (time.workorder_id.company_id or time.company_id).sudo().name,
+                    )
                 )
 
     @api.constrains("workorder_id")

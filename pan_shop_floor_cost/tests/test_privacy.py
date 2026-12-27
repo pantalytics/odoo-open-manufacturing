@@ -146,12 +146,8 @@ class TestPrivacy(LabourCommon):
                 }
             )
         self.assertNotIn("Dan", str(refused.exception))
-        # One that was there already.
-        self.env.cr.execute(
-            "UPDATE mrp_workcenter_productivity SET pan_employee_id = %s WHERE id IN %s",
-            [dan.id, tuple(self.saw.time_ids.ids)],
-        )
-        self.env.invalidate_all()
-        self.assertEqual(self.saw._pan_rate_of(dan), 0)
-        self._close(self.order)
-        self.assertEqual(self.saw.sudo().pan_employee_costs_hour, 0)
+        self.assertEqual(self.saw.time_ids, time)
+        # Who has both companies may let Dan help out.
+        self.operator.company_ids |= other
+        time.with_user(self.operator).pan_employee_id = dan
+        self.assertEqual(time.pan_employee_id, dan)

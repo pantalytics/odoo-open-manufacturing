@@ -221,8 +221,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 48. **Who sees it is as in Odoo: officers of Employees.** The cost per hour is on no screen or RPC for others, and for them the cost report of an order is without the people. What is left
     is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
-    So whoever may book time can pick a colleague and see in the cost of the product what that person costs. That stays, within one company: an operator is an employee of the company of the
-    work order, and time of somebody else that is there already costs nothing.
+    So whoever may book time can pick a colleague and see in the cost of the product what that person costs. That stays, also for somebody of a
+    sister company who helps out, but only who has that company themselves can book it.
 
 **What a check can have and do**
 55. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an

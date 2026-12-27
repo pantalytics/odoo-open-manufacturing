@@ -113,7 +113,7 @@ leaves over it. The last column says how each was run:
 | F21 | Planner | Assigns somebody who is not allowed at the work center, or changes the work center after it | Refused with the name; taken off with a note on the order | must | unit, browser F27 |
 | F22 | Owner | Counts what people cost at a work center | In the cost report, the value of the product and the labour entry, once; two people at once count twice and the machine once | must | unit, random, browser F22 |
 | F23 | Owner | Gives somebody a raise, or corrects time after an order was closed | The closed order keeps its cost per hour; the report follows the corrected time | must | unit, random |
-| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo. Time for somebody of another company is refused, and costs nothing | must | unit, browser F22 |
+| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo. Time for somebody of a company they do not have is refused | must | unit, browser F22 |
 | F25 | Operator | Types a wrong serial number and takes it off | It can be used for the piece it belongs to | must | unit, random |
 | F26 | Operator | Everything is done, then a step is asked again or a serial number taken off | The order does not close before it is right | must | unit, random |
 | F27 | Planner | Assigns people from the work order, its list, and the order | On the tablet it is on top under My Work for them, over all work centers; somebody else can still take it | must | unit, random, browser F27 |

@@ -33,17 +33,22 @@ class MrpWorkorder(models.Model):
         return self.production_state in ("done", "cancel")
 
     def _pan_rate_of(self, employee):
-        """The hourly cost of an employee now. Nothing where it is not counted."""
+        """The hourly cost of an employee now, in the currency of this order. Nothing where it is not counted."""
         self.ensure_one()
         employee, center = employee.sudo(), self.sudo().workcenter_id
         if not employee or not center.pan_employee_cost:
             return 0.0
-        if employee.company_id != self.company_id:
-            # Whoever may book time would read here what somebody of a company they cannot see costs.
-            return 0.0
         if center.pan_same_cost and center.pan_cost_per_employee:
             return center.pan_cost_per_employee
-        return employee.hourly_cost
+        company = self.company_id
+        currency = employee.currency_id or company.currency_id
+        return currency._convert(
+            employee.hourly_cost,
+            company.currency_id,
+            company,
+            fields.Date.context_today(self),
+            round=False,
+        )
 
     def _pan_labour(self, date=False):
         """Hours and cost of who worked here. Two people at once are two hours in an hour; one person at once on
