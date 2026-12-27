@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.tools import SQL
 
 
 class MrpWorkcenter(models.Model):
@@ -70,6 +71,54 @@ class MrpWorkcenter(models.Model):
             center.pan_next_failure = center.pan_mtbf and latest + timedelta(
                 days=center.pan_mtbf
             )
+
+    def _pan_lock(self):
+        """Written and not only locked: of two at once the second one starts again, and sees what the first one did."""
+        self.env.cr.execute(
+            SQL(
+                "UPDATE mrp_workcenter SET write_date = write_date WHERE id = %s",
+                self.id,
+            ),
+            log_exceptions=False,
+        )
+
+    def _get_work_days_data_batch(
+        self,
+        from_datetime,
+        to_datetime,
+        compute_leaves=True,
+        calendar=None,
+        domain=None,
+    ):
+        if domain is None and self.env.context.get("pan_breakdowns_count"):
+            breakdowns = (
+                self.env["maintenance.request"]
+                .sudo()
+                .search(
+                    [
+                        ("pan_workcenter_id", "in", self.ids),
+                        ("maintenance_type", "=", "corrective"),
+                        ("pan_leave_id.date_from", "<", to_datetime),
+                        ("pan_leave_id.date_to", ">", from_datetime),
+                    ]
+                )
+            )
+            domain = [
+                ("time_type", "=", "leave"),
+                ("id", "not in", breakdowns.pan_leave_id.ids),
+            ]
+        return super()._get_work_days_data_batch(
+            from_datetime, to_datetime, compute_leaves, calendar, domain
+        )
+
+    @api.model
+    def action_pan_workcenters(self):
+        """From the Maintenance app: the work centers of Manufacturing, or what a mechanic may see of them."""
+        return self.env["ir.actions.act_window"]._for_xml_id(
+            "mrp.mrp_workcenter_action"
+            if self.env.user.has_group("mrp.group_mrp_user")
+            else "pan_mrp_maintenance.action_workcenter_mechanic"
+        )
 
     def action_pan_maintenance(self):
         self.ensure_one()

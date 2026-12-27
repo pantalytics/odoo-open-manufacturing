@@ -24,8 +24,11 @@ msgstr "Werkplek blokkeren"
 #. module: pan_mrp_maintenance
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_equipment__display_name
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__display_name
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_stage__display_name
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter_productivity__display_name
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter_productivity_loss__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -37,6 +40,7 @@ msgstr "Ingangsdatum"
 #. module: pan_mrp_maintenance
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_equipment_ids
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "Equipment"
 msgstr "Apparatuur"
 
@@ -53,8 +57,11 @@ msgstr "Verwachte gemiddelde tijd tussen storingen"
 #. module: pan_mrp_maintenance
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_equipment__id
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_stage__id
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_production__id
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter_productivity__id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter_productivity_loss__id
 msgid "ID"
 msgstr "ID"
 
@@ -65,11 +72,13 @@ msgstr "Laatste storing"
 
 #. module: pan_mrp_maintenance
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "MTBF"
 msgstr "MTBF"
 
 #. module: pan_mrp_maintenance
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "MTTR"
 msgstr "MTTR"
 
@@ -78,6 +87,7 @@ msgstr "MTTR"
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_maintenance_ids
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_production_form
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "Maintenance"
 msgstr "Onderhoud"
 
@@ -97,6 +107,7 @@ msgstr "Onderhoudsapparatuur"
 #: model:ir.actions.server,name:pan_mrp_maintenance.action_production_maintenance
 #: model:ir.actions.server,name:pan_mrp_maintenance.action_workcenter_maintenance
 #: model:ir.model,name:pan_mrp_maintenance.model_maintenance_request
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter_productivity__pan_maintenance_id
 msgid "Maintenance Request"
 msgstr "Onderhoudsverzoek"
 
@@ -118,13 +129,9 @@ msgstr "Gemiddelde reparatietijd"
 
 #. module: pan_mrp_maintenance
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "Next Failure"
 msgstr "Volgende storing"
-
-#. module: pan_mrp_maintenance
-#: model:ir.model.fields,help:pan_mrp_maintenance.field_maintenance_request__pan_block_workcenter
-msgid "No work orders are planned at the work center during this maintenance."
-msgstr "Tijdens dit onderhoud worden geen werkorders op de werkplek gepland."
 
 #. module: pan_mrp_maintenance
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_maintenance_open_count
@@ -159,6 +166,7 @@ msgstr "Vrije tijd"
 #: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_workcenter_id
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_equipment_search
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_request_search
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "Work Center"
 msgstr "Werkplek"
 
@@ -175,5 +183,95 @@ msgstr "U mag geen werkplek blokkeren."
 
 #. module: pan_mrp_maintenance
 #: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
 msgid "days"
 msgstr "dagen"
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+msgid "%(center)s was not free at %(date)s: planned at the first free moment."
+msgstr ""
+"%(center)s was niet vrij op %(date)s: gepland op het eerste vrije moment."
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_downtime_ids
+msgid "Downtime"
+msgstr "Stilstand"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_done_date
+msgid "Finished At"
+msgstr "Afgerond op"
+
+#. module: pan_mrp_maintenance
+#: model:ir.ui.menu,name:pan_mrp_maintenance.menu_equipment_list
+msgid "Machines & Tools"
+msgstr "Machines & gereedschap"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_maintenance_stage
+msgid "Maintenance Stage"
+msgstr "Onderhoudsfase"
+
+#. module: pan_mrp_maintenance
+#: model:ir.actions.server,name:pan_mrp_maintenance.cron_downtime_ir_actions_server
+msgid "Maintenance: downtime of breakdowns that began"
+msgstr "Onderhoud: stilstand van storingen die begonnen zijn"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,help:pan_mrp_maintenance.field_maintenance_request__pan_block_workcenter
+msgid ""
+"No work orders are planned at the work center during this maintenance, from "
+"a stage with Request Confirmed."
+msgstr ""
+"Tijdens dit onderhoud worden geen werkorders op de werkplek gepland, vanaf "
+"een fase met Aanvraag bevestigd."
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_stage__pan_confirmed
+msgid "Request Confirmed"
+msgstr "Aanvraag bevestigd"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,help:pan_mrp_maintenance.field_maintenance_stage__pan_confirmed
+msgid ""
+"Requests in this stage block their work center when Block Work Center is on."
+msgstr ""
+"Verzoeken in deze fase blokkeren hun werkplek als Werkplek blokkeren aan "
+"staat."
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+msgid "There is no free moment at %s to plan this."
+msgstr "Er is geen vrij moment op %s om dit te plannen."
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/mrp_workcenter_productivity.py:0
+msgid "This time comes from the maintenance request %s. Change it there."
+msgstr "Deze tijd komt van het onderhoudsverzoek %s. Wijzig het daar."
+
+#. module: pan_mrp_maintenance
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_form
+msgid "Work Center Name"
+msgstr "Naam werkplek"
+
+#. module: pan_mrp_maintenance
+#: model:ir.actions.act_window,name:pan_mrp_maintenance.action_workcenter_mechanic
+#: model:ir.actions.server,name:pan_mrp_maintenance.action_workcenters
+#: model:ir.ui.menu,name:pan_mrp_maintenance.menu_equipment_workcenters
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_maintenance_list
+msgid "Work Centers"
+msgstr "Werkplekken"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_mrp_workcenter_productivity
+msgid "Workcenter Productivity Log"
+msgstr "Werkplek effectiviteitslog"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_mrp_workcenter_productivity_loss
+msgid "Workcenter Productivity Losses"
+msgstr "Werkplek productiviteitsverliezen"
