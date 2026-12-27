@@ -23,6 +23,7 @@ class PanQualityFailedWizard(models.TransientModel):
     line_ids = fields.One2many("pan.quality.failed.line", "wizard_id")
     who = fields.Char("Can Accept", compute="_compute_who")
     picking_id = fields.Many2one("stock.picking", compute="_compute_picking_id")
+    is_open = fields.Boolean(compute="_compute_is_open")
     has_rest = fields.Boolean(compute="_compute_has_rest")
     alert_count = fields.Integer(compute="_compute_alert_count")
 
@@ -36,6 +37,13 @@ class PanQualityFailedWizard(models.TransientModel):
                 lambda u, c=company: u.active and not u.share and c <= u.company_ids
             )
             wizard.who = ", ".join(users.sorted("name")[:5].mapped("name"))
+
+    @api.depends("line_ids")
+    def _compute_is_open(self):
+        """Whether there is something left to let through."""
+        for wizard in self:
+            checks = self._read(wizard.line_ids.check_id)
+            wizard.is_open = any(checks.mapped("is_document_open"))
 
     @api.depends("line_ids")
     def _compute_picking_id(self):

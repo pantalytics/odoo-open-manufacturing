@@ -183,6 +183,31 @@ class PanQualityCheck(models.Model):
             body=self.env._("Accepted: %s", reason),
         )
 
+    def _reject_picture(self, reason):
+        """Somebody of Quality looked at the picture that was taken. Also when the document is closed: then only the
+        result changes, and what happens to the goods is for who gets the alert."""
+        self.ensure_one()
+        self.check_access("read")
+        if not self.env.su and not self.env.user.has_group("pan_quality.group_user"):
+            raise AccessError(self.env._("Only for users of Quality."))
+        check = self.sudo()
+        document = check._document()
+        if document:
+            document._pan_touch()
+        reason = (reason or "").strip()
+        if not reason:
+            raise UserError(self.env._("Give a reason."))
+        if (
+            check.test_type != "picture"
+            or check.state != "pass"
+            or check.replaced_by_id
+        ):
+            raise UserError(
+                self.env._("%s: there is no picture to reject.", check.display_name)
+            )
+        check.state = "fail"
+        check.message_post(body=self.env._("Picture rejected: %s", reason))
+
     def _set_good(self, quantity):
         """Of the goods that failed, these are good."""
         self.ensure_one()

@@ -293,12 +293,22 @@ class PanQualityCheck(models.Model):
                     # What is asked is what the control point says, not who makes the check.
                     vals.update(point._check_values())
                 vals.setdefault("company_id", point.company_id.id)
+                # These are read at the control point.
+                vals.pop("note", None)
+                vals.pop("own_note", None)
+            else:
+                vals.update(self._by_hand_values(vals))
             if vals.get("name", "/") == "/":
                 vals["name"] = (
                     self.env["ir.sequence"].sudo().next_by_code("pan.quality.check")
                     or "/"
                 )
         return super().create(vals_list)
+
+    @api.model
+    def _by_hand_values(self, vals):
+        """What follows from the values of a check without a control point."""
+        return {}
 
     def write(self, vals):
         if not self.env.su and self._protected_fields() & vals.keys():
@@ -414,6 +424,17 @@ class PanQualityCheck(models.Model):
             "type": "ir.actions.act_window",
             "name": self.env._("Accept"),
             "res_model": "pan.quality.accept.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_check_id": self.id},
+        }
+
+    def action_open_reject(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Reject Picture"),
+            "res_model": "pan.quality.reject.wizard",
             "view_mode": "form",
             "target": "new",
             "context": {"default_check_id": self.id},

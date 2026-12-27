@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_new_wizard_form" model="ir.ui.view">
+        <field name="model">pan.quality.new.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="company_id" invisible="1" />
+                    <field name="point_ids" invisible="1" />
+                    <field name="product_ids" invisible="1" />
+                    <field name="has_lots" invisible="1" />
+                    <div class="oe_title" invisible="point_id">
+                        <h1><field name="title" placeholder="e.g. Weight" required="not point_id" /></h1>
+                    </div>
+                    <group>
+                        <group name="about">
+                            <field name="picking_id" invisible="not picking_id" force_save="1" options="{'no_open': True}" />
+                            <field name="point_id" invisible="not point_ids" options="{'no_create': True, 'no_open': True}" />
+                            <field name="product_id" options="{'no_create': True, 'no_open': True}" />
+                            <field name="lot_name" invisible="not has_lots" />
+                            <field name="team_id" invisible="point_id" options="{'no_create': True, 'no_open': True}" />
+                        </group>
+                        <group name="question" invisible="point_id">
+                            <field name="test_type" />
+                            <label for="norm" invisible="test_type != 'measure'" />
+                            <div class="o_row" invisible="test_type != 'measure'">
+                                <field name="norm" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm_unit" class="oe_inline ms-1" />
+                            </div>
+                            <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure'" />
+                            <div class="o_row" invisible="test_type != 'measure'">
+                                <field name="tolerance_min" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <span class="mx-1">to</span>
+                                <field name="tolerance_max" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            </div>
+                            <field name="template_id" invisible="test_type != 'worksheet'" required="test_type == 'worksheet' and not point_id" options="{'no_create': True, 'no_open': True}" />
+                            <field name="test_report_type" invisible="test_type != 'print_label'" />
+                            <field name="must_pass" invisible="test_type in ('instructions', 'print_label')" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Instructions" name="note" invisible="point_id">
+                            <field name="note" />
+                        </page>
+                        <page string="Notes" name="reason">
+                            <field name="reason" />
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_create" type="object" string="Create" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_reject_wizard_form" model="ir.ui.view">
+        <field name="model">pan.quality.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="check_id" options="{'no_open': True}" />
+                    <field name="picture" widget="image" readonly="1" options="{'size': [200, 200]}" />
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_reject" type="object" string="Fail" class="btn-danger" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

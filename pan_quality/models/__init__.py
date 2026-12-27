@@ -6,9 +6,11 @@ from . import quality_check_answer
 from . import quality_worksheet
 from . import quality_label
 from . import quality_question
+from . import quality_template
 from . import quality_failure
 from . import stock_failure
 from . import quality_alert
 from . import quality_document
 from . import stock_picking
 from . import stock_move
+from . import quality_by_hand

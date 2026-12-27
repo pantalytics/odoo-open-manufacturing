@@ -42,9 +42,10 @@ class PanQualityDocument(models.AbstractModel):
 
     # -- which checks --------------------------------------------------------------------------
 
-    def _pan_plan(self):
+    def _pan_plan(self, on_demand=False):
         """What has to be checked on this document: (point, product, line, lot name, more values). The line is
-        None when the check is about all of the product, or about the whole document."""
+        None when the check is about all of the product, or about the whole document. `on_demand`: of the control
+        points that wait until somebody asks, instead."""
         return []
 
     def _pan_find_check(self, checks, point, product, line, lot, extra):

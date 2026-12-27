@@ -38,7 +38,7 @@
     <record id="rule_question_company" model="ir.rule">
         <field name="name">Worksheet Questions: companies of the user</field>
         <field name="model_id" ref="model_pan_quality_question" />
-        <field name="domain_force">[("point_id.company_id", "in", company_ids)]</field>
+        <field name="domain_force">[("template_id.company_id", "in", company_ids + [False])]</field>
     </record>
     <record id="rule_failed_wizard" model="ir.rule">
         <field name="name">Do Quality Checks: own</field>
@@ -53,6 +53,21 @@
     <record id="rule_accept_wizard" model="ir.rule">
         <field name="name">Accept a Failed Quality Check: own</field>
         <field name="model_id" ref="model_pan_quality_accept_wizard" />
+        <field name="domain_force">[("create_uid", "=", user.id)]</field>
+    </record>
+    <record id="rule_template_company" model="ir.rule">
+        <field name="name">Worksheet Templates: companies of the user</field>
+        <field name="model_id" ref="model_pan_quality_template" />
+        <field name="domain_force">[("company_id", "in", company_ids + [False])]</field>
+    </record>
+    <record id="rule_new_wizard" model="ir.rule">
+        <field name="name">New Quality Check: own</field>
+        <field name="model_id" ref="model_pan_quality_new_wizard" />
+        <field name="domain_force">[("create_uid", "=", user.id)]</field>
+    </record>
+    <record id="rule_reject_wizard" model="ir.rule">
+        <field name="name">Reject a Picture: own</field>
+        <field name="model_id" ref="model_pan_quality_reject_wizard" />
         <field name="domain_force">[("create_uid", "=", user.id)]</field>
     </record>
 </odoo>

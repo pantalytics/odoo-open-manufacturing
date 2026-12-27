@@ -11,9 +11,8 @@ class TestWorksheetQuestions(QualityCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.point = cls._point(
-            test_type="worksheet",
-            question_ids=[
+        cls.template = cls._template(
+            [
                 (0, 0, {"name": "Clean", "sequence": 1}),
                 (
                     0,
@@ -37,8 +36,9 @@ class TestWorksheetQuestions(QualityCommon):
                         "required": False,
                     },
                 ),
-            ],
+            ]
         )
+        cls.point = cls._point(test_type="worksheet", template_id=cls.template.id)
 
     def _give(self, check, clean="pass", depth=2, remark=None, confirmed=False):
         values = {"Clean": clean, "Depth": depth, "Remark": remark}
@@ -97,18 +97,22 @@ class TestWorksheetQuestions(QualityCommon):
         """An open check asks what the control point says now, a given answer stays what it was."""
         done, open_check = self._receipt().pan_check_ids, self._receipt().pan_check_ids
         self._give(done)
-        self.point.question_ids[0].name = "Very clean"
+        by_hand = self.env["pan.quality.check"].create(
+            {"title": "x", "test_type": "worksheet", "template_id": self.template.id}
+        )
+        self.template.question_ids[0].name = "Very clean"
         self.assertEqual(open_check.questions[0]["name"], "Very clean")
+        self.assertEqual(by_hand.questions, open_check.questions)
         self.assertEqual(done.questions[0]["name"], "Clean")
         with self.assertRaisesRegex(UserError, "have changed"):
             self._give(open_check)
-        self.point.question_ids[2].unlink()
+        self.template.question_ids[2].unlink()
         self.assertEqual(len(open_check.questions), 2)
         copied = self.point.copy()
         self.assertEqual(copied.questions, self.point.questions)
 
     def test_rights(self):
-        question = self.point.question_ids[0]
+        question = self.template.question_ids[0]
         for call in (
             lambda q: q.write({"name": "x"}),
             lambda q: q.unlink(),
@@ -126,9 +130,9 @@ class TestWorksheetQuestions(QualityCommon):
         with self.assertRaises(ValidationError):
             self._point(test_type="worksheet")
         with self.assertRaises(ValidationError):
-            self.point.question_ids = [(5, 0, 0)]
+            self.template.question_ids = [(5, 0, 0)]
         with self.assertRaises(ValidationError):
-            self.point.question_ids[1].minimum = 3
+            self.template.question_ids[1].minimum = 3
 
     def test_on_a_receipt(self):
         """Validate, fail, again, booked."""

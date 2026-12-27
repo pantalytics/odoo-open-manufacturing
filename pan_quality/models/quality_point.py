@@ -222,12 +222,12 @@ class PanQualityPoint(models.Model):
     # -- when ----------------------------------------------------------------------------------
 
     @api.model
-    def _for_operation(self, picking_type, company):
+    def _for_operation(self, picking_type, company, on_demand=False):
         return self.sudo().search(
             [
                 ("picking_type_ids", "in", picking_type.ids),
                 ("company_id", "=", company.id),
-                ("frequency", "!=", "on_demand"),
+                ("frequency", "=" if on_demand else "!=", "on_demand"),
             ]
         )
 

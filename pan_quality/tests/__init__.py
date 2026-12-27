@@ -12,3 +12,6 @@ from . import test_quality_team
 from . import test_quality_transfer
 from . import test_quality_alert
 from . import test_concurrent
+from . import test_quality_template
+from . import test_quality_by_hand
+from . import test_quality_reject

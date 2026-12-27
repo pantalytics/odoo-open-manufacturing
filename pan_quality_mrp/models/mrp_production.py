@@ -24,18 +24,19 @@ class MrpProduction(models.Model):
     def _pan_alert_values(self):
         return {**super()._pan_alert_values(), "product_id": self.product_id.id}
 
-    def _pan_plan(self):
-        plan = super()._pan_plan()
+    def _pan_plan(self, on_demand=False):
+        plan = super()._pan_plan(on_demand)
         points = self.env["pan.quality.point"]._for_operation(
-            self.picking_type_id, self.company_id
+            self.picking_type_id, self.company_id, on_demand
         )
         for point in points:
             plan += self._pan_plan_point(point, {"workorder_id": False})
         for workorder in self.workorder_ids:
-            if workorder.qty_reported_from_previous_wo >= workorder.qty_production > 0:
+            before = workorder.qty_reported_from_previous_wo
+            if not on_demand and before >= workorder.qty_production > 0:
                 continue  # all of it was made, and checked, in the order this one is a backorder of
             for point in workorder.operation_id.sudo().pan_point_ids:
-                if point.frequency != "on_demand":
+                if (point.frequency == "on_demand") == on_demand:
                     plan += self._pan_plan_point(point, {"workorder_id": workorder.id})
         return plan
 

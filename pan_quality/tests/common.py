@@ -71,6 +71,13 @@ class QualityCommon(TransactionCase):
         )
 
     @classmethod
+    def _template(cls, questions=None, **vals):
+        questions = questions or [(0, 0, {"name": "Clean"})]
+        return cls.env["pan.quality.template"].create(
+            {"name": "Inspection", "question_ids": questions, **vals}
+        )
+
+    @classmethod
     def _receipt(cls, lines=None, user=None, confirm=True):
         lines = lines or [(cls.product, 10)]
         picking = cls.env["stock.picking"].create(
