@@ -21,7 +21,7 @@ class TestFailureRoutes(FailureCommon):
         self.warehouse.delivery_steps = steps
         product = product or self.product
         rule = self.env["stock.rule"]
-        before = self.env["stock.picking"].search([], order="id desc", limit=1).id
+        before = self.env["stock.picking"].search([], order="id desc", limit=1).id or 0
         rule.run(
             [
                 rule.Procurement(
