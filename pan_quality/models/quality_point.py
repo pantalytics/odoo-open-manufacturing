@@ -37,7 +37,14 @@ class PanQualityPoint(models.Model):
         "res.company", required=True, index=True, default=lambda self: self.env.company
     )
     team_id = fields.Many2one(
-        "pan.quality.team", "Team", check_company=True, index="btree_not_null"
+        "pan.quality.team",
+        "Team",
+        compute="_compute_team_id",
+        store=True,
+        readonly=False,
+        precompute=True,
+        check_company=True,
+        index="btree_not_null",
     )
     user_id = fields.Many2one("res.users", "Responsible")
     picking_type_ids = fields.Many2many(
@@ -159,6 +166,13 @@ class PanQualityPoint(models.Model):
     def _compute_display_name(self):
         for point in self:
             point.display_name = point.title or point.name
+
+    @api.depends("company_id")
+    def _compute_team_id(self):
+        Team = self.env["pan.quality.team"].sudo()
+        for point in self:
+            if not point.team_id.sudo()._serves(point.company_id):
+                point.team_id = Team._usual(point.company_id)
 
     def _compute_check_count(self):
         counts = dict(

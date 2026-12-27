@@ -3,6 +3,7 @@
 from ast import literal_eval
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class PanQualityTeam(models.Model):
@@ -27,11 +28,40 @@ class PanQualityTeam(models.Model):
     @api.model
     def _usual(self, company):
         """The team when nobody chooses one."""
-        return self.search(
+        return self.with_context(active_test=True).search(
             [("company_id", "in", [False, company.id])],
             order="company_id, sequence, id",
             limit=1,
         )
+
+    def _serves(self, company):
+        """Whether the overview shows this team to that company."""
+        return self.active and self.company_id in (company, company.browse())
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {"active", "company_id"} & vals.keys():
+            self._hand_over()
+        return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_hand_over(self):
+        self.write({"active": False})
+
+    def _hand_over(self):
+        """The checks to do of a team that is not in the overview any more go to the usual one."""
+        domain = [("team_id", "in", self.ids), ("state", "=", "none")]
+        checks = self.env["pan.quality.check"].sudo().search(domain)
+        checks = checks.filtered(lambda c: not c.team_id._serves(c.company_id))
+        for company in checks.company_id:
+            if not self.sudo()._usual(company):
+                raise UserError(
+                    self.env._(
+                        "%s has quality checks to do, and there is no other team.",
+                        ", ".join(self.mapped("display_name")),
+                    )
+                )
+        checks._fill_team()
 
     @api.depends_context("uid", "allowed_company_ids")
     def _compute_counts(self):
@@ -59,3 +89,30 @@ class PanQualityTeam(models.Model):
             defaults = literal_eval(self.alias_defaults or "{}")
             values["alias_defaults"] = {**defaults, "team_id": self.id}
         return values
+
+
+class PanQualityCheck(models.Model):
+    """The overview counts per team, so every check has one that is there."""
+
+    _inherit = "pan.quality.check"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        checks = super().create(vals_list)
+        checks._fill_team()
+        return checks
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "team_id" in vals:
+            self._fill_team()
+        return result
+
+    def _fill_team(self):
+        Team = self.env["pan.quality.team"].sudo()
+        for check in self.sudo():
+            company = check.company_id
+            if not check.team_id._serves(company):
+                check.team_id = Team._usual(company) or Team.create(
+                    {"name": self.env._("Quality")}
+                )

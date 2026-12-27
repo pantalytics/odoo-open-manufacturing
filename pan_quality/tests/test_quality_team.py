@@ -3,7 +3,7 @@
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.tools import file_open, mute_logger
 
 from .common import QualityCommon
 
@@ -38,6 +38,98 @@ class TestOverview(QualityCommon):
         self.assertEqual(both.alert_count, 2)
         empty = self.env["pan.quality.team"].create({"name": "Empty"})
         self.assertEqual((empty.check_count, empty.alert_count), (0, 0))
+
+    def test_usual_team(self):
+        """A control point and a check have one that the overview shows, whatever somebody leaves out or takes away."""
+        Team = self.env["pan.quality.team"]
+        usual = Team._usual(self.company)
+        point = self._point()
+        self.assertEqual(point.team_id, usual)
+        check = self._receipt().pan_check_ids
+        self.assertEqual(check.team_id, usual)
+        point.team_id = False
+        self.assertEqual(check.team_id, usual)
+        self.assertEqual(self._receipt().pan_check_ids.team_id, usual)
+        by_hand = self.env["pan.quality.check"].with_user(self.quality_user)
+        by_hand = by_hand.create({"title": "By hand", "team_id": False})
+        self.assertEqual(by_hand.team_id, usual)
+        by_hand.team_id = False
+        self.assertEqual(by_hand.team_id, usual)
+
+    def test_usual_team_of_another_company(self):
+        Team = self.env["pan.quality.team"]
+        Team.create({"name": "Ours", "company_id": self.company.id})
+        other = self.env["res.company"].create({"name": "Other"})
+        theirs = Team.create({"name": "Theirs", "company_id": other.id})
+        warehouse = self.env["stock.warehouse"].search([("company_id", "=", other.id)])
+        point = self.env["pan.quality.point"].create(
+            {
+                "title": "Look",
+                "company_id": other.id,
+                "picking_type_ids": [(6, 0, warehouse.in_type_id.ids)],
+            }
+        )
+        self.assertEqual(point.team_id, theirs)
+
+    def test_team_that_goes(self):
+        """Its checks to do go to the usual team; with none left it stays."""
+        Team = self.env["pan.quality.team"]
+        usual = Team._usual(self.company)
+        others = Team.create([{"name": "Archived"}, {"name": "Deleted"}])
+        checks = done = self.env["pan.quality.check"]
+        for team in others:
+            point = self._point(team_id=team.id, title=team.name)
+            check = self._receipt().pan_check_ids.filtered(
+                lambda c, point=point: c.point_id == point
+            )
+            self.assertEqual(check.team_id, team)
+            checks |= check
+        done = checks[0].copy()
+        done.action_pass()
+        others[0].active = False
+        others[1].unlink()
+        self.assertEqual(checks.team_id, usual)
+        self.assertEqual(done.team_id, others[0])
+        new = self._receipt().pan_check_ids
+        self.assertEqual((len(new), new.team_id), (2, usual), "points of an old team")
+        with self.assertRaisesRegex(UserError, "there is no other team"):
+            Team.search([]).active = False
+        checks.search([("state", "=", "none")]).action_pass()
+        Team.search([]).active = False
+        self.assertFalse(self._point(title="Without a team").team_id)
+        new = self._receipt().pan_check_ids
+        self.assertTrue(new.team_id.active, "somebody has to see it")
+
+
+@tagged("post_install", "-at_install")
+class TestTeamMigration(QualityCommon):
+    def test_fill(self):
+        """What was there without a team gets the usual one; a result that was given stays as it is."""
+        usual = self.env["pan.quality.team"]._usual(self.company)
+        old = self.env["pan.quality.team"].create({"name": "Old", "active": False})
+        points = self._point() | self._point(active=False)
+        first, last, done = (self._receipt().pan_check_ids for _ in range(3))
+        done.action_pass()
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE pan_quality_point SET team_id = NULL WHERE id = ANY(%s)",
+            [points.ids],
+        )
+        self.env.cr.execute(
+            "UPDATE pan_quality_check SET team_id = NULL WHERE id = ANY(%s)",
+            [(first | done).ids],
+        )
+        self.env.cr.execute(
+            "UPDATE pan_quality_check SET team_id = %s WHERE id = %s", [old.id, last.id]
+        )
+        self.env.invalidate_all()
+        with file_open("pan_quality/migrations/19.0.1.4.0/post-migration.py") as file:
+            script = {}
+            exec(file.read(), script)  # noqa: S102
+        script["migrate"](self.env.cr, "19.0.1.3.0")
+        self.assertEqual([p.team_id for p in points], [usual, usual])
+        self.assertEqual([first.team_id, last.team_id], [usual, usual])
+        self.assertFalse(done.team_id)
 
 
 @tagged("post_install", "-at_install", "mail_gateway")
