@@ -71,6 +71,11 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
                 "attached_on_mrp": "bom",
             }
         )
+        jig = {"name": "CI jig", "raw": b"one"}
+        jig = env["ir.attachment"].create(
+            {**jig, "res_model": "mrp.bom", "res_id": bom.id}
+        )
+        jig._post_add_create()
         env["pan.plm.type"].create({"name": "CI", "alias_name": "ci-changes"})
         change = env["pan.plm.change"].create(
             {
@@ -154,7 +159,7 @@ for query in (
     "SELECT count(*) FROM ir_attachment WHERE res_model LIKE 'pan.%'",
     "SELECT count(*) FROM ir_attachment WHERE res_field LIKE 'pan\\_%'",
     "SELECT count(*) FROM mail_alias a LEFT JOIN ir_model m ON m.id = a.alias_model_id WHERE m.id IS NULL OR m.model LIKE 'pan.%'",
-    "SELECT count(*) FROM product_document d JOIN ir_attachment a ON a.id = d.ir_attachment_id WHERE a.name = 'CI drawing' AND a.res_model NOT IN ('product.template', 'product.product', 'mrp.bom')",
+    "SELECT count(*) FROM product_document d JOIN ir_attachment a ON a.id = d.ir_attachment_id WHERE a.name LIKE 'CI %' AND a.res_model NOT IN ('product.template', 'product.product', 'mrp.bom')",
     "SELECT count(*) FROM resource_calendar_leaves WHERE date_from >= '2040-01-01'",
     "SELECT count(*) FROM ir_sequence WHERE code LIKE 'pan.%'",
     "SELECT count(*) FROM ir_cron c JOIN ir_act_server a ON a.id = c.ir_actions_server_id WHERE a.name->>'en_US' LIKE 'Engineering Changes%'",
