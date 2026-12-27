@@ -94,31 +94,31 @@ class MrpProduction(models.Model):
             return self.env._("Components picked")
         if self.sudo().scrap_ids:
             return self.env._("Components scrapped")
-        return self._pan_changed_by_hand()
+        return self._pan_changed_by_hand() or self._pan_other_by_version()
+
+    def _pan_other_by_version(self):
+        """What a new order of the new version would do in another place, or have bought or made for it."""
+        newer = self._pan_newer()
+        types = self.bom_id.picking_type_id | self.picking_type_id
+        if newer.picking_type_id - types:
+            return self.env._("Another operation type")
+        if newer and self.sudo()._origin._pan_orders_other(newer):
+            return self.env._("Components ordered")
+        return ""
 
     def action_pan_new_version(self):
         """Make these orders with the current version. One that was started stays as it is, and is named."""
         self.check_access("write")
         self._pan_take_rows()
-        kept = self.browse()
+        kept = []
         for production in self:
-            newer = production._pan_newer()
-            if newer and not production._pan_why_not_moved():
-                production._pan_move_to(newer)
-            else:
-                kept |= production
+            reason = production._pan_use_new_version()
+            if reason:
+                kept.append(f"{production.name}: {reason}")
         if not kept:
             return {"type": "ir.actions.client", "tag": "soft_reload"}
-        text = "\n".join(
-            f"{production.name}: "
-            + (
-                production._pan_why_not_moved()
-                if production._pan_newer()
-                else self.env._("No newer version")
-            )
-            for production in kept
-        )
-        if kept == self:
+        text = "\n".join(kept)
+        if len(kept) == len(self):
             raise UserError(text)
         return {
             "type": "ir.actions.client",
@@ -131,6 +131,24 @@ class MrpProduction(models.Model):
                 "next": {"type": "ir.actions.client", "tag": "soft_reload"},
             },
         }
+
+    def _pan_use_new_version(self):
+        """It has what a new order of that version has, or it is as it was and this is why."""
+        newer = self._pan_newer()
+        if not newer:
+            return self.env._("No newer version")
+        reason = self._pan_why_not_moved()
+        if reason:
+            return reason
+        try:
+            with self.env.cr.savepoint():
+                self._pan_move_to(newer)
+                reason = self._pan_changed_by_hand()
+                if reason:
+                    raise UserError(reason)
+        except UserError as error:
+            return str(error)
+        return ""
 
     def _pan_take_rows(self):
         """Who starts or picks one of these at the same moment writes one of these rows: the second is run again, and
@@ -149,16 +167,33 @@ class MrpProduction(models.Model):
         self.env.invalidate_all()
 
     def _pan_move_to(self, bom):
-        """As Odoo's own Update BoM does, with the new version. What was reserved is reserved again as far as it is
-        needed, the same lots first."""
+        """What was reserved is reserved again as far as it is needed, the same lots first. Where it is made stays."""
         self.ensure_one()
         old = self.bom_id
         planned = self.is_planned
         reserved = self._pan_component_moves().filtered("move_line_ids")
         same = self._pan_reserved()
+        times = [
+            (str(w.operation_id.id), w.duration_expected)
+            for w in self.workorder_ids
+            if w.operation_id.time_mode == "auto"
+        ]
         reserved._do_unreserve()
-        self._link_bom(bom)
-        self._pan_link_rest()
+        places = ("picking_type_id", "location_src_id", "location_dest_id")
+        with self.env.protecting([self._fields[name] for name in places], self):
+            if self.state == "draft":
+                self._link_bom(bom)
+                self._resequence_workorders()
+            else:
+                self._pan_fill_again(bom)
+        key = self.env["pan.plm.snapshot"]._key
+        for operation, minutes in times:
+            self.workorder_ids.filtered(
+                lambda w, operation=operation: (
+                    w.operation_id.time_mode == "auto"
+                    and key(w.operation_id, {operation: True}) == operation
+                )
+            ).duration_expected = minutes
         self.is_outdated_bom = False
         if planned:
             self._plan_workorders(replan=True)
