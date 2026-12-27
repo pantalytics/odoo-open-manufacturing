@@ -1,0 +1,179 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_mrp_maintenance
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:27+0000\n"
+"PO-Revision-Date: 2026-12-27 06:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_block_workcenter
+msgid "Block Work Center"
+msgstr "Werkplek blokkeren"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_equipment__display_name
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__display_name
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_effective_date
+msgid "Effective Date"
+msgstr "Ingangsdatum"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_equipment_ids
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+msgid "Equipment"
+msgstr "Apparatuur"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_next_failure
+msgid "Estimated Next Failure"
+msgstr "Verwachte volgende storing"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_expected_mtbf
+msgid "Expected Mean Time Between Failure"
+msgstr "Verwachte gemiddelde tijd tussen storingen"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_equipment__id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_production__id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_latest_failure
+msgid "Latest Failure"
+msgstr "Laatste storing"
+
+#. module: pan_mrp_maintenance
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+msgid "MTBF"
+msgstr "MTBF"
+
+#. module: pan_mrp_maintenance
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+msgid "MTTR"
+msgstr "MTTR"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_production__pan_maintenance_ids
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_maintenance_ids
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_production_form
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+msgid "Maintenance"
+msgstr "Onderhoud"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_production__pan_maintenance_count
+msgid "Maintenance Count"
+msgstr "Aantal onderhoudsverzoeken"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_maintenance_equipment
+msgid "Maintenance Equipment"
+msgstr "Onderhoudsapparatuur"
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+#: model:ir.actions.server,name:pan_mrp_maintenance.action_production_maintenance
+#: model:ir.actions.server,name:pan_mrp_maintenance.action_workcenter_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_maintenance_request
+msgid "Maintenance Request"
+msgstr "Onderhoudsverzoek"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_mrp_production
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_production_id
+msgid "Manufacturing Order"
+msgstr "Productieorder"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_mtbf
+msgid "Mean Time Between Failure"
+msgstr "Gemiddelde tijd tussen storingen"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_mttr
+msgid "Mean Time To Repair"
+msgstr "Gemiddelde reparatietijd"
+
+#. module: pan_mrp_maintenance
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+msgid "Next Failure"
+msgstr "Volgende storing"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,help:pan_mrp_maintenance.field_maintenance_request__pan_block_workcenter
+msgid "No work orders are planned at the work center during this maintenance."
+msgstr "Tijdens dit onderhoud worden geen werkorders op de werkplek gepland."
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_mrp_workcenter__pan_maintenance_open_count
+msgid "Open Maintenance"
+msgstr "Openstaand onderhoud"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_planned_count
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_request_form
+msgid "Planned Work Orders"
+msgstr "Geplande werkorders"
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+msgid "Request planned for %s"
+msgstr "Verzoek gepland voor %s"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,help:pan_mrp_maintenance.field_mrp_workcenter__pan_effective_date
+msgid "The time between failures is counted from this date."
+msgstr "De tijd tussen storingen telt vanaf deze datum."
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_leave_id
+msgid "Time Off"
+msgstr "Vrije tijd"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model,name:pan_mrp_maintenance.model_mrp_workcenter
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_equipment__pan_workcenter_id
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_workcenter_id
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_equipment_search
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_request_search
+msgid "Work Center"
+msgstr "Werkplek"
+
+#. module: pan_mrp_maintenance
+#: model:ir.model.fields,field_description:pan_mrp_maintenance.field_maintenance_request__pan_workorder_id
+msgid "Work Order"
+msgstr "Werkorder"
+
+#. module: pan_mrp_maintenance
+#. odoo-python
+#: code:addons/pan_mrp_maintenance/models/maintenance_request.py:0
+msgid "You are not allowed to block a work center."
+msgstr "U mag geen werkplek blokkeren."
+
+#. module: pan_mrp_maintenance
+#: model_terms:ir.ui.view,arch_db:pan_mrp_maintenance.view_workcenter_form
+msgid "days"
+msgstr "dagen"

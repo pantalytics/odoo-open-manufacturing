@@ -3,7 +3,7 @@
 {
     "name": "Open Shop Floor: Employee Cost",
     "summary": "The hourly cost of who worked in the cost of a manufacturing order",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.2.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",

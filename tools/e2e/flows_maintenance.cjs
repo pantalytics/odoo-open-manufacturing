@@ -1,0 +1,163 @@
+// Copyright 2026 Pantalytics B.V.
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+// Maintenance of work centers (pan_mrp_maintenance), and Request Maintenance on the shop floor.
+const {RUN, SIZES, open} = require("./lib.cjs");
+const {floor} = require("./floor.cjs");
+
+module.exports = async ({f, shot, check}) => {
+    const s = f.admin;
+    const desk = await open("admin");
+    const {page} = desk;
+    const field = (name) => page.locator(`.o_field_widget[name=${name}]`).first();
+    const pick = async (name, text) => {
+        await field(name).locator("input").fill(text);
+        await page.locator(".o-autocomplete--dropdown-item", {hasText: text}).first().click();
+    };
+    const save = async () => {
+        await page.click(".o_form_button_save");
+        await desk.settle();
+    };
+    const blade = await s.create("maintenance.equipment", {name: `Blade ${RUN}`, effective_date: "2026-01-01"});
+
+    await s.create("maintenance.equipment", {name: `Motor ${RUN}`});
+
+    await check("T01", "equipment on a work center, and its failures", async () => {
+        await desk.go(`odoo/action-maintenance.hr_equipment_action/${blade}`);
+        await pick("pan_workcenter_id", `Saw ${RUN}`);
+        await save();
+        await shot(page, "equipment");
+        const done = await s.call("maintenance.stage", "search", [[["done", "=", true]]]);
+        await s.call("mrp.workcenter", "write", [[f.saw], {pan_effective_date: "2026-01-01"}]);
+        const broken = await s.create("maintenance.request", {name: "Blunt", equipment_id: blade, request_date: "2026-01-21"});
+        await s.call("maintenance.request", "write", [[broken], {stage_id: done[0]}]);
+        await s.call("maintenance.request", "write", [[broken], {close_date: "2026-01-24"}]);
+        await desk.go(`odoo/action-mrp.mrp_workcenter_action/${f.saw}`);
+        await page.locator(".nav-link[name=pan_equipment]").click();
+        const line = await page.locator("[name=pan_equipment_ids] .o_data_row").innerText();
+        await shot(page, "workcenter-equipment");
+        await page.locator("[name=pan_equipment_ids] >> text=Add a line").click();
+        await desk.dialog().locator(".o_searchview_input").fill(`Motor ${RUN}`);
+        await page.keyboard.press("Enter");
+        await desk.settle();
+        await desk.dialog().locator(".o_data_row td.o_data_cell").first().click();
+        await desk.settle();
+        const add = desk.dialog().locator("button.o_select_button");
+        if (await add.count()) {
+            await add.click();
+        }
+        await save();
+        const added = await s.count("maintenance.equipment", [["pan_workcenter_id", "=", f.saw]]);
+        await page.locator(".nav-link[name=pan_maintenance]").click();
+        const [mtbf, mttr] = [await field("pan_mtbf").innerText(), await field("pan_mttr").innerText()];
+        await shot(page, "workcenter-maintenance");
+        return (line.includes("Blade") && mtbf === "20" && mttr === "3" && added === 2) || {line, mtbf, mttr, added};
+    });
+
+    await check("T02", "blocks the work center where work is planned, and the next order goes around it", async () => {
+        const shelf = await f.order(f.shelf, 3);
+        await s.call("mrp.production", "button_plan", [[shelf.id]]);
+        const [first] = shelf.workorders;
+        const [start, end] = [await s.get("mrp.workorder", first, "date_start"), await s.get("mrp.workorder", first, "date_finished")];
+        const until = new Date(new Date(`${end.replace(" ", "T")}Z`).getTime() + 3600e3).toISOString().slice(0, 19).replace("T", " ");
+        const request = await s.create("maintenance.request", {
+            name: `Overhaul ${RUN}`, pan_workcenter_id: f.saw, maintenance_type: "preventive", schedule_date: start, schedule_end: until,
+        });
+        await desk.go(`odoo/action-maintenance.hr_equipment_request_action/${request}`);
+        await field("pan_block_workcenter").locator("input").check();
+        await save();
+        const planned = await page.locator("button[name=action_pan_planned]").innerText();
+        await shot(page, "request-blocks");
+        await page.click("button[name=action_pan_planned]");
+        await desk.settle(500);
+        const rows = await page.locator(".o_data_row").count();
+        await shot(page, "planned-work-orders");
+        const other = await f.order(f.shelf, 3);
+        await s.call("mrp.production", "button_plan", [[other.id]]);
+        const begins = await s.get("mrp.workorder", other.workorders[0], "date_start");
+        await s.call("maintenance.request", "archive_equipment_request", [[request]]);
+        return (planned.includes("1") && rows === 1 && begins >= until) || {planned, rows, begins, until};
+    });
+
+    await check("T04", "a request from an order", async () => {
+        const shelf = await f.order(f.shelf, 1);
+        await desk.go(`odoo/action-mrp.mrp_production_action/${shelf.id}`);
+        await page.click(".o_cp_action_menus button:has(.fa-cog)");
+        await page.locator(".o-dropdown-item", {hasText: "Maintenance Request"}).click();
+        await desk.settle(500);
+        await field("name").locator("input, textarea").first().fill(`From the order ${RUN}`);
+        await save();
+        await shot(page, "request-from-order");
+        const found = await s.count("maintenance.request", [["pan_production_id", "=", shelf.id], ["pan_workorder_id", "=", shelf.workorders[0]], ["pan_workcenter_id", "=", f.saw]]);
+        return found === 1 || `${found} requests`;
+    });
+
+    await check("T05", "from the shop floor, also without network and on a phone", async () => {
+        const u = await floor(f.operator.login);
+        const shelf = await f.order(f.shelf, 2);
+        await u.order(shelf.workorders[0]);
+        await shot(u.page, "floor-order");
+        await u.away();
+        await u.press("maintenance");
+        await u.page.fill("textarea[name=title]", "It smokes");
+        await u.page.click("button[name=equipment]");
+        await u.picture();
+        await u.page.waitForSelector(".o_pan_floor_sheet img");
+        await shot(u.page, "floor-request");
+        await u.page.setViewportSize(SIZES.phone);
+        await shot(u.page, "floor-request-phone");
+        await u.confirm();
+        const waiting = await u.waiting();
+        await u.back();
+        await u.booked();
+        await shot(u.page, "floor-order-phone");
+        const requests = await s.call("maintenance.request", "search_read", [[["pan_production_id", "=", shelf.id]], ["name", "equipment_id", "message_attachment_count"]]);
+        await u.close();
+        const [one] = requests;
+        return (waiting && requests.length === 1 && one.name === "It smokes" && one.equipment_id[0] === blade && one.message_attachment_count === 1) || {waiting, requests};
+    });
+
+    await check("T06", "a mechanic without Manufacturing, a planner without Maintenance", async () => {
+        const mechanic = await open((await f.person("mechanic", "maintenance.group_equipment_manager")).login);
+        await mechanic.go("odoo/action-maintenance.hr_equipment_request_action/new");
+        const of = (u, name) => u.page.locator(`.o_field_widget[name=${name}]`).first();
+        await of(mechanic, "name").locator("input").fill(`Oil ${RUN}`);
+        await of(mechanic, "pan_workcenter_id").locator("input").fill(`Saw ${RUN}`);
+        await mechanic.page.locator(".o-autocomplete--dropdown-item", {hasText: `Saw ${RUN}`}).first().click();
+        await mechanic.page.click(".o_form_button_save");
+        await mechanic.settle();
+        const orders = await of(mechanic, "pan_production_id").count();
+        const planner = await open((await f.person("chief", "mrp.group_mrp_manager")).login);
+        await planner.go(`odoo/action-mrp.mrp_workcenter_action/${f.saw}`);
+        await planner.page.locator(".nav-link[name=pan_equipment]").click();
+        const rows = await planner.page.locator("[name=pan_equipment_ids] .o_data_row").count();
+        const adds = await planner.page.locator("[name=pan_equipment_ids] >> text=Add a line").count();
+        await planner.page.click("button[name=action_pan_maintenance]");
+        await planner.settle(500);
+        const seen = (await planner.page.locator(".o_kanban_view").innerText()).includes(`Oil ${RUN}`);
+        await shot(planner.page, "requests-of-work-center");
+        const errors = [...mechanic.errors, ...planner.errors];
+        await mechanic.close();
+        await planner.close();
+        return (!orders && rows === 2 && !adds && seen && !errors.length) || {orders, rows, adds, seen, errors};
+    });
+
+    await check("A06", "people planned on an operation, in the price of a bill of materials", async () => {
+        const press = await s.create("mrp.workcenter", {name: `Press ${RUN}`, costs_hour: 60});
+        await desk.go(`odoo/action-mrp.mrp_workcenter_action/${press}`);
+        await field("pan_employee_cost").locator("input").check();
+        await field("pan_cost_per_employee").locator("input").fill("25");
+        await save();
+        await shot(page, "workcenter-people");
+        await s.call("mrp.routing.workcenter", "write", [f.tableBom.operations, {workcenter_id: press, time_cycle_manual: 60}]);
+        const cost = await s.get("mrp.routing.workcenter", f.sawing, "cost");
+        await desk.go(`odoo/action-mrp.mrp_routing_action/${f.sawing}`);
+        await field("pan_employee_ratio").locator("input").fill("2");
+        await save();
+        await shot(page, "operation-people");
+        const two = await s.get("mrp.routing.workcenter", f.sawing, "cost");
+        return (cost === 85 && two === 110) || {cost, two};
+    });
+    const errors = desk.errors.filter((line) => !line.includes("net::"));
+    await check("T09", "no error in the browser", async () => errors.length === 0 || errors);
+    await desk.close();
+};

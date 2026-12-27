@@ -1,0 +1,47 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_mrp_analysis_labour
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 05:41+0000\n"
+"PO-Revision-Date: 2026-12-27 05:41+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_mrp_analysis_labour
+#: model:ir.model.fields,field_description:pan_mrp_analysis_labour.field_pan_mrp_analysis__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_mrp_analysis_labour
+#: model:ir.model.fields,field_description:pan_mrp_analysis_labour.field_pan_mrp_analysis__employee_cost
+msgid "Employee Cost"
+msgstr "Personeelskosten"
+
+#. module: pan_mrp_analysis_labour
+#: model:ir.model.fields,field_description:pan_mrp_analysis_labour.field_pan_mrp_analysis__unit_employee_cost
+msgid "Employee Cost/Unit"
+msgstr "Personeelskosten/eenheid"
+
+#. module: pan_mrp_analysis_labour
+#: model:ir.model.fields,field_description:pan_mrp_analysis_labour.field_pan_mrp_analysis__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_mrp_analysis_labour
+#: model:ir.model,name:pan_mrp_analysis_labour.model_pan_mrp_analysis
+msgid "Production Analysis"
+msgstr "Productieanalyse"
+
+#. module: pan_mrp_analysis_labour
+#: model_terms:ir.ui.view,arch_db:pan_mrp_analysis_labour.view_mrp_analysis_list
+msgid "Total"
+msgstr "Totaal"

@@ -154,6 +154,30 @@ leaves over it. The last column says how each was run:
 | E21 | Approver | Opens the overview | Open changes, own approvals, all approvals and what can be applied, per type | | unit, browser E21 |
 | E22 | Customer | Mails the address of a type | A change with the text and files of the mail; an answer goes to the same change | | unit |
 
+## Reporting
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| A01 | Owner | Looks what a product costs per month | Cost per unit, components, operations, by-products, duration and yield; each order the same to the cent as its own overview, with other units, by-products, backorders, scrap, wood of a customer and another currency | must | unit, 8 random orders beside the overview, browser A01 |
+| A02 | Production manager | Opens the reports of work centers | Work Orders and Overall Equipment Effectiveness under Reporting; OEE, Lost, Load and Performance on the work center. Community's own | | browser A02 |
+| A03 | Planner | Looks what is late, and gives what is made to a delivery | Late and Delayed Productions in the filters of the orders; Allocation on the order when that setting is on. Community's own | | browser A03 |
+| A04 | Production manager without rights on employees | Looks for what a colleague costs in the analysis, on the screen and over RPC | Not there, and in no total | must | unit |
+| A05 | Officer of Employees | Looks what people cost over all orders | The same as the cost report of each order: two people at once, one person at two orders, corrected time | must | unit, random |
+| A06 | Owner | Computes the price of a bill of materials with two people of 25.00 an hour at an operation of an hour | 50.00 on top of the work center, in the bill of materials, the planned cost of an order and its report; nothing changes where no amount is filled in | must | unit, browser A06 |
+| A07 | Owner | Lets all hours at a work center count at one amount | The value on stock, the report and the labour entry have it, equal to a sum of our own; orders that were closed before keep their cost | must | unit |
+
+## Maintenance
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| T01 | Equipment manager | Puts equipment at a work center | On the work center, with its time between failures and to repair; a request for it is a request for the work center | must | unit, browser T01 |
+| T02 | Planner | Plans maintenance and blocks the work center | Orders are planned around it, or at the alternative work center; changed, cancelled, reopened, done, deleted and repeated the time off follows | must | unit, browser T02 |
+| T03 | Planner | Blocks a time where work is planned already | The request shows how many work orders, and opens them | must | unit, browser T02 |
+| T04 | Planner | Requests maintenance from an order | Order, work order and work center are filled in; it is on the order | | unit, browser T04 |
+| T05 | Operator | Taps Request Maintenance, says what is wrong, for which equipment, with a picture | One request, also when the tap is sent twice or without network; an empty one or equipment of another work center is refused | must | unit, browser T05 |
+| T06 | Employee without Manufacturing or Maintenance | Blocks a work center over RPC; looks at requests of others | Refused | must | unit; browser T06: a mechanic and a planner with one of the two |
+| T07 | User of one company | Work centers, equipment and requests of another company | Not seen, and never mixed | must | unit |
+
 ## Planning from a forecast
 
 With the OCA's modules at the commits in [FORECAST.md](FORECAST.md), set up as it says.
@@ -174,7 +198,7 @@ With the OCA's modules at the commits in [FORECAST.md](FORECAST.md), set up as i
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm, suggest, cost and forecast |
+| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm, suggest, cost, analysis, maintenance and forecast |
 | S02 | Administrator | Uninstalls | Nothing of ours is left; transfers, orders and bills of materials stay as they were | must | `tools/ci_test.sh`, after making a transfer, an order and a change |
 | S03 | Dutch user | Uses it in Dutch | Every word is Dutch | must | hand: every term has a translation; Quality, a change and the shop floor looked at in Dutch. Not read by a Dutch factory |
 

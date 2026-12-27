@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_workcenter_form" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.maintenance</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_pan_maintenance" type="object" class="oe_stat_button" icon="fa-wrench">
+                    <field name="pan_maintenance_open_count" widget="statinfo" string="Maintenance" />
+                </button>
+            </div>
+            <notebook position="inside">
+                <page string="Equipment" name="pan_equipment">
+                    <field name="pan_equipment_ids" widget="many2many" domain="[('pan_workcenter_id', '=', False)]" context="{'default_pan_workcenter_id': id, 'default_company_id': company_id}" groups="maintenance.group_equipment_manager">
+                        <list>
+                            <field name="name" />
+                            <field name="technician_user_id" />
+                            <field name="category_id" />
+                            <field name="mtbf" string="MTBF" />
+                            <field name="mttr" string="MTTR" />
+                            <field name="estimated_next_failure" string="Next Failure" />
+                        </list>
+                    </field>
+                    <field name="pan_equipment_ids" readonly="1" groups="!maintenance.group_equipment_manager">
+                        <list>
+                            <field name="name" />
+                            <field name="technician_user_id" />
+                            <field name="category_id" />
+                            <field name="mtbf" string="MTBF" />
+                            <field name="mttr" string="MTTR" />
+                            <field name="estimated_next_failure" string="Next Failure" />
+                        </list>
+                    </field>
+                </page>
+                <page string="Maintenance" name="pan_maintenance">
+                    <group>
+                        <group>
+                            <field name="pan_effective_date" />
+                            <label for="pan_expected_mtbf" />
+                            <div class="o_row"><field name="pan_expected_mtbf" /> days</div>
+                            <label for="pan_mtbf" />
+                            <div class="o_row"><field name="pan_mtbf" /> days</div>
+                            <field name="pan_next_failure" />
+                            <field name="pan_latest_failure" />
+                            <label for="pan_mttr" />
+                            <div class="o_row"><field name="pan_mttr" /> days</div>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    <record id="view_production_form" model="ir.ui.view">
+        <field name="name">mrp.production.form.maintenance</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_pan_maintenance" type="object" class="oe_stat_button" icon="fa-wrench" invisible="not pan_maintenance_count">
+                    <field name="pan_maintenance_count" widget="statinfo" string="Maintenance" />
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="action_production_maintenance" model="ir.actions.server">
+        <field name="name">Maintenance Request</field>
+        <field name="model_id" ref="mrp.model_mrp_production" />
+        <field name="binding_model_id" ref="mrp.model_mrp_production" />
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[Command.link(ref('mrp.group_mrp_user'))]" />
+        <field name="state">code</field>
+        <field name="code">action = record.action_pan_request_maintenance()</field>
+    </record>
+    <record id="action_workcenter_maintenance" model="ir.actions.server">
+        <field name="name">Maintenance Request</field>
+        <field name="model_id" ref="mrp.model_mrp_workcenter" />
+        <field name="binding_model_id" ref="mrp.model_mrp_workcenter" />
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[Command.link(ref('mrp.group_mrp_user'))]" />
+        <field name="state">code</field>
+        <field name="code">action = record.action_pan_request_maintenance()</field>
+    </record>
+</odoo>

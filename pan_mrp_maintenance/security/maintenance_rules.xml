@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="rule_request_manufacturing" model="ir.rule">
+        <field name="name">Manufacturing: maintenance of work centers and for orders</field>
+        <field name="model_id" ref="maintenance.model_maintenance_request" />
+        <field name="domain_force">['|', ('pan_workcenter_id', '!=', False), ('pan_production_id', '!=', False)]</field>
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_user'))]" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_equipment_manufacturing" model="ir.rule">
+        <field name="name">Manufacturing: equipment of work centers</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment" />
+        <field name="domain_force">[('pan_workcenter_id', '!=', False)]</field>
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_user'))]" />
+    </record>
+</odoo>

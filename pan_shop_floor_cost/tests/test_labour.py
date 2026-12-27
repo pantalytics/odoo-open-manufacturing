@@ -218,36 +218,7 @@ class TestLabour(LabourCommon):
 
     def test_labour_entry_once(self):
         """The journal entry of Odoo has the people in it, and there is one."""
-        company = self.env["res.company"].create({"name": "With accounts"})
-        self.env["account.chart.template"]._load(
-            "generic_coa", company, install_demo=False
-        )
-        self.env.user.company_ids |= company
-        env = self.env(context=dict(self.env.context, allowed_company_ids=company.ids))
-        table = self.table.with_env(env)
-        account = env["account.account"].create(
-            {"name": "Production", "code": "100199", "account_type": "asset_current"}
-        )
-        table.categ_id.write(
-            {"property_cost_method": "average", "property_valuation": "real_time"}
-        )
-        table.property_stock_production.valuation_account_id = account
-        self.wood.with_env(env).standard_price = 1
-        center = env["mrp.workcenter"].create(
-            {"name": "Press", "costs_hour": 60, "pan_employee_cost": True}
-        )
-        ann = env["hr.employee"].create({"name": "Cor", "hourly_cost": 30})
-        operation = {"name": "Pressing", "workcenter_id": center.id}
-        bom = self._bom(
-            table, company_id=company.id, operation_ids=[Command.create(operation)]
-        )
-        order = env["mrp.production"].create(
-            {"product_id": table.id, "product_qty": 5, "bom_id": bom.id}
-        )
-        order.action_confirm()
-        self._time(order.workorder_ids, ann, 0, 1, company_id=company.id)
-        self._close(order)
-        entry = env["account.move"].search([("ref", "=", f"{order.name} - Labour")])
+        entry = self._entry_of_labour()
         self.assertEqual(len(entry), 1)
         self.assertAlmostEqual(sum(entry.line_ids.mapped("debit")), 90)
 

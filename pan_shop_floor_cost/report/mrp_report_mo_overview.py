@@ -6,6 +6,12 @@ from odoo import models
 class ReportMrpReportMoOverview(models.AbstractModel):
     _inherit = "report.mrp.report_mo_overview"
 
+    def _get_report_data(self, production_id):
+        """Who may not see what people cost gets no planned cost of them either: the columns compare the same."""
+        if not self.env["mrp.workorder"]._pan_sees_labour():
+            self = self.with_context(pan_without_people=True)
+        return super()._get_report_data(production_id)
+
     def _get_finished_operation_data(self, production, level=0, current_index=False):
         """A line for the people under every work order, for who may see what they cost."""
         data = super()._get_finished_operation_data(production, level, current_index)
@@ -19,7 +25,7 @@ class ReportMrpReportMoOverview(models.AbstractModel):
             details.append(line)
             cost = workorder._pan_labour_cost()
             expected = (
-                workorder.duration_expected / 60 * workorder._pan_labour_per_hour()
+                workorder.duration_expected / 60 * workorder._pan_planned_per_hour()
                 if workorder.duration_expected
                 else cost
             )
@@ -30,6 +36,15 @@ class ReportMrpReportMoOverview(models.AbstractModel):
                 if workorder._should_estimate_cost()
                 else workorder._pan_labour()[0]
             )
+            bom_cost = line["bom_cost"]
+            if bom_cost is not False:
+                operation = workorder.operation_id.with_context(
+                    product=production.product_id,
+                    quantity=production.product_qty,
+                    unit=production.product_uom_id,
+                )
+                bom_cost = currency.round(operation._pan_people_cost())
+                line["bom_cost"] = currency.round(line["bom_cost"] - bom_cost)
             total += cost
             total_expected += expected
             details.append(
@@ -42,7 +57,7 @@ class ReportMrpReportMoOverview(models.AbstractModel):
                     "quantity": hours,
                     "unit_cost": cost / hours if hours else 0.0,
                     "mo_cost": currency.round(expected),
-                    "bom_cost": False,
+                    "bom_cost": bom_cost,
                     "real_cost": currency.round(cost),
                     "real_cost_decorator": self._get_comparison_decorator(
                         expected, cost, currency.rounding

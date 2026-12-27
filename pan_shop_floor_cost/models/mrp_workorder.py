@@ -15,6 +15,13 @@ class MrpWorkorder(models.Model):
         groups="hr.group_hr_user",
         help="What the operators cost in an hour of this work order when its manufacturing order was closed.",
     )
+    pan_planned_costs_hour = fields.Float(
+        "Planned Employee Cost per Hour",
+        copy=False,
+        readonly=True,
+        groups="hr.group_hr_user",
+        help="What people were planned to cost in an hour of this work order when its manufacturing order was closed.",
+    )
 
     def _prepare_timeline_vals(self, duration, date_start, date_end=False):
         vals = super()._prepare_timeline_vals(duration, date_start, date_end)
@@ -28,9 +35,11 @@ class MrpWorkorder(models.Model):
     def _pan_rate_of(self, employee):
         """The hourly cost of an employee now, in the currency of this order. Nothing where it is not counted."""
         self.ensure_one()
-        employee = employee.sudo()
-        if not employee or not self.sudo().workcenter_id.pan_employee_cost:
+        employee, center = employee.sudo(), self.sudo().workcenter_id
+        if not employee or not center.pan_employee_cost:
             return 0.0
+        if center.pan_same_cost and center.pan_cost_per_employee:
+            return center.pan_cost_per_employee
         company = self.company_id
         currency = employee.currency_id or company.currency_id
         return currency._convert(
@@ -118,12 +127,26 @@ class MrpWorkorder(models.Model):
         rates = [workorder._pan_rate_of(employee) for employee in people]
         return sum(rates) / len(rates) if rates else 0.0
 
+    def _pan_planned_per_hour(self):
+        """What people cost in an hour as it was planned: how many it takes at the cost the work center has for one.
+        Where it has none, what these people cost."""
+        self.ensure_one()
+        workorder = self.sudo()
+        rate = workorder.workcenter_id._pan_planned_rate()
+        if workorder._pan_is_closed():
+            kept = workorder.pan_planned_costs_hour
+            return kept if kept or rate else workorder.pan_employee_costs_hour
+        if not rate:
+            return workorder._pan_labour_per_hour()
+        operation = workorder.operation_id
+        return rate * (operation.pan_employee_ratio if operation else 1)
+
     def _pan_labour_cost(self, date=False):
         """Beside the cost of the work center: of the time that was worked, or as the operation says of the expected
         time."""
         self.ensure_one()
         if self._should_estimate_cost():
-            return self.duration_expected / 60 * self._pan_labour_per_hour()
+            return self.duration_expected / 60 * self._pan_planned_per_hour()
         return self._pan_labour(date)[1]
 
     def _cal_cost(self, date=False):
@@ -132,7 +155,13 @@ class MrpWorkorder(models.Model):
     def _pan_keep_labour(self):
         """The order closes: what people cost then is what it cost."""
         for workorder in self.sudo():
-            workorder.pan_employee_costs_hour = workorder._pan_labour_per_hour()
+            planned = workorder._pan_planned_per_hour()
+            workorder.pan_employee_costs_hour = (
+                planned
+                if workorder._should_estimate_cost()
+                else workorder._pan_labour_per_hour()
+            )
+            workorder.pan_planned_costs_hour = planned
             for time in workorder.time_ids:
                 time.pan_hourly_cost = time._pan_rate()
 
@@ -147,7 +176,7 @@ class MrpWorkorder(models.Model):
         cost = super()._compute_expected_operation_cost(without_employee_cost)
         if without_employee_cost or not self._pan_sees_labour():
             return cost
-        return cost + self.duration_expected / 60 * self._pan_labour_per_hour()
+        return cost + self.duration_expected / 60 * self._pan_planned_per_hour()
 
     def _compute_current_operation_cost(self):
         cost = super()._compute_current_operation_cost()
@@ -157,4 +186,4 @@ class MrpWorkorder(models.Model):
         cost = super()._get_current_theorical_operation_cost(without_employee_cost)
         if without_employee_cost or not self._pan_sees_labour():
             return cost
-        return cost + self.get_duration() / 60 * self._pan_labour_per_hour()
+        return cost + self.get_duration() / 60 * self._pan_planned_per_hour()

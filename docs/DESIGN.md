@@ -26,6 +26,10 @@ A company takes only what it needs. The modules marked "by itself" install when 
 | `pan_shop_floor` | The operator's screen | `mrp`, `hr`, `barcodes` |
 | `pan_shop_floor_quality` | Checks and instructions as steps on that screen, by itself | `pan_shop_floor`, `pan_quality_mrp` |
 | `pan_shop_floor_cost` | What people cost in the cost of an order, by itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
+| `pan_mrp_analysis` | Production Analysis over all orders that are done | `mrp_account` |
+| `pan_mrp_analysis_labour` | What people cost in it, by itself | `pan_shop_floor_cost`, `pan_mrp_analysis` |
+| `pan_mrp_maintenance` | Equipment and maintenance of work centers, and planning around it, by itself | `mrp`, `maintenance` |
+| `pan_shop_floor_maintenance` | Request Maintenance on the operator's screen, by itself | `pan_shop_floor`, `pan_mrp_maintenance` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
 | `pan_shop_floor_plm` | Suggest a change at a work order, by itself | `pan_shop_floor`, `pan_plm` |
@@ -178,20 +182,43 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
 
 **What a check can have and do**
-50. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
+55. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
     Instructions step with a worksheet, because Community has no document or Google Slides link on an operation. The tablet reads the worksheets when an order opens and keeps the last ten in memory;
     one that did not come says No network.
-51. A label is one of Community's own, for the product or lot the check is about, in the layout of the operation type. The check is passed after the browser had the file: a download that fails
+56. A label is one of Community's own, for the product or lot the check is about, in the layout of the operation type. The check is passed after the browser had the file: a download that fails
     leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
-52. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
+57. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
     because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
     (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
-53. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
-54. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
-55. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
-56. A worksheet is a list of questions on the control point (pass or fail, a measure with limits, a text), answered in one go. It passes when every answer is good; there is no other rule to choose, and a text is never wrong.
+58. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
+59. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
+60. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
+61. A worksheet is a list of questions on the control point (pass or fail, a measure with limits, a text), answered in one go. It passes when every answer is good; there is no other rule to choose, and a text is never wrong.
     Questions and answers are kept together on the check, so a filled in one stays readable when the control point changes. The worksheets of Field Service are not used: those are a file per order with templates,
     pictures per line and an offline store of their own, and Quality would then need them. Signatures, a picture per question and a layout are not there: one picture and one note per check.
+
+**Production Analysis**
+62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once and nothing can differ. The cost of a
+    subcontractor is in the total too: the overview leaves it out, the value of the product has it in. Of a group the cost of one is all cost divided by all that was made, not the average of
+    the orders.
+63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for officers of Employees (48); for others it is
+    in no total and no cost per unit.
+
+**What people cost, planned**
+64. A work center with Employee Cost can have a Cost per Employee, and an operation says how many Employees it takes (1 for a new one). That is what people cost in a bill of materials and
+    in the planned cost of an order. Without that amount all stays as it was: a bill of materials is without people, and an order is planned at what its people cost.
+65. What was worked still counts at the hourly cost of who did it. With Same for Everybody it counts at the amount of the work center, per person and hour. An operation that is costed
+    at its planned time takes the planned amount. Closed orders keep both, the real and the planned one (46). The amount is of the work center and of nobody in particular, so who sees the work
+    center sees it; what an order cost in people is still only for officers of Employees (48).
+
+**Maintenance**
+66. A maintenance request is for a work center: chosen, or where its equipment stands at that moment. Moving the equipment later moves no request. The time between failures and to repair are Odoo's
+    own sums, over the work center and its equipment together, because either stops the work.
+67. Block Work Center is a choice on the request. Its planned time is then time off of the work center, so everything that plans goes around it: work stops before it and goes on after it, as
+    for the night, or goes to the alternative work center. Time off follows the request: another time or work center, done, cancelled, reopened, deleted, repeated. Work orders that were planned
+    there already are not moved by themselves: the request shows how many there are.
+68. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
+    center is for who works with Manufacturing or manages equipment.
 
 ## Not built
 
@@ -205,8 +232,7 @@ What a user of Enterprise can run into. The number is the decision above.
 |---|---|---|
 | A change on a kit with open sales orders | Refused, said at Start (35) | Deliver and invoice those first, or make a new product |
 | Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
-| A cost per hour for all people at a work center | The Hourly Cost of each employee (44) | Give the employees that cost |
-| How many people an operation takes, in its planned cost | Not there: the cost of a bill of materials is without people | Put it in the cost per hour of the work center |
+| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (55) | The calendar of Maintenance shows both |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
