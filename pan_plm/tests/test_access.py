@@ -81,3 +81,26 @@ class TestAccess(PlmCommon):
             with form.bom_line_ids.edit(0) as line:
                 line.product_qty = 7
         self.assertEqual(change.line_ids.new_value, "7")
+
+    def test_form_of_an_operator(self):
+        """The bill of materials and the order link to the change: who opens those can open it."""
+        self._role(self.review, self.approver)
+        change = self._change(tag_ids=[(0, 0, {"name": "Urgent"})])
+        change.stage_id = self.review
+        self._line(change.new_bom_id, self.wood).product_qty = 5
+        for user in (self.operator, self.manager):
+            self.env.flush_all()
+            self.env.invalidate_all()
+            with self.assertRaises(AccessError):
+                change.with_user(user).name = "Mine"
+            form = Form(change.with_user(user))
+            self.assertEqual(form.type_id.display_name, "Test")
+            self.assertEqual(form.stage_id.display_name, "Review")
+            self.assertEqual(form.tag_ids[:].mapped("name"), ["Urgent"])
+            self.assertEqual(len(form.approval_ids), 1)
+            self.assertEqual(len(form.line_ids), 1)
+            for kind in ("type", "stage", "role", "tag", "approval"):
+                records = self.env[f"pan.plm.{kind}"].with_user(user).search([])
+                self.assertTrue(records, kind)
+                with self.assertRaises(AccessError):
+                    records[:1].check_access("write")

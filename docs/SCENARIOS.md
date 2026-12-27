@@ -18,7 +18,7 @@ leaves over it. The last column says how each was run:
 | Q01 | Quality manager | Makes a control point for receipts of a product | The next receipt of it has a check; a receipt of something else has none | must | unit, browser Q01 |
 | Q02 | Receiver | Presses Validate with a check open | The check opens; nothing is booked | must | unit, browser Q02 |
 | Q03 | Receiver | Answers it and validates | Booked; the check says who and when | must | unit, browser Q02 |
-| Q04 | Receiver | Measures 10.4 where 10 to 10.2 is allowed | Fails by itself; blocked when it must pass | must | unit, browser Q02 |
+| Q04 | Receiver | Measures 10.4 where 10 to 10.2 is allowed | Asked once: Correct Measure keeps what was typed, Confirm Measure fails it. Blocked when it must pass | must | unit, browser Q02 |
 | Q05 | Receiver | Failed, repairs, Check Again, good | Booked; the failed check is still there | must | unit, browser Q02 |
 | Q06 | Receiver | Failed, sends it to the failure location | Booked, the stock is there and not on the shelf | must | unit |
 | Q07 | Quality manager | Accepts a failed check with a reason | Booked; reason and name in the history. A receiver cannot | must | unit |
@@ -40,15 +40,35 @@ leaves over it. The last column says how each was run:
 | Q23 | Receiver | Opens a check with a PDF | It is in the dialog and on the check, at the page the control point says. A colleague without Inventory, another company and nobody at all cannot read it; a file that is not a PDF is refused | must | unit, browser Q23 |
 | Q24 | Receiver | Has to print the label of what came in, as PDF or ZPL | One per unit, one per lot, also of a lot that is only a name yet; the check is passed after the download and not before; asked for the lot when there is none. Again from the check | must | unit, js, browser Q24. Not on a real label printer |
 | Q25 | Receiver | Two of ten failed, sends those to the failure location | Eight on the shelf and two there, in one validation, without a backorder. Right with lots, serial numbers, packages, reservations, another unit, a part that comes in, two checks, a batch, and with the location or number changed after; compared with a count of the stock table | must | unit, browser Q25 |
-| Q26 | Shipper | Two of ten failed on a delivery | Eight are delivered on the sales order, two are on the backorder | must | unit |
+| Q26 | Shipper | Two of ten failed on a delivery | Eight are delivered on the sales order, two are on the backorder. Also when they fail at the pick or the pack of a delivery in two or three steps, by the dozen, and with a kit; more ordered after that asks for nothing twice | must | unit |
 | Q27 | Receiver | Two of ten failed and the goods go on to a next transfer | The next transfer is for eight and never takes the failed ones | must | unit |
-| Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned | must | unit |
+| Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned. With Control per Lot or Line of a product without lots, a part that failed stays with the check of its line: nothing is asked twice | must | unit |
 | Q29 | Receiver | Two people say how many failed while a third validates | One of the two counts, and all ten are there | must | unit, three transactions |
 | Q30 | Quality manager | Opens Quality | A card per team with its checks to do and open alerts; the number is the list behind it, for the companies of the user | must | unit, browser Q30 |
 | Q31 | Vendor | Mails the address of a team | An alert of that team, in its company and its first stage, with the subject, the sender and the mail; its members have an activity. Whoever Accept Emails From keeps out makes nothing. A real mail server was not used | must | unit |
 | Q32 | Quality manager | Gives a team an address that is taken | Refused; without an address nothing is made, and who is no manager changes nothing | must | unit |
 | Q33 | Receiver | Fills in a worksheet: pass or fail, a measure, a text | Passed when every answer is good; a missing answer, or one that is none, is refused. Checked again, both stay readable | must | unit, browser Q33 |
-| Q34 | Quality manager | Changes the questions | Open checks ask the new ones, given answers stay. Somebody without rights on control points cannot | must | unit |
+| Q34 | Quality manager | Changes the questions of a worksheet template | Every control point and open check with it asks the new ones, given answers stay. Somebody who may not change all those control points cannot | must | unit |
+| Q35 | Receiver | Makes a check from the transfer | Product, transfer and team are filled in; the check opens and holds the transfer back. Another product, a lot that is not there, a closed transfer, another company, or another way over RPC: refused | must | unit, browser Q35 |
+| Q36 | Receiver | Chooses a control point that is on demand | Only those that fit are there; a check per product or lot, as the control point says. What is left on the backorder keeps its check | must | unit, browser Q35 |
+| Q37 | Receiver | Measures without limits, 0 and 0 | Says Pass or Fail; an empty measure is not one | must | unit |
+| Q38 | Quality user | Rejects a picture that passed | Failed, with the reason and who did it; also when the transfer is done, and then nothing moves and an alert is offered. A receiver cannot | must | unit, browser Q38 |
+| Q39 | Quality user | Types instructions and notes on a check by hand | They are there for who does the check; instructions stay as they were once it is answered | | unit |
+| Q40 | Receiver of company A | Makes a dialog over RPC with a check of company B | Refused, and nothing of it is read. A result, or another company, as a default in the context: not taken | must | unit |
+| Q41 | Quality manager | Updates to templates with questions on control points | Every control point asks what it asked, open and answered checks too | must | hand: an update of a database with the old version |
+| Q42 | Shipper | Processes, splits or puts in a wave a part, while a check is open or failed on the rest | The rest cannot go without a check: for every frequency and by hand, per transfer, product, line and lot. Not over RPC either, nor by adding it to the done transfer | must | unit, every combination |
+| Q43 | Shipper | A check by hand on lot B is open or failed, ships lot A | A goes; B is on the backorder with a check | must | unit |
+| Q44 | Warehouse | Return All, or Return for Exchange, of a delivery of which 4 of 10 failed | The 6 that were delivered come back; nothing is delivered in the end, and the 4 stay rejected. Of a receipt all 10 go back | must | unit |
+| Q45 | Quality manager | Gives a shared worksheet template to one company while another uses it | Refused, with the control point that uses it | must | unit |
+| Q50 | Receiver | Clicks twice on Pass, Fail or Confirm Measure while there is another check behind it | One check is answered, the next one is shown and still to do; no error | must | unit, js, browser Q50 |
+| Q51 | Receiver | Fails a check of one product, closes, later does the others and makes an alert in between | Stays in the dialog, with the alert in it. At the end all that failed is there, and Create Alert makes only the ones that are missing. Not what failed and is on another transfer by now | must | unit, browser Q51 |
+| Q52 | Quality manager | Makes a control point without choosing a team, archives a team, or updates with control points without one | Every check to do is on a card of the overview; approvals of engineering changes stay | must | unit, browser Q52; hand: an update of a database with the old version |
+| Q53 | Receiver | Makes a check by hand with a measure, on a computer and on a phone | It fits: nothing scrolls sideways | | browser Q53 |
+| Q54 | Receiver | Fills in a worksheet on a phone, with 10.5 in Dutch or 10,5 in English | The whole question and its limits can be read, and both are 10.5 | must | unit, browser Q54 |
+| Q55 | Receiver | Sees what failed on a phone and types how many are good | Check, product, Good Quantity and Open are there, and the good ones go on | must | browser Q55 |
+| Q57 | Administrator | Updates only `pan_quality`, on the command line or in Apps | On the command line it stops before anything changes, with the command that works; Apps takes the others along | must | unit; hand: updates of a database with the old version |
+| Q58 | Quality manager | Gives the shared team to one company while another one uses it | What the other company has at it goes to its own usual team; its receipts and orders go on, and Check Again works | must | unit; hand: an update of a database with the old version |
+| Q59 | Shipper | Two dozen, five pieces are good, processes the rest | Five are delivered and 19 are on the backorder with a check | must | unit |
 
 ## Quality in manufacturing
 
@@ -60,6 +80,12 @@ leaves over it. The last column says how each was run:
 | M04 | Production | Makes 6 of 10 with a backorder | The backorder has its own checks | must | unit |
 | M05 | Quality manager | Copies a bill of materials | The control points of its operations are copied too | must | unit |
 | M06 | Receiver | Receives what a subcontractor made, with a control point on the manufacturing order | Asked at the receipt; not booked without it | must | unit |
+| M07 | Production | Makes a check from the manufacturing order or the work order | It is on that one, and has to be done before it is finished; on the tablet it is a step. The control points on demand of its operation can be chosen | must | unit, browser M07 |
+| M08 | Production | Splits an order with an open or failed check | Every part has the check, a step at the same work order | must | unit |
+| M09 | Production | Corrects the quantity of a done order of which 3 failed, from 10 to 9, or by the dozen | 6 good and 3 rejected; fewer than 3 is refused. In the form and over RPC, with lots and serial numbers | must | unit |
+| M10 | Production | Splits an order, merges two, or makes a backorder, while a check is open or failed | No part closes without a check: for every frequency and by hand, per order, product, lot and step, with and without a failure location | must | unit, every combination |
+| M11 | Production | The same after 3, 8 or all 10 of 10 failed and go to the failure location | As many are there as was said, all others are in stock | must | unit, every combination |
+| M12 | Manager | Corrects the quantity of a done order of which a part failed, also one that was split, merged or a backorder | What failed stays and the good ones take the difference; fewer than failed is refused | must | unit; hand: units, dozens, lots, serial numbers, two failure locations, a by-product, after an unbuild |
 
 ## The shop floor
 
@@ -87,7 +113,7 @@ leaves over it. The last column says how each was run:
 | F21 | Planner | Assigns somebody who is not allowed at the work center, or changes the work center after it | Refused with the name; taken off with a note on the order | must | unit, browser F27 |
 | F22 | Owner | Counts what people cost at a work center | In the cost report, the value of the product and the labour entry, once; two people at once count twice and the machine once | must | unit, random, browser F22 |
 | F23 | Owner | Gives somebody a raise, or corrects time after an order was closed | The closed order keeps its cost per hour; the report follows the corrected time | must | unit, random |
-| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo | must | unit, browser F22 |
+| F24 | Operator, planner, script | Looks for what a colleague costs, on the tablet, in the office and over RPC | Not there. Only for officers of Employees, as in Odoo. Time for somebody of a company they do not have is refused | must | unit, browser F22 |
 | F25 | Operator | Types a wrong serial number and takes it off | It can be used for the piece it belongs to | must | unit, random |
 | F26 | Operator | Everything is done, then a step is asked again or a serial number taken off | The order does not close before it is right | must | unit, random |
 | F27 | Planner | Assigns people from the work order, its list, and the order | On the tablet it is on top under My Work for them, over all work centers; somebody else can still take it | must | unit, random, browser F27 |
@@ -113,9 +139,10 @@ leaves over it. The last column says how each was run:
 | F47 | Operator | Closes an order without work orders that has a quality check | Refused until the check is answered | must | unit |
 | F48 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F48 |
 | F49 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F49 |
-| F50 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F50. The subcontractor: run `all` |
-| F51 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure fails the step and it is done again | must | unit, js, browser F51 |
-| F52 | Operator | Some fail, or are halfway, with a kit in them | The parts of the kit go with what they are in, as other components do | must | unit |
+| F50 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps, with a backorder, and by the dozen: the quantity produced, the cost and an unbuild stay right | must | unit, js, browser F50. The subcontractor: run `all` |
+| F51 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure is asked, then fails the step, and it is done again | must | unit, js, browser F51 |
+| F52 | Operator | Measures outside the limits at a step | Asked: Correct Measure goes back to what was typed, Confirm Measure fails it. Without limits: Pass or Fail | must | unit, js, browser F03 |
+| F53 | Operator | Some fail, or are halfway, with a kit in them | The parts of the kit go with what they are in, as other components do | must | unit |
 
 ## What goes wrong on the shop floor
 
@@ -171,6 +198,32 @@ leaves over it. The last column says how each was run:
 | E20 | Planner | Moves orders to the new version after Apply | Components, by-products, work orders and what is reserved are those of the new version, also what is booked after it; a started order stays and is named | must | unit, counted by hand; browser E20 |
 | E21 | Approver | Opens the overview | Open changes, own approvals, all approvals and what can be applied, per type | | unit, browser E21 |
 | E22 | Customer | Mails the address of a type | A change with the text and files of the mail; an answer goes to the same change | | unit |
+| E23 | Engineer | Attaches a file to a bill of materials or its new version, with Attach Files; replaces or takes it out in a change | It is of that bill of materials and no other one, in what changed and in the conflicts; an operator sees it after Apply, and on the old version the old one | must | unit, over the chatter's own upload; two real transactions; browser E23 |
+| E24 | Manufacturing user, or somebody without Manufacturing | Attaches a file to a bill of materials; reads one over RPC | Refused | must | unit |
+| E25 | Quality manager | Looks for a recall which version was used when | Changes on the bill of materials, on every version of it: all versions with who applied them and when | must | unit, browser E25 |
+| E26 | Approver | Rejects a change | Rejected on the card, in the list and the form and in both filters of approvals, until it is edited or approved | must | unit, browser E26 |
+| E27 | Engineer | Makes a part look like the copy of another one over RPC, to keep it out of what changed | Left out or refused; one that is there already is shown as added | must | unit |
+| E28 | Engineers of two companies | One applies a change on a bill of materials for both | The old and the new version have the files of both; each sees its own | must | unit |
+| E29 | Planner | Presses Use New Version on an order with a work order, component, by-product, amount, cost share, location or expected duration changed by hand | It keeps its version, and the list says what was changed | must | unit |
+| E30 | Planner | The same with a kit in it, or lots that were chosen | The work orders of the kit are there; the chosen lots stay as far as they are needed | must | unit |
+| E31 | Engineer | Sends a state, a version or an origin along as a default or in a call | Ignored or refused, also in what the screen shows before saving | must | unit |
+| E32 | Operator | Opens an engineering change from a bill of materials | Opens, read only | must | unit |
+| E33 | Engineer | Changes the type of a change, or moves it back | Approvers of stages it is not in are not asked | must | unit |
+| E34 | Engineer | Archives a scheduled change | Refused: cancel it first | must | unit |
+| E35 | Engineer | A scheduled change without a responsible cannot be applied | Somebody who can do something about it gets the activity | must | unit |
+| E36 | Engineer | Takes over from the current version that a step became a Worksheet | The type comes with its questions, limits come together | | unit |
+| E37 | Engineer | Sends other lines to the dialog of Up to Date than it shows | Refused, nothing is written | must | unit |
+| E38 | Engineer | Takes over a step of a colleague, of an operation that this change took out | No step without an operation; the history says what is undone | must | unit |
+| E39 | Manufacturing manager | Deletes a file of an old version or of an applied or scheduled change with the bin in the messages | Refused; of a change in progress it goes | must | unit, over HTTP |
+| E40 | Engineer | Applies an archived change | Refused, also without a date | must | unit |
+| E41 | Administrator | Updates a database with open, scheduled and applied changes: in Apps with Upgrade on Quality or on Engineering Changes, on the command line, or after an update that stopped halfway | The same result each way: no change says Changed Meanwhile by itself, approvals count, planned changes are applied, files and Applied By are filled in. `-u pan_plm` alone is refused with the right command | must | unit; hand: a database of 58e10d3 with data, six ways |
+| E42 | Planner | Presses Use New Version on an order with a component that was bought or made for it, lots typed on the receipt | The receipt and its lots stay as they are; when the new version needs another amount of it, the order keeps its version | must | unit |
+| E43 | Engineer | Up to Date, Use All of the Current Version, after a colleague took out an operation with quality steps, or moved a step out of it first | The operation and what is in it are gone, the step that moved is at its new operation | must | unit |
+| E44 | Engineer | Moves a quality step to another operation, in an approved change or on the current version | In what changed and approved again; a conflict in the other changes, and it can be taken over | must | unit |
+| E45 | Administrator | Updates one module on the command line or in Apps, with one between them that did not change | Refused with the right command, or the rest comes along; approvals of open changes stay | must | unit; hand: databases of three older versions, each of seven modules alone, both ways |
+| E46 | Planner | Presses Use New Version on an order that an operator tapped on, without starting it, with a component with lots | It goes to the new version | must | unit; hand: a suggestion from the tablet |
+| E47 | Planner | Presses Use New Version when the request for quotation of a component was sent or waits for approval | Another amount: keeps its version, Components ordered. A draft follows | must | unit |
+| E48 | Engineer on a phone | Chooses the type of a change, or a quality team | A list of names, a tap chooses | must | unit, browser E48 |
 
 ## Reporting
 
@@ -183,18 +236,25 @@ leaves over it. The last column says how each was run:
 | A05 | Officer of Employees | Looks what people cost over all orders | The same as the cost report of each order: two people at once, one person at two orders, corrected time | must | unit, random |
 | A06 | Owner | Computes the price of a bill of materials with two people of 25.00 an hour at an operation of an hour | 50.00 on top of the work center, in the bill of materials, the planned cost of an order and its report; nothing changes where no amount is filled in | must | unit, browser A06 |
 | A07 | Owner | Lets all hours at a work center count at one amount | The value on stock, the report and the labour entry have it, equal to a sum of our own; orders that were closed before keep their cost | must | unit |
+| A08 | Owner | Gets a bill of a subcontractor at another price than the order, in parts, with a credit note, in another currency | Cost, total and cost per unit are what was billed, and the order's price for what was not; the total is the value of the product | must | unit, counted by hand |
+| A09 | Owner | Closes an order without one of its by-products | It takes no part of the cost; the total is the value of the product | must | unit, counted by hand |
+| A10 | Officer of Employees | Opens the analysis over 5,000 orders | 2 to 3 seconds, growing with the number of orders | | hand, on 1,250 to 20,000 copied orders |
 
 ## Maintenance
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | T01 | Equipment manager | Puts equipment at a work center | On the work center, with its time between failures and to repair; a request for it is a request for the work center | must | unit, browser T01 |
-| T02 | Planner | Plans maintenance and blocks the work center | Orders are planned around it, or at the alternative work center; changed, cancelled, reopened, done, deleted and repeated the time off follows | must | unit, browser T02 |
-| T03 | Planner | Blocks a time where work is planned already | The request shows how many work orders, and opens them | must | unit, browser T02 |
+| T02 | Planner | Plans maintenance and blocks the work center | From a stage with Request Confirmed orders are planned around it, or at the alternative work center; changed, cancelled, reopened, done, deleted and repeated the time off follows | must | unit, browser T02 |
+| T03 | Planner | Blocks a time where work is planned already, or time off, or no time at all | Preventive maintenance gets the first free moment, a breakdown without a time begins now. However it moves, it takes the same working hours. A time that began stays, and shows how many work orders are planned there | must | unit, browser T02 and T08 |
 | T04 | Planner | Requests maintenance from an order | Order, work order and work center are filled in; it is on the order | | unit, browser T04 |
 | T05 | Operator | Taps Request Maintenance, says what is wrong, for which equipment, with a picture | One request, also when the tap is sent twice or without network; an empty one or equipment of another work center is refused | must | unit, browser T05 |
-| T06 | Employee without Manufacturing or Maintenance | Blocks a work center over RPC; looks at requests of others | Refused | must | unit; browser T06: a mechanic and a planner with one of the two |
-| T07 | User of one company | Work centers, equipment and requests of another company | Not seen, and never mixed | must | unit |
+| T06 | Employee without Manufacturing or Maintenance | Blocks a work center over RPC, also by a default, a confirmed stage or other dates; looks at requests of others; sends the time off of somebody else along | Refused, and that time off stays as it is. Finishing a request that repeats is allowed | must | unit; browser T06: a mechanic and a planner with one of the two |
+| T07 | User of one company | Work centers, equipment and requests of another company | Not seen, and never mixed: each its own hours, holidays, time off and downtime | must | unit |
+| T08 | Production manager | Looks at the overall equipment effectiveness after a breakdown | Equipment Failure for as long as it took, once, also with the work center blocked by hand at the same time or two breakdowns at once; moved, finished earlier or later, cancelled, reopened or deleted it is corrected; noted afterwards it counts as noted | must | unit, also two transactions at once; browser T08 |
+| T12 | Production manager | Notes at 10:25 a breakdown from 9:00 to 9:45: New, In Progress, Repaired | The times stay, 45 minutes of Equipment Failure. Preventive maintenance whose time is over is planned from now, and says so | must | unit, browser T12 |
+| T10 | Mechanic, planner | Opens Maintenance, Equipment, Work Centers | The work centers with their equipment, also without rights in Manufacturing | | unit, browser T06 |
+| T11 | Administrator | Updates a database with requests that block | They block the same time as before, also in New Request and in stages of their own | must | unit; hand: a database of 19.0.1.0.0 with data |
 
 ## Planning from a forecast
 

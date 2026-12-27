@@ -403,6 +403,12 @@ msgid "Choose a work center."
 msgstr ""
 
 #. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workcenter.py:0
+msgid "Choose an operator of %s."
+msgstr ""
+
+#. module: pan_shop_floor
 #. odoo-javascript
 #: code:addons/pan_shop_floor/static/src/app/order.xml:0
 msgid "Choose the lot"

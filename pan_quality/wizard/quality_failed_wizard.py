@@ -14,42 +14,58 @@ class PanQualityCheck(models.Model):
         )
         return wizard._open()
 
+    def _create_alerts(self):
+        """One for each of these without one, filled in: where the goods come from is known."""
+        for check in self:
+            check.check_access("read")
+            if not check.sudo().alert_ids:
+                values = {k: v for k, v in check._alert_values().items() if v}
+                self.env["pan.quality.alert"].create(values)
+
 
 class PanQualityFailedWizard(models.TransientModel):
     _name = "pan.quality.failed.wizard"
+    _inherit = "pan.quality.dialog"
     _description = "Failed Quality Checks"
 
     line_ids = fields.One2many("pan.quality.failed.line", "wizard_id")
     who = fields.Char("Can Accept", compute="_compute_who")
-    picking_id = fields.Many2one(
-        "stock.picking", compute="_compute_picking_id", compute_sudo=True
-    )
+    picking_id = fields.Many2one("stock.picking", compute="_compute_picking_id")
+    is_open = fields.Boolean(compute="_compute_is_open")
     has_rest = fields.Boolean(compute="_compute_has_rest")
     alert_count = fields.Integer(compute="_compute_alert_count")
+    needs_alert = fields.Boolean(compute="_compute_alert_count")
 
     @api.depends("line_ids")
     def _compute_who(self):
         """By name: a message that says a quality manager has to do it helps nobody who does not know who that is."""
         managers = self.env.ref("pan_quality.group_manager").sudo().all_user_ids
         for wizard in self:
-            company = wizard.line_ids.check_id.sudo().company_id
+            company = self._read(wizard.line_ids.check_id).company_id
             users = managers.filtered(
                 lambda u, c=company: u.active and not u.share and c <= u.company_ids
             )
             wizard.who = ", ".join(users.sorted("name")[:5].mapped("name"))
 
     @api.depends("line_ids")
+    def _compute_is_open(self):
+        """Whether there is something left to let through."""
+        for wizard in self:
+            checks = self._read(wizard.line_ids.check_id)
+            wizard.is_open = any(checks.mapped("is_document_open"))
+
+    @api.depends("line_ids")
     def _compute_picking_id(self):
         for wizard in self:
-            pickings = wizard.line_ids.check_id.picking_id
-            wizard.picking_id = pickings if len(pickings) == 1 else False
+            pickings = self._read(wizard.line_ids.check_id).picking_id
+            wizard.picking_id = len(pickings) == 1 and pickings.sudo(self.env.su)
 
     @api.depends("line_ids.good_qty")
     def _compute_has_rest(self):
         """Whether there is something that did not fail."""
         for wizard in self:
             picking = wizard.picking_id.sudo()
-            checks = wizard.line_ids.check_id.sudo()
+            checks = self._read(wizard.line_ids.check_id)
             wizard.has_rest = bool(
                 picking
                 and picking.state not in ("done", "cancel")
@@ -60,10 +76,12 @@ class PanQualityFailedWizard(models.TransientModel):
                 )
             )
 
-    @api.depends("line_ids")
+    @api.depends("line_ids.check_id.alert_ids")
     def _compute_alert_count(self):
         for wizard in self:
-            wizard.alert_count = len(wizard.line_ids.check_id.sudo().alert_ids)
+            checks = self._read(wizard.line_ids.check_id)
+            wizard.alert_count = len(checks.alert_ids)
+            wizard.needs_alert = any(not check.alert_ids for check in checks)
 
     def _open(self):
         return {
@@ -76,12 +94,7 @@ class PanQualityFailedWizard(models.TransientModel):
         }
 
     def action_create_alerts(self):
-        """One alert per failed check, filled in: where the goods come from is known."""
-        for check in self.line_ids.check_id:
-            check.check_access("read")
-            if not check.sudo().alert_ids:
-                values = {k: v for k, v in check._alert_values().items() if v}
-                self.env["pan.quality.alert"].create(values)
+        self.line_ids.check_id._create_alerts()
         return self._open()
 
     def action_view_alerts(self):
@@ -103,6 +116,8 @@ class PanQualityFailedWizard(models.TransientModel):
         ).move_line_ids.filtered(lambda x: x.quantity > 0)
         # When something was picked, only that was meant to go now.
         now = lines.filtered("picked") or lines
+        if ask := self._ask_others(picking, now):
+            return ask
         failed = lines.browse()
         for line in self.line_ids:
             failed |= line._keep_good(now)
@@ -113,26 +128,43 @@ class PanQualityFailedWizard(models.TransientModel):
         now.picked = True
         return picking.with_context(skip_backorder=True).button_validate()
 
+    def _ask_others(self, picking, now):
+        """Other checks hold the rest back: those first, before anything is written. The failed ones come in this
+        dialog, that keeps what was typed."""
+        mine = self.line_ids.check_id
+        behind = now.browse()
+        for line in self.line_ids.filtered(lambda x: not x.good_qty):
+            behind |= line.check_id._lines()
+        rest = now - behind
+        others = picking.sudo()._pan_checks_of(now.move_id) - mine
+        others = others.filtered(lambda c: c.is_blocking and c._lines() & rest)
+        if any(check.state == "none" for check in others):
+            return picking._pan_ask_checks(others)
+        if others:
+            self.line_ids = [Command.create({"check_id": c.id}) for c in others]
+            return self._open()
+        return False
+
 
 class PanQualityFailedLine(models.TransientModel):
     _name = "pan.quality.failed.line"
+    _inherit = "pan.quality.dialog"
     _description = "Failed Quality Check"
 
     wizard_id = fields.Many2one("pan.quality.failed.wizard", ondelete="cascade")
     check_id = fields.Many2one(
         "pan.quality.check", "Check", required=True, readonly=True
     )
-    product_id = fields.Many2one(related="check_id.product_id")
-    lot_name = fields.Char(related="check_id.lot_name")
-    quantity = fields.Float(
-        digits="Product Unit", compute="_compute_quantity", compute_sudo=True
-    )
+    product_id = fields.Many2one(related="check_id.product_id", related_sudo=False)
+    lot_name = fields.Char(related="check_id.lot_name", related_sudo=False)
+    quantity = fields.Float(digits="Product Unit", compute="_compute_quantity")
     good_qty = fields.Float("Good Quantity", digits="Product Unit")
 
     @api.depends("check_id")
     def _compute_quantity(self):
         for line in self:
-            line.quantity = line.check_id._quantity()[0]
+            check = self._read(line.check_id)
+            line.quantity = check._quantity()[0] if check else 0
 
     def _keep_good(self, now):
         """Leave the good ones on the lines of this check; gives the lines that stay behind."""
@@ -155,7 +187,8 @@ class PanQualityFailedLine(models.TransientModel):
             if unit.compare(left, 0) <= 0:
                 behind |= line
             elif unit.compare(line.quantity_product_uom, left) > 0:
-                line.quantity = unit._compute_quantity(left, line.product_uom_id)
+                line.move_id._pan_count_in_pieces()
+                line._pan_keep(left)
                 left = 0
             else:
                 left -= line.quantity_product_uom

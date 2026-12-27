@@ -31,12 +31,14 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 
 **Maintenance of work centers**
 - Equipment and maintenance requests on the work center, with the time between failures and to repair. Orders are planned around maintenance that blocks it.
+- A breakdown counts as Equipment Failure in the overall equipment effectiveness, once.
 - Operators request maintenance from the shop floor.
 
 **Engineering Changes**
 - A change makes the next version of a bill of materials. Production goes on with the current one until the change is applied, now or at a date.
 - What changed, line by line. Approvals per stage; they count for what was seen, so a later edit asks again.
-- Design files are a part of it: an order made with an old version still shows the files of that version.
+- Design files are a part of it: an order made with an old version still shows the files of that version. They are of the product or of one bill of materials.
+- Every version shows its whole history: what was used from when, and who applied it.
 - Operators suggest a change from the shop floor, also without network. A mail to the address of a type is a change too.
 - Back to an old version, and orders that nobody started to the new one.
 
@@ -68,6 +70,15 @@ In English and Dutch.
    installed without it.
 
 The shop floor needs HTTPS for the camera. Uninstalling an app removes its records; transfers, orders and bills of materials stay.
+
+## Updating
+
+Put the new version in place, restart Odoo, and press Upgrade in Apps on any of these modules: Engineering Changes takes those along that have to go with it.
+On the command line name all that are installed, names of others do no harm:
+
+```bash
+odoo -d DATABASE --stop-after-init -u pan_quality,pan_quality_mrp,pan_shop_floor,pan_mrp_analysis,pan_mrp_maintenance,pan_plm
+```
 
 ## Layout
 

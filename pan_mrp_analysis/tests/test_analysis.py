@@ -78,6 +78,41 @@ class TestAnalysis(AnalysisCommon):
         self.assertAlmostEqual(line.unit_component_cost, 30 * 0.75 / 5)
         self.assertAlmostEqual(line.unit_operation_cost, 60 * 0.75 / 5)
 
+    def test_byproduct_not_made(self):
+        """5 tables are 30.00 + 60.00. Of 20 and 5 percent only the 5 was made: 4.50, and 85.50 for the tables. The overview
+        takes 25 percent."""
+        self.bom.byproduct_ids = [
+            Command.create(
+                {
+                    "product_id": self._product(name).id,
+                    "product_qty": 1,
+                    "cost_share": share,
+                }
+            )
+            for name, share in (("Dust", 20), ("Chips", 5))
+        ]
+        for how in ("none", "cancelled"):
+            order = self._order(5)
+            self._time(order.workorder_ids, 0, 1)
+            dust = order.move_byproduct_ids[0]
+            self.assertEqual(dust.cost_share, 20)
+            if how == "cancelled":
+                dust._action_cancel()
+            order.qty_producing = 5
+            order._set_qty_producing()
+            if how == "none":
+                dust.quantity = 0
+            order.with_context(skip_backorder=True).button_mark_done()
+            line = self._line(order)
+            self.assertAlmostEqual(line.byproduct_cost, 4.5)
+            self.assertAlmostEqual(line.total_cost, 85.5)
+            self.assertAlmostEqual(line.unit_cost, 17.1)
+            self.assertAlmostEqual(line.unit_component_cost, 5.7)
+            table = order.move_finished_ids.filtered(
+                lambda m: m.product_id == self.table
+            )
+            self.assertAlmostEqual(table.value, line.total_cost)
+
     def test_backorder(self):
         """Each has what it used itself."""
         order = self._order(5)

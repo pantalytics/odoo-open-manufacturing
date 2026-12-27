@@ -47,6 +47,8 @@ class PanPlmApproval(models.Model):
 
     @api.depends("answer", "fingerprint", "change_id.fingerprint")
     def _compute_state(self):
+        # First: what is still to be computed of one change would empty what was set for another.
+        self.change_id.mapped("fingerprint")
         for approval in self:
             if not approval.answer:
                 approval.state = "open"
@@ -122,34 +124,46 @@ class PanPlmChange(models.Model):
             )
 
     def _enter_stage(self):
-        """The approvals of the stage it is in, and somebody who knows about it."""
+        """The approvals of the stage it is in and of those before it, and somebody who knows about it. What nobody
+        answered goes again when it does not go through that stage, or went back from it."""
         for change in self.sudo():
             if change.state in ("done", "cancel"):
                 continue
-            for role in change._roles() - change.approval_ids.role_id:
+            roles = change._roles()
+            change.approval_ids.filtered(
+                lambda a, roles=roles: not a.answer and a.role_id not in roles
+            ).unlink()
+            for role in roles - change.approval_ids.role_id:
                 self.env["pan.plm.approval"].sudo().create(
                     {"change_id": change.id, "role_id": role.id}
                 )
             change._ask_approvers()
+
+    def _waiting(self):
+        """The approvals it waits for, of the stages it got to."""
+        self.ensure_one()
+        change = self.sudo()
+        if change.state not in ("progress", "scheduled") or not change.active:
+            return change.approval_ids.browse()
+        roles = change._roles()
+        return change.approval_ids.filtered(
+            lambda a: a.state in ("open", "outdated") and a.role_id in roles
+        )
 
     def _ask_approvers(self):
         """An activity for everybody whose answer is waited for, and for nobody else."""
         kind = self.env.ref("pan_plm.activity_approve", raise_if_not_found=False)
         for change in self.sudo() if kind else ():
             there = change.activity_ids.filtered(lambda a: a.activity_type_id == kind)
-            waits = change.approval_ids.filtered(
-                lambda a: a.state in ("open", "outdated")
-            )
-            if change.state not in ("progress", "scheduled"):
-                waits = waits.browse()
-            users = self.env["res.users"].union(*map(change._approvers, waits.role_id))
+            roles = change._waiting().role_id
+            users = self.env["res.users"].union(*map(change._approvers, roles))
             there.filtered(lambda a, users=users: a.user_id not in users).unlink()
             for user in users - there.exists().user_id:
                 change.activity_schedule("pan_plm.activity_approve", user_id=user.id)
 
     def action_start(self):
         result = super().action_start()
-        self._ask_approvers()
+        self._enter_stage()
         return result
 
     def action_approve(self):

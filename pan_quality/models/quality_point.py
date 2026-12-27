@@ -37,7 +37,14 @@ class PanQualityPoint(models.Model):
         "res.company", required=True, index=True, default=lambda self: self.env.company
     )
     team_id = fields.Many2one(
-        "pan.quality.team", "Team", check_company=True, index="btree_not_null"
+        "pan.quality.team",
+        "Team",
+        compute="_compute_team_id",
+        store=True,
+        readonly=False,
+        precompute=True,
+        check_company=True,
+        index="btree_not_null",
     )
     user_id = fields.Many2one("res.users", "Responsible")
     picking_type_ids = fields.Many2many(
@@ -93,7 +100,12 @@ class PanQualityPoint(models.Model):
     norm = fields.Float(digits=(16, 6), tracking=True)
     norm_unit = fields.Char("Unit of Measure", default="mm")
     tolerance_min = fields.Float("Minimum", digits=(16, 6), tracking=True)
-    tolerance_max = fields.Float("Maximum", digits=(16, 6), tracking=True)
+    tolerance_max = fields.Float(
+        "Maximum",
+        digits=(16, 6),
+        tracking=True,
+        help="Minimum and maximum both zero: no limits, who measures chooses Pass or Fail.",
+    )
     must_pass = fields.Boolean(
         default=True,
         tracking=True,
@@ -154,6 +166,13 @@ class PanQualityPoint(models.Model):
     def _compute_display_name(self):
         for point in self:
             point.display_name = point.title or point.name
+
+    @api.depends("company_id")
+    def _compute_team_id(self):
+        Team = self.env["pan.quality.team"].sudo()
+        for point in self:
+            if not point.team_id.sudo()._serves(point.company_id):
+                point.team_id = Team._usual(point.company_id)
 
     def _compute_check_count(self):
         counts = dict(
@@ -217,12 +236,12 @@ class PanQualityPoint(models.Model):
     # -- when ----------------------------------------------------------------------------------
 
     @api.model
-    def _for_operation(self, picking_type, company):
+    def _for_operation(self, picking_type, company, on_demand=False):
         return self.sudo().search(
             [
                 ("picking_type_ids", "in", picking_type.ids),
                 ("company_id", "=", company.id),
-                ("frequency", "!=", "on_demand"),
+                ("frequency", "=" if on_demand else "!=", "on_demand"),
             ]
         )
 

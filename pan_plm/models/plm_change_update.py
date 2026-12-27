@@ -63,9 +63,9 @@ class PanPlmChange(models.Model):
         rows = change._undone()
         documents = change._current_documents()
         there = change._by_key(current, documents)
-        here = change._by_key(change.new_bom_id, change.document_ids)
+        here = change._by_key(change.new_bom_id, change._own_documents())
         change._match_parts(current, documents, change.base or {})
-        change._take_theirs(there, here, theirs)
+        left = change._take_theirs(there, here, theirs)
         version = (current or change.product_tmpl_id).pan_version + 1
         change.new_bom_id.write(
             {"pan_version": version, "pan_previous_bom_id": current.id}
@@ -78,10 +78,13 @@ class PanPlmChange(models.Model):
                 "state": "progress",
             }
         )
+        taken = set(theirs) - left
         undone = [
             (row, mine)
             for key, row, mine in rows
-            if (row["kind"], key, row["field_name"] or "") not in theirs
+            if (row["kind"], key, row["field_name"] or "") not in taken
+            # A step of an operation that was taken out went with it, whatever was chosen for it.
+            and (row["action"] != "remove" or here[row["kind"], key].exists())
         ]
         if undone:
             self.message_post(body=self._undone_text(undone))
@@ -134,29 +137,62 @@ class PanPlmChange(models.Model):
         known = self.base or {}
         result = {("bom", "bom"): bom}
         for kind in self._part_fields():
-            for record in self._parts(bom, kind):
-                if "active" not in record._fields or record.active:
-                    result[kind, Snapshot._key(record, known.get(kind, {}))] = record
+            records = self._parts(bom, kind)
+            if "active" in records._fields:
+                records = records.filtered("active")
+            for record, key in Snapshot._keys(records, known.get(kind, {})).items():
+                result[kind, key] = record
         return result
 
     def _take_theirs(self, there, here, theirs):
-        """Per part of the current version: the new version gets it, gets its value, or loses it."""
+        """Per part of the current version: the new version gets it, gets its value, or loses it.
+        Returns the (kind, key, field) of what has no place in it."""
         kinds = self._part_kinds()
+        names = {}
         for kind, key, field in sorted(theirs, key=lambda one: kinds.index(one[0])):
+            names.setdefault((kind, key), []).append(field)
+        gone = [one for one in names if not there.get(one)]
+        # An operation goes last: what was in it can be in another one now, and what still is goes with it.
+        operations = [one for one in gone if one[0] == "operation"]
+        for one in gone:
+            if one in here and one not in operations:
+                here[one].unlink()
+        left = set()
+        for (kind, key), fields in names.items():
             part = there.get((kind, key))
             mine = here.get((kind, key))
             if not part:
-                if mine:
-                    mine.unlink()
-            elif not mine:
-                here[kind, key] = self._copy_part(part)
-            elif field:
-                self._take_value(mine, part, field)
+                continue
+            if not mine:
+                copy = self._copy_part(part)
+                if copy:
+                    here[kind, key] = copy
+                else:
+                    left |= {(kind, key, name) for name in fields}
+                continue
+            homeless = [name for name in fields if self._has_no_place(part, name)]
+            left |= {(kind, key, name) for name in homeless}
+            fits = [name for name in fields if name and name not in homeless]
+            mine.write(self._values_of(part, fits))
+        for one in operations:
+            if one in here:
+                here[one].unlink()
+        return left
 
-    def _take_value(self, mine, there, name):
-        mine[name] = self._mapped(there, name)
+    @api.model
+    def _has_no_place(self, there, name):
+        """This value of the current version means something else in the new one."""
+        return False
+
+    def _values_of(self, there, names):
+        """Of one part, to write at once: one can be refused without the other, as a unit of another product."""
+        return {
+            name: there._fields[name].convert_to_write(self._mapped(there, name), there)
+            for name in names
+        }
 
     def _copy_part(self, there):
+        """The same part in the new version; nothing when what it belongs to is not there."""
         default = {
             name: self._mapped(there, name)
             for name in ("operation_id", "blocked_by_operation_ids")
@@ -176,5 +212,5 @@ class PanPlmChange(models.Model):
         value = there[name]
         if there._fields[name].comodel_name != MODELS["operation"]:
             return value
-        operations = self.new_bom_id.with_context(active_test=False).operation_ids
+        operations = self.new_bom_id.with_context(active_test=True).operation_ids
         return operations.filtered(lambda o: o.pan_origin_ref in value.ids)

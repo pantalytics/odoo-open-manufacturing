@@ -3,7 +3,11 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .plm_guard import own_defaults, without
+
 COPYING = "pan_plm_new_version"
+# Written by our methods only.
+OWN = {"pan_version", "pan_previous_bom_id", "pan_change_id"}
 
 
 class MrpBom(models.Model):
@@ -31,16 +35,6 @@ class MrpBom(models.Model):
     pan_change_ids = fields.One2many(
         "pan.plm.change", "bom_id", "Engineering Changes", copy=False
     )
-    pan_change_count = fields.Integer(
-        "Open Changes", compute="_compute_pan_change_count"
-    )
-
-    @api.depends("pan_change_ids.state")
-    def _compute_pan_change_count(self):
-        for bom in self:
-            bom.pan_change_count = len(
-                bom.pan_change_ids.filtered(lambda c: c.state not in ("done", "cancel"))
-            )
 
     @api.depends("pan_version")
     def _compute_display_name(self):
@@ -81,10 +75,19 @@ class MrpBom(models.Model):
             )
         )
 
-    def write(self, vals):
-        own = {"pan_version", "pan_previous_bom_id", "pan_change_id"}
+    @api.model
+    def default_get(self, fields):
+        return own_defaults(self, super().default_get(fields), OWN)
+
+    @api.model_create_multi
+    def create(self, vals_list):
         if not self.env.su:
-            if own & vals.keys():
+            vals_list = [without(vals, OWN) for vals in vals_list]
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            if OWN & vals.keys():
                 raise UserError(
                     self.env._("Versions are only made by engineering changes.")
                 )
@@ -112,35 +115,55 @@ class MrpBom(models.Model):
         if changes.approval_ids.filtered("answer"):
             changes._ask_approvers()
 
-    def action_pan_changes(self):
-        self.ensure_one()
-        action = self.env["ir.actions.act_window"]._for_xml_id("pan_plm.action_change")
-        return dict(
-            action,
-            domain=["|", ("bom_id", "=", self.id), ("new_bom_id", "=", self.id)],
-            context={
-                "default_bom_id": self.id,
-                "default_product_tmpl_id": self.product_tmpl_id.id,
-            },
-        )
 
-
-class PanPlmPart(models.AbstractModel):
+class PanPlmOrigin(models.AbstractModel):
     """What a new version copies: it knows what it is a copy of, so that a change is a change, and not one removed and
-    one added."""
+    one added. Only a change says so: with another origin a part would hide what it does from who approves."""
 
-    _name = "pan.plm.part"
-    _description = "Part of a version"
+    _name = "pan.plm.origin"
+    _description = "Copy in a version"
 
     # Not a many2one: it has to stay when the original is deleted.
     pan_origin_ref = fields.Integer("Copied from", copy=False, readonly=True)
 
+    @api.model
+    def _origin_fields(self):
+        return ["pan_origin_ref"]
+
     def copy_data(self, default=None):
         result = super().copy_data(default)
-        if self.env.context.get(COPYING):
+        if self.env.su and self.env.context.get(COPYING):
             for record, vals in zip(self, result, strict=True):
                 vals["pan_origin_ref"] = record.id
         return result
+
+    @api.model
+    def default_get(self, fields):
+        own = set(self._origin_fields())
+        return own_defaults(self, super().default_get(fields), own)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            # Two parts that say they are the same one are one in what changed.
+            own = set(self._origin_fields())
+            vals_list = [without(vals, own) for vals in vals_list]
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and set(self._origin_fields()) & vals.keys():
+            raise UserError(
+                self.env._("Versions are only made by engineering changes.")
+            )
+        return super().write(vals)
+
+
+class PanPlmPart(models.AbstractModel):
+    """A part of a bill of materials."""
+
+    _name = "pan.plm.part"
+    _inherit = "pan.plm.origin"
+    _description = "Part of a version"
 
     def _pan_bom(self):
         return self.bom_id

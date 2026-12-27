@@ -22,25 +22,40 @@ class StockMoveLine(models.Model):
         "stock.package", "Planned Package", readonly=True, copy=False
     )
 
+    pan_split_from_id = fields.Many2one(
+        "stock.move.line",
+        "Split From",
+        readonly=True,
+        copy=False,
+        index="btree_not_null",
+        ondelete="set null",
+        help="The line this part was taken from. What was checked on that line was checked on this one.",
+    )
+
     def _pan_split_off(self, quantity):
         """A new line for this quantity, in the unit of the product, that this line has less."""
         self.ensure_one()
         unit = self.product_id.uom_id
-        rest = {"quantity": unit.round(self.quantity_product_uom - quantity)}
-        if self.product_uom_id != unit:
-            # A part of a dozen is no round number of dozens.
-            rest["product_uom_id"] = unit.id
         picked = self.picked
         # First less here, so that what is reserved is free for the new line.
-        self.write(rest)
+        self._pan_keep(self.quantity_product_uom - quantity)
         return self.copy(
             {
                 "move_id": self.move_id.id,
                 "quantity": quantity,
                 "product_uom_id": unit.id,
                 "picked": picked,
+                "pan_split_from_id": (self.pan_split_from_id or self).id,
             }
         )
+
+    def _pan_keep(self, quantity):
+        """Only this many of it, in the unit of the product: a part of a dozen is no round number of dozens."""
+        unit = self.product_id.uom_id
+        rest = {"quantity": unit.round(quantity)}
+        if self.product_uom_id != unit:
+            rest["product_uom_id"] = unit.id
+        self.write(rest)
 
     def _pan_fail(self, check):
         for line in self:
@@ -86,6 +101,16 @@ class StockMoveLine(models.Model):
 class StockMove(models.Model):
     _inherit = "stock.move"
 
+    def _pan_count_in_pieces(self):
+        """The same, in the unit of the product, before a part of it is processed."""
+        for move in self:
+            unit = move.product_id.uom_id
+            if move.product_uom != unit:
+                wanted = move.product_uom._compute_quantity(move.product_uom_qty, unit)
+                move.with_context(do_not_unreserve=True).write(
+                    {"product_uom": unit.id, "product_uom_qty": wanted}
+                )
+
     def _pan_split_failed(self):
         """What failed gets a move of its own right before it is done. What follows on a move (the next transfer,
         what was delivered, what was ordered) looks at where the move goes, not at its lines."""
@@ -113,19 +138,21 @@ class StockMove(models.Model):
             and unit.compare(quantity, wanted) >= 0
         ):
             return self._pan_redirect(location, lines)
-        new = self.create(
-            self.copy_data(self._pan_failed_move_values(location, quantity))
-        )
+        left = {} if owed else {"product_uom_qty": max(wanted - quantity, 0)}
+        if self.product_uom != unit:
+            # A part of a dozen is no round number of dozens: what is left of it is counted in pieces from here on.
+            left = {"product_uom": unit.id, "product_uom_qty": wanted, **left}
+        if left:
+            digits = self.env["decimal.precision"].precision_get("Product Unit")
+            left["product_uom_qty"] = round(left["product_uom_qty"], digits)
+            self.with_context(do_not_unreserve=True).write(left)
+        vals = self._pan_failed_move_values(location, quantity)
+        if owed and "to_refund" in self._fields:
+            # A field of stock_account. It never left, so it is no return: that would be taken off what was ordered.
+            vals["to_refund"] = False
+        new = self.create(self.copy_data(vals))
         lines.write({"move_id": new.id})
         new.write({"state": "assigned", "picked": True})
-        if not owed:
-            left = unit._compute_quantity(
-                max(wanted - quantity, 0), self.product_uom, round=False
-            )
-            digits = self.env["decimal.precision"].precision_get("Product Unit")
-            self.with_context(do_not_unreserve=True).product_uom_qty = round(
-                left, digits
-            )
         self._recompute_state()
         if not self.move_line_ids:
             self.picked = False
@@ -151,6 +178,15 @@ class StockMove(models.Model):
         lines.location_dest_id = location
         return self.browse()
 
+    def _pan_went_nowhere(self):
+        """What failed while it was in stock already: it is only on another shelf, so there is nothing to return."""
+        lines = self.move_line_ids
+        return (
+            bool(lines)
+            and all(line.pan_failed_check_id for line in lines)
+            and self.location_id.usage == "internal"
+        )
+
     def _skip_push(self):
         """What failed stays where it is put, also below a location that sends everything on."""
         lines = self.move_line_ids
@@ -162,6 +198,16 @@ class StockMove(models.Model):
         """Whether somebody still waits for what failed: it stays on the demand, and so on the backorder. What came in
         or was made is there, and only goes to another place."""
         stays = ("internal", "transit")
-        if self.location_dest_id.usage not in stays:
+        dest = self.location_dest_id
+        if dest.usage not in stays or dest._is_outgoing():
             return True
-        return self.location_id.usage in stays and bool(self.move_dest_ids)
+        if self.location_id.usage not in stays:
+            return False
+        if self.sudo().move_dest_ids.filtered(
+            lambda m: m.state not in ("done", "cancel")
+        ):
+            return True
+        # The transfer after a pick or a pack is only made when this one is done. Until then the final location says
+        # that a customer or another warehouse waits.
+        final = self.location_final_id or dest
+        return final.usage not in ("internal", self.location_id.usage)

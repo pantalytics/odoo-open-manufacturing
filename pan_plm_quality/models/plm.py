@@ -28,6 +28,11 @@ STEP = (
     "frequency_count",
     "frequency_unit",
     "sample_percentage",
+    "picking_type_ids",
+    "team_id",
+    "user_id",
+    "reason",
+    "operation_id",
 )
 
 
@@ -87,9 +92,13 @@ class PanPlmSnapshot(models.AbstractModel):
             before = (known or {}).get("step", {})
             bom = bom.with_context(active_test=False, lang=None)
             points = self._records(bom, "operation_ids").pan_point_ids
+            keys = self._keys(points.filtered("active"), before)
+            operations = self._keys(
+                self._records(bom, "operation_ids"),
+                (known or {}).get("operation", {}),
+            )
             result["step"] = {
-                self._key(point, before): self._one(point, STEP, {})
-                for point in points.filtered("active")
+                key: self._one(point, STEP, operations) for point, key in keys.items()
             }
         return result
 
@@ -130,15 +139,47 @@ class PanPlmChange(models.Model):
 
     def _parts(self, bom, kind):
         parts = super()._parts(bom, kind)
-        return parts.pan_point_ids if kind == "step" else parts
+        # Those of an archived operation are in no version.
+        return parts.filtered("active").pan_point_ids if kind == "step" else parts
 
-    def _take_theirs(self, there, here, theirs):
-        """A worksheet comes with its name."""
-        super()._take_theirs(there, here, theirs)
-        for kind, key, field in theirs:
-            part, mine = there.get((kind, key)), here.get((kind, key))
-            if field == "worksheet_document" and part and mine:
-                mine.worksheet_document_name = part.worksheet_document_name
+    def _bring_up_to_date(self, theirs=()):
+        """What a step asks belongs to its type: a Worksheet without questions is none."""
+        types = {(kind, key) for kind, key, name in theirs if name == "test_type"}
+        more = {
+            (row["kind"], key, "questions")
+            for key, row, _mine in (self.sudo()._undone() if types else ())
+            if row["field_name"] == "questions" and (row["kind"], key) in types
+        }
+        return super()._bring_up_to_date({*theirs, *more})
+
+    def _values_of(self, there, names):
+        """A worksheet comes with its name, questions with their template."""
+        if there._name != "pan.quality.point":
+            return super()._values_of(there, names)
+        names = ["template_id" if name == "questions" else name for name in names]
+        if "worksheet_document" in names:
+            names.append("worksheet_document_name")
+        return super()._values_of(there, names)
+
+    def _has_no_place(self, there, name):
+        """A step without its operation would be a control point for every order."""
+        if there._name == "pan.quality.point" and name == "operation_id":
+            return not self._mapped(there, name)
+        return super()._has_no_place(there, name)
+
+    def _copy_part(self, there):
+        """With an operation that was taken over its steps came along. Not one that is here already, in another operation:
+        whether that one moves is a choice of its own."""
+        if there._name == "mrp.routing.workcenter":
+            here = self.new_bom_id.operation_ids.pan_point_ids.mapped("pan_origin_ref")
+            copy = super()._copy_part(there)
+            copy.pan_point_ids.filtered(lambda p: p.pan_origin_ref in here).unlink()
+            return copy
+        if there._name != "pan.quality.point":
+            return super()._copy_part(there)
+        operation = self._mapped(there, "operation_id")
+        came = operation.pan_point_ids.filtered(lambda p: p.pan_origin_ref == there.id)
+        return came[:1] or (super()._copy_part(there) if operation else None)
 
     def _match_parts(self, current, documents, known):
         result = super()._match_parts(current, documents, known)

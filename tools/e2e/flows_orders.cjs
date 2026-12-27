@@ -17,6 +17,7 @@ module.exports = async ({f, shot}) => {
     // The tablet opens where it was.
     const home = async () => {
         await u.go("odoo/shop-floor");
+        await page.waitForSelector(".o_pan_floor button[aria-label=Back], button[name=all_orders]");
         while (await page.locator(".o_pan_floor button[aria-label=Back]").count()) {
             await page.click(".o_pan_floor button[aria-label=Back]");
             await u.settle();

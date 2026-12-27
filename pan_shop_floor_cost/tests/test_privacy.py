@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import json
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from .common import LabourCommon
@@ -123,3 +123,47 @@ class TestPrivacy(LabourCommon):
         order.qty_producing = 5
         order.button_mark_done()
         self.assertAlmostEqual(self.order.move_finished_ids.value, 100)
+
+    def test_operator_of_another_company(self):
+        """Booking time for somebody they cannot see would show in the cost of the product what that person costs."""
+        other = self.env["res.company"].create({"name": "Other"})
+        self.env.user.company_ids |= other
+        dan = self.env["hr.employee"].create(
+            {"name": "Dan", "company_id": other.id, "hourly_cost": 77}
+        )
+        time = self._time(self.saw.with_user(self.operator), self.ann, 2, 3)
+        with self.assertRaises(ValidationError) as refused:
+            time.with_user(self.operator).pan_employee_id = dan
+        self.assertIn("Choose an operator of", str(refused.exception))
+        before = self.saw.time_ids
+        self.assertIn(time, before)
+        Time = self.env["mrp.workcenter.productivity"].with_user(self.operator)
+        with self.assertRaises(ValidationError) as refused:
+            Time.create(
+                {
+                    "workorder_id": self.saw.id,
+                    "workcenter_id": self.saw_center.id,
+                    "pan_employee_id": dan.id,
+                    "date_start": self.begin,
+                    "loss_id": self.env.ref("mrp.block_reason7").id,
+                }
+            )
+        self.assertNotIn("Dan", str(refused.exception))
+        self.assertEqual(self.saw.time_ids, before)
+        self.assertEqual(time.pan_employee_id, self.ann)
+        # Who has both companies may let Dan help out.
+        self.operator.company_ids |= other
+        time.with_user(self.operator).pan_employee_id = dan
+        self.assertEqual(time.pan_employee_id, dan)
+
+    def test_finish_for_another_company(self):
+        """Somebody of a sister company ran past the expected time: who has only this company finishes it."""
+        other = self.env["res.company"].create({"name": "Other"})
+        dan = self.env["hr.employee"].create({"name": "Dan", "company_id": other.id})
+        self.saw.duration_expected = 120
+        self._time(self.saw, dan, 2, 0, date_end=False)
+        self.saw.with_user(self.operator).button_finish()
+        self.assertEqual(self.saw.state, "done")
+        his = self.saw.time_ids.filtered(lambda time: time.pan_employee_id == dan)
+        self.assertGreater(len(his), 1, "Odoo splits what is over the expected time.")
+        self.assertTrue(all(his.mapped("date_end")))

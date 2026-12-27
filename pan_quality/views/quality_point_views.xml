@@ -58,32 +58,32 @@
                         </group>
                         <group name="what">
                             <field name="test_type" />
+                            <field name="template_id" invisible="test_type != 'worksheet'" required="test_type == 'worksheet'" />
                             <label for="norm" invisible="test_type != 'measure'" />
-                            <div class="o_row" invisible="test_type != 'measure'">
-                                <field name="norm" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
-                                <field name="norm_unit" class="oe_inline ms-1" />
+                            <div class="o_row o_pan_numbers" invisible="test_type != 'measure'">
+                                <field name="norm" widget="pan_measure" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm_unit" class="ms-1 o_pan_unit" />
                             </div>
                             <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure'" />
-                            <div class="o_row" invisible="test_type != 'measure'">
-                                <field name="tolerance_min" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            <div class="o_row o_pan_numbers" invisible="test_type != 'measure'">
+                                <field name="tolerance_min" widget="pan_measure" options="{'hide_trailing_zeros': True}" />
                                 <span class="mx-1">to</span>
-                                <field name="tolerance_max" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="tolerance_max" widget="pan_measure" options="{'hide_trailing_zeros': True}" />
                             </div>
                             <field name="test_report_type" invisible="test_type != 'print_label'" />
                             <field name="must_pass" invisible="test_type in ('instructions', 'print_label')" />
                             <field name="failure_location_ids" widget="many2many_tags" options="{'no_create': True}" groups="stock.group_stock_multi_locations" invisible="test_type in ('instructions', 'print_label')" />
                             <label for="sample_percentage" invisible="frequency == 'nth'" />
                             <div class="o_row" invisible="frequency == 'nth'"><field name="sample_percentage" class="oe_inline" options="{'hide_trailing_zeros': True}" /> %</div>
-                            <field name="team_id" />
+                            <field name="team_id" required="1" />
                             <field name="user_id" />
                             <field name="company_id" groups="base.group_multi_company" />
                         </group>
                     </group>
                     <notebook>
-                        <page string="Questions" name="questions" invisible="test_type != 'worksheet'">
-                            <field name="question_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle" />
+                        <page string="Questions" name="questions" invisible="test_type != 'worksheet' or not template_id">
+                            <field name="question_ids" readonly="1">
+                                <list no_open="1">
                                     <field name="name" />
                                     <field name="answer_type" />
                                     <field name="minimum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />

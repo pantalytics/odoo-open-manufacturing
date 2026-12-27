@@ -29,6 +29,18 @@ msgid "%s was checked again in the meantime."
 msgstr "%s is intussen opnieuw gecontroleerd."
 
 #. module: pan_shop_floor_quality
+#. odoo-python
+#: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
+msgid "Confirm Measure"
+msgstr "Meting bevestigen"
+
+#. module: pan_shop_floor_quality
+#. odoo-python
+#: code:addons/pan_shop_floor_quality/models/shop_floor.py:0
+msgid "Correct Measure"
+msgstr "Meting verbeteren"
+
+#. module: pan_shop_floor_quality
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_mrp_production__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__display_name

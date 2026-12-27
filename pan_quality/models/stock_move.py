@@ -56,12 +56,19 @@ class StockMoveLine(models.Model):
     def write(self, vals):
         """Another product, lot or more of it on a transfer that is done: goods that nobody looked at."""
         late = self.browse()
-        if {"product_id", "lot_id", "lot_name", "quantity"} & vals.keys():
+        if {
+            "product_id",
+            "lot_id",
+            "lot_name",
+            "quantity",
+            "product_uom_id",
+        } & vals.keys():
             late = self.filtered(lambda line: line.state == "done" and line.picking_id)
         before = {
             line.id: (line.product_id, line._pan_lot_name(), line.quantity > 0)
             for line in late
         }
+        amounts = {line.id: line.quantity_product_uom for line in late}
         res = super().write(vals)
         late.filtered(
             lambda line: (
@@ -69,7 +76,21 @@ class StockMoveLine(models.Model):
                 and before[line.id] != (line.product_id, line._pan_lot_name(), True)
             )
         )._pan_refuse_unchecked()
+        late.filtered(
+            lambda line: (
+                line.product_id.uom_id.compare(
+                    line.quantity_product_uom, amounts[line.id]
+                )
+                > 0
+            )
+        )._pan_refuse_failed()
         return res
+
+    def _pan_refuse_failed(self):
+        """More of what failed, on a transfer that is done."""
+        for picking, lines in self.sudo().grouped("picking_id").items():
+            moved = picking.move_line_ids.filtered(lambda line: line.state == "done")
+            picking._pan_refuse(picking._pan_checks_on(lines, moved))
 
     def _pan_refuse_unchecked(self):
         """A line added to a transfer that is done moves the goods at once: only what was checked."""
@@ -78,6 +99,7 @@ class StockMoveLine(models.Model):
                 line.picking_id and line.state == "done" and not line.move_id.scrap_id
             )
         )
+        late._pan_refuse_failed()
         for picking in late.picking_id:
             lines = late.filtered(
                 lambda line, picking=picking: line.picking_id == picking

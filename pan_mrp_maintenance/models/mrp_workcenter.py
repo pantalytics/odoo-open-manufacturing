@@ -2,7 +2,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import timedelta
 
+from pytz import timezone
+
 from odoo import api, fields, models
+from odoo.tools import SQL
+from odoo.tools.date_utils import localized
 
 
 class MrpWorkcenter(models.Model):
@@ -70,6 +74,70 @@ class MrpWorkcenter(models.Model):
             center.pan_next_failure = center.pan_mtbf and latest + timedelta(
                 days=center.pan_mtbf
             )
+
+    def _pan_lock(self):
+        """Written and not only locked: of two at once the second one starts again, and sees what the first one did."""
+        self.env.cr.execute(
+            SQL(
+                "UPDATE mrp_workcenter SET write_date = write_date WHERE id = %s",
+                self.id,
+            ),
+            log_exceptions=False,
+        )
+
+    def _get_work_days_data_batch(
+        self,
+        from_datetime,
+        to_datetime,
+        compute_leaves=True,
+        calendar=None,
+        domain=None,
+    ):
+        if domain is None and self.env.context.get("pan_breakdowns_count"):
+            breakdowns = (
+                self.env["maintenance.request"]
+                .sudo()
+                .search(
+                    [
+                        ("pan_workcenter_id", "in", self.ids),
+                        ("maintenance_type", "=", "corrective"),
+                        ("pan_leave_id.date_from", "<", to_datetime),
+                        ("pan_leave_id.date_to", ">", from_datetime),
+                    ]
+                )
+            )
+            domain = [
+                ("time_type", "=", "leave"),
+                ("id", "not in", breakdowns.pan_leave_id.ids),
+            ]
+            return {
+                center.id: center._pan_work_days(from_datetime, to_datetime, domain)
+                for center in self
+            }
+        return super()._get_work_days_data_batch(
+            from_datetime, to_datetime, compute_leaves, calendar, domain
+        )
+
+    def _pan_work_days(self, start, end, domain):
+        """In the time zone of the working hours, as Odoo plans. The resource has one too, and it can be another."""
+        calendar, resource = self.resource_calendar_id, self.resource_id
+        intervals = calendar._work_intervals_batch(
+            localized(start),
+            localized(end),
+            resource,
+            domain,
+            tz=timezone(calendar.tz),
+        )
+        return calendar._get_attendance_intervals_days_data(intervals[resource.id])
+
+    @api.model
+    def action_pan_workcenters(self):
+        """From the Maintenance app: the work centers of Manufacturing, or what a mechanic may see of them."""
+        return self.env["ir.actions.act_window"]._for_xml_id(
+            "mrp.mrp_workcenter_action"
+            if self.env.user.has_group("mrp.group_mrp_user")
+            else "pan_mrp_maintenance.action_workcenter_mechanic"
+        )
 
     def action_pan_maintenance(self):
         self.ensure_one()

@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
+    <record id="view_stage_list" model="ir.ui.view">
+        <field name="name">maintenance.stage.list.confirmed</field>
+        <field name="model">maintenance.stage</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_stage_view_tree" />
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="pan_confirmed" />
+            </field>
+        </field>
+    </record>
     <record id="view_request_form" model="ir.ui.view">
         <field name="name">maintenance.request.form.workcenter</field>
         <field name="model">maintenance.request</field>

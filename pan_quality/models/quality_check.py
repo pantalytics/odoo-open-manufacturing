@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_round, is_html_empty
 
 from .quality_point import TEST_TYPES
@@ -56,6 +56,7 @@ class PanQualityCheck(models.Model):
     tolerance_min = fields.Float("Minimum", digits=(16, 6))
     tolerance_max = fields.Float("Maximum", digits=(16, 6))
     must_pass = fields.Boolean(default=True)
+    has_limits = fields.Boolean(compute="_compute_has_limits")
     note = fields.Html("Instructions", compute="_compute_note")
     failure_message = fields.Html(related="point_id.failure_message")
     sample = fields.Char("To Test", compute="_compute_sample")
@@ -105,6 +106,13 @@ class PanQualityCheck(models.Model):
     def _compute_display_name(self):
         for check in self:
             check.display_name = " ".join(filter(None, [check.name, check.title]))
+
+    @api.depends("tolerance_min", "tolerance_max")
+    def _compute_has_limits(self):
+        for check in self:
+            check.has_limits = self._is_limited(
+                check.tolerance_min, check.tolerance_max
+            )
 
     @api.depends("point_id.note")
     def _compute_note(self):
@@ -162,7 +170,7 @@ class PanQualityCheck(models.Model):
     def _limits_text(self):
         """10 to 10.2 mm"""
         self.ensure_one()
-        if self.test_type != "measure":
+        if self.test_type != "measure" or not self.has_limits:
             return False
         return self.env._(
             "%(low)s to %(high)s %(unit)s",
@@ -246,8 +254,28 @@ class PanQualityCheck(models.Model):
             if name in self._fields and not self._fields[name].copy
         } - {"name", "is_manual"}
 
+    def _take_defaults(self, vals_list):
+        """`default_...` in the context goes past the values that `create` looks at. For who makes a check by hand they
+        count as values, but never as a result; for the server itself they are not there: it says all it means."""
+        given = {
+            key.removeprefix("default_"): value
+            for key, value in self.env.context.items()
+            if key.startswith("default_")
+        }
+        if not self.env.su:
+            hidden = self._result_fields() | {"name", "is_manual"}
+            own = {k: v for k, v in given.items() if k in self._fields.keys() - hidden}
+            vals_list = [{**own, **vals} for vals in vals_list]
+        context = {
+            key: value
+            for key, value in self.env.context.items()
+            if not key.startswith("default_")
+        }
+        return self.with_context(context), vals_list
+
     @api.model_create_multi
     def create(self, vals_list):
+        self, vals_list = self._take_defaults(vals_list)
         for vals in vals_list:
             if not self.env.su:
                 # Made by hand: a question, never an answer.
@@ -265,6 +293,11 @@ class PanQualityCheck(models.Model):
                     # What is asked is what the control point says, not who makes the check.
                     vals.update(point._check_values())
                 vals.setdefault("company_id", point.company_id.id)
+                # These are read at the control point.
+                vals.pop("note", None)
+                vals.pop("own_note", None)
+            else:
+                vals.update(self._by_hand_values(vals))
             if vals.get("name", "/") == "/":
                 vals["name"] = (
                     self.env["ir.sequence"].sudo().next_by_code("pan.quality.check")
@@ -272,12 +305,28 @@ class PanQualityCheck(models.Model):
                 )
         return super().create(vals_list)
 
+    @api.model
+    def _by_hand_values(self, vals):
+        """What follows from the values of a check without a control point."""
+        return {}
+
     def write(self, vals):
         if not self.env.su and self._protected_fields() & vals.keys():
             raise UserError(
                 self.env._("A check is only answered and changed with its buttons.")
             )
         return super().write(vals)
+
+    @api.constrains("test_type", "tolerance_min", "tolerance_max")
+    def _check_tolerance(self):
+        for check in self:
+            if (
+                check.test_type == "measure"
+                and check.tolerance_min > check.tolerance_max
+            ):
+                raise ValidationError(
+                    self.env._("%s: the minimum is above the maximum.", check.title)
+                )
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_by_hand_made(self):
@@ -301,8 +350,10 @@ class PanQualityCheck(models.Model):
             lines = lines.filtered(lambda line: line.product_id == self.product_id)
         if self.lot_name:
             return lines.filtered(lambda line: line._pan_lot_name() == self.lot_name)
-        if self.point_id.measure_on == "line":
-            return lines & self.move_line_id
+        if self._is_of_one_line():
+            return lines.filtered(
+                lambda line: self.move_line_id in line | line.pan_split_from_id
+            )
         return lines
 
     def _document_lines(self):
@@ -375,6 +426,17 @@ class PanQualityCheck(models.Model):
             "type": "ir.actions.act_window",
             "name": self.env._("Accept"),
             "res_model": "pan.quality.accept.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_check_id": self.id},
+        }
+
+    def action_open_reject(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Reject Picture"),
+            "res_model": "pan.quality.reject.wizard",
             "view_mode": "form",
             "target": "new",
             "context": {"default_check_id": self.id},

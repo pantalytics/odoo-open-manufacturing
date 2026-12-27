@@ -169,3 +169,76 @@ class TestApproval(PlmCommon):
     def test_nobody_approves(self):
         self.role.unlink()
         self.assertTrue(self._change().no_approvers)
+
+    def _other_type(self):
+        """With the same first stage, and none of the others."""
+        other = self.env["pan.plm.type"].create({"name": "Small"})
+        self.new.type_ids += other
+        return other
+
+    def test_another_type(self):
+        """The approvers of the type it was are asked nothing."""
+        first = self._role(self.new, self.approver, name="First")
+        change = self._change(start=False)
+        self.assertEqual(change.approval_ids.role_id, first)
+        other = self.env["pan.plm.type"].create({"name": "Small"})
+        self.env["pan.plm.stage"].create(
+            {"name": "Small", "sequence": -200, "type_ids": other.ids}
+        )
+        change.type_id = other
+        change.action_start()
+        self.assertFalse(change.approval_ids)
+        self.assertFalse(change.activity_ids)
+        self.assertFalse(change.waits_for_approval)
+
+    def test_another_type_with_the_same_stage(self):
+        other = self._other_type()
+        self._role(self.new, self.approver, name="First")
+        small = self.env["pan.plm.stage"].create(
+            {"name": "Before", "sequence": -200, "type_ids": other.ids}
+        )
+        role = self._role(small, self.approver, name="Before")
+        change = self._change(start=False)
+        change.type_id = other
+        self.assertEqual(change.stage_id, self.new)
+        self.assertEqual(change.approval_ids.role_id, (role | self.new.role_ids))
+
+    def test_back_to_an_earlier_stage(self):
+        """Who approves a stage it is not in any more waits until it is there again."""
+        change = self._change()
+        change.stage_id = self.review
+        self.assertEqual(change.activity_ids.user_id, self.approver)
+        change.stage_id = self.new
+        self.assertFalse(change.activity_ids)
+        self.assertFalse(change.waits_for_approval)
+        change.stage_id = self.review
+        self._answer(change, self.approver)
+        change.stage_id = self.new
+        self._line(change.new_bom_id, self.wood).product_qty = 6
+        self.assertFalse(change.activity_ids)
+        self.assertEqual(change.approval_ids.state, "outdated", "it stays in the list")
+        change.stage_id = self.review
+        self.assertEqual(change.activity_ids.user_id, self.approver)
+
+    def test_one_answered_and_one_not(self):
+        """Read at once, right after something changed: as the planned action does."""
+        self._role(self.new, self.manager, name="First")
+        self._role(self.new, self.approver, name="Second")
+        change = self._change()
+        self._answer(change, self.approver)
+        self.assertEqual(change.approval_ids.mapped("state"), ["open", "approved"])
+        self._line(change.new_bom_id, self.wood).product_qty = 5
+        self._answer(change, self.approver)
+        self.env.flush_all()
+        approvals = change.sudo().approval_ids
+        # What changed is still to be written: that empties what is known of everything else.
+        change.sudo().state = "scheduled"
+        self.assertEqual(approvals.mapped("state"), ["open", "approved"])
+
+    def test_archived(self):
+        change = self._change()
+        change.stage_id = self.review
+        change.action_archive()
+        self.assertFalse(change.activity_ids)
+        change.action_unarchive()
+        self.assertEqual(change.activity_ids.user_id, self.approver)

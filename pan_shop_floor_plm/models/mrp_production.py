@@ -16,7 +16,7 @@ class MrpProduction(models.Model):
         super()._pan_move_to(bom)
         same = self.env["pan.plm.change"]._same
         for operation, employees in asked:
-            now = same(bom.operation_ids, operation)
+            now = same(self.workorder_ids.operation_id, operation)
             workorder = self.workorder_ids.filtered(
                 lambda w, now=now: now and w.operation_id == now
             )

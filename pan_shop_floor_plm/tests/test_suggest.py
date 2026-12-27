@@ -187,6 +187,49 @@ class TestSuggest(ShopFloorCommon):
             [("Sawing", person), (self.bom.operation_ids[1].name, person.browse())],
         )
 
+    def test_who_was_asked_for_a_kit(self):
+        frame, bolt = self.env["product.product"].create(
+            [{"name": "Frame"}, {"name": "Bolt"}]
+        )
+        self.env["mrp.bom"].create(
+            {
+                "product_tmpl_id": frame.product_tmpl_id.id,
+                "type": "phantom",
+                "bom_line_ids": [(0, 0, {"product_id": bolt.id})],
+                "operation_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "name": "Weld",
+                            "workcenter_id": self.sawing.workcenter_id.id,
+                        },
+                    )
+                ],
+            }
+        )
+        self.bom.bom_line_ids = [(0, 0, {"product_id": frame.id})]
+        order = self._order()
+        person = self.env["hr.employee"].create({"name": "Ann"})
+        weld = order.workorder_ids.filtered(lambda w: w.name == "Weld")
+        weld.pan_assigned_employee_ids = person
+        self._next_version()
+        order.action_pan_new_version()
+        weld = order.workorder_ids.filtered(lambda w: w.name == "Weld")
+        self.assertEqual(weld.pan_assigned_employee_ids, person)
+
+    def _next_version(self):
+        change = self.env["pan.plm.change"].create(
+            {
+                "name": "Next",
+                "product_tmpl_id": self.bom.product_tmpl_id.id,
+                "bom_id": self.bom.id,
+            }
+        )
+        change.action_start()
+        change.stage_id = change._stages().filtered("allow_apply")[:1]
+        change.action_apply()
+
     # -- a step ---------------------------------------------------------------------------------
 
     def test_new_step(self):

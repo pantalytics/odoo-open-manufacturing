@@ -4,7 +4,7 @@ import math
 
 from markupsafe import Markup
 
-from odoo import Command, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_round
 
@@ -13,15 +13,15 @@ QUESTION = ("name", "answer_type", "minimum", "maximum", "unit", "required")
 
 
 class PanQualityQuestion(models.Model):
-    """One line of the worksheet of a control point."""
+    """One line of a worksheet template."""
 
     _name = "pan.quality.question"
     _description = "Worksheet Question"
     _order = "sequence, id"
 
-    point_id = fields.Many2one(
-        "pan.quality.point",
-        "Control Point",
+    template_id = fields.Many2one(
+        "pan.quality.template",
+        "Worksheet Template",
         required=True,
         index=True,
         ondelete="cascade",
@@ -33,7 +33,8 @@ class PanQualityQuestion(models.Model):
     )
     minimum = fields.Float(digits=(16, 6))
     maximum = fields.Float(
-        digits=(16, 6), help="Minimum and maximum both zero: every measure is good."
+        digits=(16, 6),
+        help="Minimum and maximum both zero: no limits, every measure is good.",
     )
     unit = fields.Char("Unit of Measure")
     required = fields.Boolean(default=True)
@@ -49,70 +50,31 @@ class PanQualityQuestion(models.Model):
                     self.env._("%s: the minimum is above the maximum.", question.name)
                 )
 
-    # Who may change the control point may change its questions, also without going through it.
+    # Who may change the template may change its questions, also without going through it.
 
     @api.model_create_multi
     def create(self, vals_list):
         questions = super().create(vals_list)
-        questions.point_id._questions_changed()
+        questions.template_id._check_may_change()
+        questions.template_id._questions_changed()
         return questions
 
     def write(self, vals):
-        points = self.point_id
-        points.check_access("write")
+        templates = self.template_id
+        templates._check_may_change()
         result = super().write(vals)
-        (points | self.point_id)._questions_changed()
+        (self.template_id - templates)._check_may_change()
+        (templates | self.template_id)._questions_changed()
         return result
 
     def unlink(self):
-        points = self.point_id
-        points.check_access("write")
+        templates = self.template_id
+        templates._check_may_change()
         result = super().unlink()
-        points._questions_changed()
+        if not self.env.context.get("pan_template_write"):
+            templates._check_questions()
+        templates._questions_changed()
         return result
-
-
-class PanQualityPoint(models.Model):
-    _inherit = "pan.quality.point"
-
-    question_ids = fields.One2many(
-        "pan.quality.question", "point_id", "Question Lines", copy=True
-    )
-    questions = fields.Json(compute="_compute_questions", inverse="_inverse_questions")
-
-    @api.depends("question_ids.sequence", *(f"question_ids.{n}" for n in QUESTION))
-    def _compute_questions(self):
-        for point in self:
-            point.questions = [
-                {name: question[name] for name in QUESTION}
-                for question in point.question_ids.sorted(
-                    lambda q: (q.sequence, q._origin.id or 0)
-                )
-            ]
-
-    def _inverse_questions(self):
-        for point in self:
-            point.question_ids = [Command.clear()] + [
-                Command.create({**question, "sequence": number})
-                for number, question in enumerate(point.questions or [])
-            ]
-
-    @api.constrains("test_type", "question_ids")
-    def _check_questions(self):
-        for point in self:
-            if point.test_type == "worksheet" and not point.question_ids:
-                raise ValidationError(self.env._("%s: add a question.", point.title))
-
-    @api.model
-    def _check_values_names(self):
-        return [*super()._check_values_names(), "questions"]
-
-    def _questions_changed(self):
-        self.check_access("write")
-        for point in self:
-            checks = point.sudo().check_ids.filtered(lambda c: c.state == "none")
-            if checks:
-                checks.write({"questions": point.questions})
 
 
 class PanQualityCheck(models.Model):
@@ -178,18 +140,31 @@ class PanQualityCheck(models.Model):
             return text or None, "none"
         number = isinstance(value, int | float) and not isinstance(value, bool)
         if kind == "measure" and number and math.isfinite(value):
-            value, low, high = (
-                float_round(one, precision_digits=6)
-                for one in (value, question["minimum"], question["maximum"])
-            )
-            if not low and not high:
+            value = float_round(value, precision_digits=6)
+            low, high = question["minimum"], question["maximum"]
+            if not self._is_limited(low, high):
                 return value, "none"
-            return value, "pass" if low <= value <= high else "fail"
+            return value, "pass" if self._is_inside(value, low, high) else "fail"
         raise UserError(self.env._("%s: this is not an answer.", question["name"]))
+
+    def _outside_limits(self, measure, extra):
+        if self.test_type != "worksheet":
+            return super()._outside_limits(measure, extra)
+        return [
+            f"{question['name']}: {text}"
+            for question, answer in zip(self.questions, extra["answers"], strict=True)
+            if question["answer_type"] == "measure" and answer["value"] is not None
+            for text in self._outside(
+                answer["value"],
+                question["minimum"],
+                question["maximum"],
+                question["unit"],
+            )
+        ]
 
     def _question_limits(self, question):
         low, high = question["minimum"], question["maximum"]
-        if question["answer_type"] != "measure" or (not low and not high):
+        if question["answer_type"] != "measure" or not self._is_limited(low, high):
             return ""
         return self.env._(
             "%(low)s to %(high)s %(unit)s",

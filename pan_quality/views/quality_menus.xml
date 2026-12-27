@@ -14,6 +14,7 @@
         <menuitem id="menu_config" name="Configuration" sequence="30" groups="group_manager">
             <menuitem id="menu_team" action="action_team" sequence="10" />
             <menuitem id="menu_stage" action="action_stage" sequence="20" />
+            <menuitem id="menu_template" action="action_template" sequence="25" />
             <menuitem id="menu_reason" action="action_reason" sequence="30" />
             <menuitem id="menu_tag" action="action_tag" sequence="40" />
         </menuitem>

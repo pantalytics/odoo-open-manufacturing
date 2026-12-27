@@ -122,24 +122,58 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 20. **An approval is for what was seen.** It holds the fingerprint of the new version, its code and its subcontractors too. A later change to that version makes the approval count no more: it
     says so, and who has to approve is asked again. The new version takes the place of the old one between the other bills of materials of the product, so the default stays the default.
 21. A change moves forward one stage after the other when the approvals of each stage are in, also by dragging and over RPC. Approvals are per stage: a role with the people who can give it, required or optional.
+    Asked are those of the stages it got to; what nobody answered goes when the type changes or it moves back.
 22. The current bill of materials changed in the meantime: the change cannot be applied before somebody pressed Up to Date. When applying would undo what a colleague did, that asks per line
     whose to use, or all of one side; what is undone is in the history by name.
-23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible.
+23. Apply at a date: a planned action applies it and checks everything again at that moment. When it cannot, the change comes back with an activity for its responsible;
+    when that is nobody, or somebody who left or has no rights here, for who made it, else the approvers, else the administrators. A scheduled change is not archived before it is cancelled.
 24. A change can also be for the product only, without a bill of materials.
 25. Somebody who is named as approver can approve a change of their own. In a company of five that is often the same person. A setting of the stage, on for a new one.
 26. What this version was copied from is kept per line. Up to Date merges nothing by itself: only what was chosen as the current version's is taken over, and the approvals start again.
 27. An engineer writes only the new version of a change in progress, with its lines, by-products, operations and quality steps. Manufacturing managers keep all their rights.
 28. The version of a bill of materials counts up by itself. The version of the product counts only the changes that are for the product only.
-50. **Design files are a part of a version.** The files of the product for manufacturing are copied into the change at Start. A replaced, added or removed one is in what changed and in the
-    fingerprint, and conflicts like a component. Apply puts them on the product, and first copies the files that were current onto the old version: an order made with it still shows those.
+50. **Design files are a part of a version.** The files of the product for manufacturing, and those of the bill of materials itself (86), are copied into the change at Start. A replaced, added or removed one is in what changed and in the
+    fingerprint, and conflicts like a component. Apply puts those of the product back on it, and first copies the files that were current onto the old version: an order made with it still shows those.
     When a file changed in the meantime the order in which two changes are applied decides nothing, also when they are for different bills of materials of one product.
 51. **A suggestion from the shop floor** becomes a change of nobody yet, in the first stage. All suggestions about one bill of materials go on the same change until somebody moves it on: what an
     engineer looks at does not grow. With Quality a new step is a control point with instructions and a remark is added to the step, in the new version only; without, it is text. The operator
     has no rights on changes: the server checks what the tablet sent and writes it.
 52. Back to an old version is a change with a copy of that version, compared with the current one. It gets the next number, with approvals and conflicts as always.
 53. **Orders never go to a new version by themselves.** It is offered on the change and on the order, for draft and confirmed orders of every older version. Not when a work order was started, something
-    was consumed, scrapped or picked, or a check was answered: the list says which. It is Odoo's own way to follow a bill of materials, and what was reserved is reserved again.
+    was consumed, scrapped or picked, or a check was answered: the list says which. An order that went has what a new order of that version has, with the operation type and locations of the order, and what was
+    reserved is reserved again, the same lots first.
+    Whatever differs from a new order of its old version was done by hand and would be thrown away, so such an order keeps its version: a work order, component or by-product added or removed, another
+    amount, cost share, location, operation or expected duration. Only an expected duration that Odoo takes from tracked time goes along, because it is another one after every order. Also kept: when the
+    new version has another operation type, or needs another amount of what was bought or made for the order. It is checked afterwards too: an order that is not like a new one is put back, with the reason.
 54. A mail to the address of a type makes a change without a product. It can be read and assigned, and starts when an engineer chose the product.
+86. **A file that is attached to a bill of materials is of that one.** Odoo makes it a file of the product, and so of its other bills of materials too. Here Attach Files on the bill of materials keeps it
+    there, on a new version it goes to the change, and on an old version it is refused. A file that is added in a change is of its bill of materials; one for all of them is added on the product, or in a
+    change of the product only. What is no design file: a file or picture that came with a message. It stays with the message. The overview and the component lines of Odoo show the files of the product only.
+    Files that were on a bill of materials before, and not in a message, become its design files.
+87. Attaching to the current bill of materials takes the right to write it, so an engineer does it in a change. The files of a bill of materials or a change are read by who reads those; Odoo
+    shows every employee all documents of products. Of a bill of materials for all companies an engineer sees, compares and changes the files of their own company; those of the others go along as they are.
+88. The Changes button of a bill of materials counts and shows the changes of all its versions, also the cancelled ones: which version was used from when, and who applied it. Of one that was applied at its date
+    that is who planned it.
+89. **Rejected is a state that stays**, on the board, in the list and on the form, in whatever stage, until the change is edited or approved. It stays in My Approvals and All Approvals. An optional approver who rejects
+    stops nothing, so the change does not say Rejected; the overview still has it.
+90. What a part of a version is a copy of is only written by a change. From outside it is left out of what is made and refused when written, and of two parts that say they are the same one the second is shown as added.
+91. What another module of ours adds to an operation and is in its planning or cost counts too: how many employees it takes, and of a quality step its team, responsible, notes and operation types.
+94. The dialog of Up to Date is a table that its user can fill over RPC. What it takes over is worked out again when it is confirmed: other lines than there is something to choose about are refused.
+95. A quality step of an operation that this change took out is not taken over, as without an operation it would be a check on every order. It is named in the history under what is undone, and in what changed.
+96. The files of an old version, and of an applied or scheduled change, stay for everybody, also with the bin in the messages: Odoo deletes there with all rights, so the check is on who asked.
+97. **Our modules are updated together.** Odoo updates what needs a module, not what that needs in its turn, and Quality in engineering changes needs both sides new. Upgrade in Apps takes the other side along.
+    An update of `pan_plm` alone on the command line stops before it changes anything, with the command that works. The script at the end of an update leaves alone what was made or filled in since, so it can
+    follow an update that stopped halfway.
+110. **The operation of a quality step counts**, as that of a component: moving a step to another operation is in what changed, in the approvals and in the conflicts. Taken over, it goes to the same operation of
+    the new version. When this change took that operation out, the step stays where it is and the history names it (95). For an open change the update takes the operation of the current version as where it started:
+    an approval stays, except where a step was moved in the new version already. Nobody who approved saw that, so it is asked again.
+111. In Up to Date an operation goes last, after the steps that moved out of it. What is still in it goes with it, also a step for which This Change was chosen. A step that moved to a new operation comes once.
+112. **What is updated together is looked up all the way** (97): what a module needs, what that needs, and so on, also through one of ours that did not change. What is older in the database than on the disk is in it.
+    Every module of ours that needs Quality or Engineering Changes looks, those of Shop Floor too. Shop Floor itself and its
+    employee cost ask Quality and Engineering Changes when they are installed.
+113. For Use New Version, manual consumption of a component with lots or serial numbers says nothing: the tablet turns it on at every tap, and scanning decides what is consumed. For one without it is still a change by hand (53).
+114. **A request for quotation that was sent, or waits for approval, is ordered** (53): an order that would need another amount of it keeps its version, Components ordered. Of a draft Odoo changes the amount itself, so the order goes.
+115. On a phone Odoo opens the first kanban of a model to choose a record. A model with an overview has a plain kanban for that, with only the name; the overview gets its own by its action and stands behind it.
 
 **Smaller ones, found while building**
 29. The amount asked at Done is what came out of the work orders before it, not what the order was for: 8 sawn is 8 to assemble.
@@ -197,6 +231,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 48. **Who sees it is as in Odoo: officers of Employees.** The cost per hour is on no screen or RPC for others, and for them the cost report of an order is without the people. What is left
     is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
+    So whoever may book time can pick a colleague and see in the cost of the product what that person costs. That stays, also for somebody of a
+    sister company who helps out, but only who has that company themselves can book it.
 
 **What a check can have and do**
 55. A worksheet is a PDF on the control point, read through the check: who may see the check reads that file, and nothing on attachments is opened. The instruction of an operation is an
@@ -206,7 +242,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
 57. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
     because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
-    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
+    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder. For a pick or a pack the final location says so: Odoo makes the
+    next transfer only after it. A move in another unit goes to the unit of the product when a part of it fails, because two pieces are no round number of dozens.
 58. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
 59. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
 60. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
@@ -215,11 +252,12 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     pictures per line and an offline store of their own, and Quality would then need them. Signatures, a picture per question and a layout are not there: one picture and one note per check.
 
 **Production Analysis**
-62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once and nothing can differ. The cost of a
-    subcontractor is in the total too: the overview leaves it out, the value of the product has it in. Of a group the cost of one is all cost divided by all that was made, not the average of
-    the orders.
-63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for officers of Employees (48); for others it is
-    in no total and no cost per unit.
+62. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once. Where the overview and the value of the
+    product differ, it follows the value, in two places. The cost of a subcontractor is in the total, as it was billed: the price of the purchase order for what has no bill. A by-product
+    that was not made takes no part of the cost. Of a group the cost of one is all cost divided by all that was made, not the average of the orders. Landed costs, and a value somebody typed
+    on the move, are in no amount.
+63. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for
+    officers of Employees (48); for others it is in no total and no cost per unit.
 
 **What people cost, planned**
 64. A work center with Employee Cost can have a Cost per Employee, and an operation says how many Employees it takes (1 for a new one). That is what people cost in a bill of materials and
@@ -231,11 +269,75 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 **Maintenance**
 66. A maintenance request is for a work center: chosen, or where its equipment stands at that moment. Moving the equipment later moves no request. The time between failures and to repair are Odoo's
     own sums, over the work center and its equipment together, because either stops the work.
-67. Block Work Center is a choice on the request. Its planned time is then time off of the work center, so everything that plans goes around it: work stops before it and goes on after it, as
-    for the night, or goes to the alternative work center. Time off follows the request: another time or work center, done, cancelled, reopened, deleted, repeated. Work orders that were planned
-    there already are not moved by themselves: the request shows how many there are.
+67. Block Work Center is a choice on the request, and holds in a stage with **Request Confirmed**. Its planned time is then time off of the work center, so everything that plans goes around it: work
+    stops before it and goes on after it, as for the night, or goes to the alternative work center. Time off follows the request: another time, stage or work center, done, cancelled, reopened, deleted,
+    repeated. Confirmed are, in a new installation, the open stages after the first one (In Progress). Where this module was there already every open stage is, so nothing that blocked stops blocking.
 68. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
-    center is for who works with Manufacturing or manages equipment.
+    center is for who works with Manufacturing or manages equipment. Who may not block may also not change the dates, the work center or the repetition of a request that blocks, nor move it to a stage
+    where it starts to block. Finishing or cancelling it is for every technician, also when Odoo then makes the next one, which blocks as this one did. What the module writes down as the superuser (the time off, the downtime, when it was finished) nobody can send with a request: it is left out, whoever sends it and also as a default.
+76. **When a request blocks: who typed the time, when, and is it corrective.** All of it is in `maintenance_time.py`, and there is no other rule:
+
+    | The time | Corrective | Preventive |
+    |---|---|---|
+    | None | Now: it is broken | The first free moment |
+    | Cleared while it blocks | The first free moment | The first free moment |
+    | Begun | Stays | Stays |
+    | Over, typed just now | Stays: it is what happened | Stays: it is what happened |
+    | Over, typed before it blocks, or made by Odoo as the next one | Stays | The first free moment from now |
+    | Still to come | Stays, or the first free moment after it if it is taken | The same |
+
+    Taken is a planned work order, time off, or other maintenance that blocks. The first free moment is found as Odoo finds it for a work order, in the working hours; a time somebody chose outside
+    those is free. A request that moves says why. What is planned in the time of a breakdown stays there and the request shows it: somebody has to move it. **However it moves, it takes the working
+    hours it had when it was typed**, also the next one of a request that repeats: Odoo's own duration counts breaks, nights and weekends, and grows with every move.
+77. **A breakdown is Equipment Failure in the overall equipment effectiveness**: a corrective request that blocks its work center, from its start to when it was finished. Until then its planned end
+    counts. One exception: an end that was over when somebody typed it is the end. The hour that Odoo makes of a date without an end is not typed, unless somebody changes only the end to it. So who
+    finishes a request days too late corrects Scheduled End on it. Community keeps only the day it was closed, so we keep the moment beside it. It is booked in Odoo's own productivity records when it
+    began, within the hour, and never before. Cancelled or deleted it did not happen; reopened and confirmed it counts again. The record is changed on the request only. At an update an end that is
+    over is the end: nobody knows any more when it was typed.
+78. A minute that a work center is down counts once. What somebody blocked by hand stays as it is and the breakdown gets the time around it, also when the block is made, ended or changed later; of two
+    breakdowns at once the first one has the time they share. Downtime is in working hours, as Odoo counts it: the time off of the breakdown itself does not make it zero.
+79. Preventive maintenance is time off, and no downtime. What was finished before this version is not booked afterwards.
+
+### Quality, after comparing with the documentation
+
+80. A measure outside the limits is asked once: Correct Measure or Confirm Measure. The server asks, not the screen: `_answer` raises `OutsideLimits` and writes nothing until it is called
+    with `confirmed`. The dialog and the tablet turn that into a question; another caller gets it as an error, never as a failed check. A worksheet names each question that is outside.
+81. Minimum and maximum both 0 is no limits, on a check as on a question. Nothing can judge such a Measure, so the one who measures says Pass or Fail. In the dialog an empty number and 0 look
+    the same, so there 0 is asked. A control point that was 0 to 0 around a norm of 0 meant exactly 0: the update writes it as -0.000001 to 0.000001.
+82. Questions are on a worksheet template, for as many control points and checks as want them. The update makes one template per company, title and list of questions. A change of a template changes
+    all open checks of it, so only who may change every control point that uses it may change it; anybody else who makes templates makes a copy. An answered check has its own copy of the questions.
+83. Who processes a transfer or order can make a check for it, through one method (`_pan_make_check`) that looks at the document, its products and its lots. They have no right to make checks
+    in another way. A control point on demand makes what it would have made by itself: a check per product or lot. A check by hand is open like any other, and holds the document back.
+    What it is about can end up on a backorder: then it goes along (92).
+84. A picture passes when it is taken, as somebody has to go on. A user of Quality can fail it later, with a reason. When the document is done nothing moves by itself, as the goods can be
+    anywhere by then: the dialog offers an alert.
+85. A dialog is a table too, that anybody who may open it can fill over RPC. Every dialog of Quality inherits `pan.quality.dialog`, that looks whether its user may read each record it names, and
+    its fields read the check as that user.
+92. **What failed, or what nobody looked at yet, is never on another transfer without a check there.** It hangs on the goods, not on a button: a move or line that gets another transfer (a backorder,
+    a split, a wave) takes the open and failed checks of it along, whatever the control point's frequency says there (`quality_along.py`). An open check moves when its goods have left altogether, else
+    there is a new one beside it; a failed check stays where it was, with a new one on the other transfer that names it. A check that passed, was accepted, or does not have to pass is not asked again.
+    A check about a lot is about that lot only, also when it was made by hand; while nothing is reserved the check waits on the transfer for it. An order that is split gives its open and failed checks to
+    each part. The backorder of an order that is closed gets none: what failed is in its failure location, and the backorder makes others (but see 104).
+93. What failed on a delivery or between two locations never left, so Return does not offer it: it is taken from the failure location by hand. What failed on a receipt came in, and can go back to the vendor.
+    The quantity of a done order can be corrected after it is unlocked: what failed stays, the good ones take the difference, and fewer than failed is refused.
+98. A button of a check's dialog answers the check that was on the screen when it was clicked: the browser sends which one, and the server only shows what is there now when that is another. So a double click
+    never answers a check nobody read, without an error. On top the buttons do nothing in the first half second a dialog is there. A caller over RPC that does not say what was shown is answered as before.
+99. **After the last check comes everything that failed and still holds the document back**, also from an earlier time. Process the Rest first asks about other checks of what it would move, and writes nothing
+    before that. A failed check whose goods are on another transfer by now is not there: they have a check of their own there (92).
+100. **Every check to do has a team that is there**, else no card of the overview counts it: that of its control point, else the usual one, the first team of the company, and Quality is made when there is none.
+    A team that is archived, deleted or moves to another company hands its open checks over; the last team cannot. An update fills the empty teams, but not of the control points of a product with an
+    engineering change that is not applied: that would be a difference nobody made, and void approvals (91). Their checks do have a team.
+101. A measure in a worksheet is read as in the measure field of a check: a point and a comma are both the decimal sign, and there is no sign for thousands.
+102. An update of `pan_quality` or `pan_quality_mrp` alone stops before it changes anything, with the command that works, and Upgrade in Apps takes the rest along, as in 97. The few lines are in `pan_quality` too,
+    as it does not need `pan_plm`.
+103. **A team of one company looks after nothing of another.** When a shared team gets a company, the control points, checks and alerts other companies have at it go to the usual team there, results too: the team
+    is no part of a result, and Odoo refuses what is of two companies. A control point in an engineering change that is not applied keeps it (100), and its new checks get the usual team.
+104. **An order that is split sends elsewhere per part.** The goods go back to where they were planned, the order is split, and what was said is worked out again: 8 of 10 failed and 5 are left here, then all 5 go
+    to the failure location, and the other part has a check where somebody says which 3. The first check keeps saying 8, as that is what was seen. When an order closes with a backorder and more failed than it
+    made, or all of it failed, the backorder has a check too. A lot is not known yet on a new part, so its check is about the product.
+105. **Orders that are merged give their open and failed checks to the new one**, as in 92: an open check moves, a failed one stays with the cancelled order and names the new one. Every one goes, also when two
+    orders had the same question by hand. Transfers cannot be merged in Community; merging batches leaves every transfer as it is.
+106. When fewer are good than are on a line in dozens, line and move are counted in pieces from there on, as in 57: 5 good ones go and 19 are on the backorder.
 
 ## Not built
 
@@ -249,11 +351,12 @@ What a user of Enterprise can run into. The number is the decision above.
 |---|---|---|
 | A change on a kit with open sales orders | Refused, said at Start (35) | Deliver and invoice those first, or make a new product |
 | Scrapping more than there is, on the tablet | Refused (37) | Count it in Inventory first, then scrap it |
-| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (55) | The calendar of Maintenance shows both |
+| Two maintenances at one work center at the same time, one of them blocking | Allowed: two mechanics can work side by side (67). When both block, the second gets the first free moment (76) | The calendar of Maintenance shows both |
 | Produce in the office while the work orders are not equally far | As in Community: a warning about the consumption, and the backorder uses the components again (49) | Close Production on the tablet, or put the amount right in the backorder |
 | Splitting a backorder where a work order has nothing left to do | Refused by Odoo, as in Community | Make a backorder at Close Production |
 | Taking back Close Production | Not on the tablet (73) | An unbuild order |
 | Cancelling an order with work that is halfway | As in Community: what is in it is back in stock | Scrap it on the order first |
+| A by-product that was planned and not made | Takes no part of the cost in Production Analysis, as in the value of the product. Odoo's overview of the order still gives it its part (62) | The value on stock is the one to compare with |
 | The cost of people in analytic accounting | Not there (48) | The cost report of the order, and the labour entry |
 | A component with a lot was added on the tablet, then the office changes the quantity to make | The added component is asked in proportion, at the last work order | Put it right on the tablet before Close Production |
 | An order of which every work order was cancelled | No work order can be added on the tablet | Add one in Manufacturing |

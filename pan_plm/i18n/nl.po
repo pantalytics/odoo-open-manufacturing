@@ -59,9 +59,16 @@ msgstr "%s is gearchiveerd."
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "%s is not in progress."
 msgstr "%s is niet in behandeling."
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_change.py:0
+msgid "%s is scheduled. Cancel it first."
+msgstr "%s is gepland. Annuleer deze eerst."
 
 #. module: pan_plm
 #. odoo-python
@@ -260,6 +267,12 @@ msgid "An approver can also approve a change of their own."
 msgstr "Een goedkeurder kan ook een eigen wijziging goedkeuren."
 
 #. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Another operation type"
+msgstr "Andere bewerkingssoort"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__answer
 msgid "Answer"
 msgstr "Antwoord"
@@ -277,8 +290,14 @@ msgstr "Beantwoord op"
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__state__done
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Applied"
 msgstr "Toegepast"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__applied_user_id
+msgid "Applied By"
+msgstr "Toegepast door"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_stage__is_final
@@ -300,6 +319,11 @@ msgstr "Heeft betrekking op"
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_form
 msgid "Apply Changes"
 msgstr "Wijzigingen toepassen"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__approval_state
+msgid "Approval"
+msgstr "Goedkeuring"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__approval_ids
@@ -328,6 +352,8 @@ msgstr "Eigen wijzigingen goedkeuren"
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__is_approved
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__answer__approved
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__approved
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__approval_state__approved
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Approved"
 msgstr "Goedgekeurd"
 
@@ -399,6 +425,12 @@ msgstr "Door"
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change_line__kind__byproduct
 msgid "By-product"
 msgstr "Bijproduct"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_order_parts.py:0
+msgid "By-products changed"
+msgstr "Bijproducten gewijzigd"
 
 #. module: pan_plm
 #: model:ir.model,name:pan_plm.model_mrp_bom_byproduct
@@ -549,6 +581,18 @@ msgstr "Onderdeel"
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/plm_order_parts.py:0
+msgid "Components changed"
+msgstr "Componenten gewijzigd"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_orders.py:0
+msgid "Components ordered"
+msgstr "Componenten besteld"
+
+#. module: pan_plm
+#. odoo-python
 #: code:addons/pan_plm/models/plm_orders.py:0
 msgid "Components picked"
 msgstr "Componenten verzameld"
@@ -574,10 +618,16 @@ msgstr "Bevestigen"
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_routing_workcenter__pan_origin_ref
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_origin__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__pan_origin_ref
 #: model:ir.model.fields,field_description:pan_plm.field_product_document__pan_origin_ref
 msgid "Copied from"
 msgstr "Gekopieerd van"
+
+#. module: pan_plm
+#: model:ir.model,name:pan_plm.model_pan_plm_origin
+msgid "Copy in a version"
+msgstr "Kopie in een versie"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__create_uid
@@ -636,6 +686,7 @@ msgstr "Negeren"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_ir_module_module__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__display_name
@@ -644,6 +695,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__display_name
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_origin__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_role__display_name
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_snapshot__display_name
@@ -665,6 +717,7 @@ msgstr "Document"
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_document_count
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_production__pan_document_count
@@ -767,6 +820,7 @@ msgid "Engineering Changes"
 msgstr "Productwijzigingen"
 
 #. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_change_count
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__pan_change_count
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__pan_change_count
 msgid "Engineering Changes Count"
@@ -794,6 +848,11 @@ msgstr "Veldnaam"
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "File"
 msgstr "Bestand"
+
+#. module: pan_plm
+#: model:ir.model.fields,field_description:pan_plm.field_product_document__pan_of_product
+msgid "File of the Product"
+msgstr "Bestand van het product"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__fingerprint
@@ -854,6 +913,7 @@ msgstr "Hoog"
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_ir_attachment__id
+#: model:ir.model.fields,field_description:pan_plm.field_ir_module_module__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_byproduct__id
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom_line__id
@@ -862,6 +922,7 @@ msgstr "Hoog"
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_approval__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change_line__id
+#: model:ir.model.fields,field_description:pan_plm.field_pan_plm_origin__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_part__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_role__id
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_snapshot__id
@@ -1044,6 +1105,11 @@ msgid "Messages"
 msgstr "Berichten"
 
 #. module: pan_plm
+#: model:ir.model,name:pan_plm.model_ir_module_module
+msgid "Module"
+msgstr "Module"
+
+#. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_change__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Mijn activiteit deadline"
@@ -1178,7 +1244,6 @@ msgid "Open"
 msgstr "Open"
 
 #. module: pan_plm
-#: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_change_count
 #: model:ir.model.fields,field_description:pan_plm.field_pan_plm_type__change_count
 msgid "Open Changes"
 msgstr "Open wijzigingen"
@@ -1277,6 +1342,7 @@ msgstr ""
 
 #. module: pan_plm
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_previous_bom_id
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_history_list
 msgid "Previous Version"
 msgstr "Vorige versie"
 
@@ -1331,6 +1397,8 @@ msgstr "Afwijzen"
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__answer__rejected
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__rejected
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__approval_state__rejected
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_search
 msgid "Rejected"
 msgstr "Afgewezen"
 
@@ -1470,6 +1538,7 @@ msgstr "De productwijziging waar deze versie uit komt."
 
 #. module: pan_plm
 #. odoo-python
+#: code:addons/pan_plm/models/mrp_bom_document.py:0
 #: code:addons/pan_plm/models/plm_document.py:0
 msgid "The files of an old version stay."
 msgstr "De bestanden van een oude versie blijven."
@@ -1527,6 +1596,7 @@ msgstr "Toe te passen"
 
 #. module: pan_plm
 #: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_approval__state__open
+#: model:ir.model.fields.selection,name:pan_plm.selection__pan_plm_change__approval_state__open
 msgid "To Approve"
 msgstr "Goed te keuren"
 
@@ -1608,6 +1678,7 @@ msgstr "Gevalideerd"
 #: model:ir.model.fields,field_description:pan_plm.field_mrp_bom__pan_version
 #: model:ir.model.fields,field_description:pan_plm.field_product_product__pan_version
 #: model:ir.model.fields,field_description:pan_plm.field_product_template__pan_version
+#: model_terms:ir.ui.view,arch_db:pan_plm.view_change_history_list
 #: model_terms:ir.ui.view,arch_db:pan_plm.view_change_list
 msgid "Version"
 msgstr "Versie"
@@ -1656,6 +1727,12 @@ msgid "Where a change goes when it is applied."
 msgstr "Waar een wijziging heen gaat als die is toegepast."
 
 #. module: pan_plm
+#: model:ir.model.fields,help:pan_plm.field_pan_plm_change__applied_user_id
+msgid "Who applied it, or who planned it for its date."
+msgstr ""
+"Wie de wijziging heeft toegepast, of wie haar op de datum heeft gepland."
+
+#. module: pan_plm
 #. odoo-python
 #: code:addons/pan_plm/models/plm_orders.py:0
 msgid "With the subcontractor"
@@ -1676,6 +1753,12 @@ msgstr "Gebruik werkplek"
 #: code:addons/pan_plm/models/plm_orders.py:0
 msgid "Work order started"
 msgstr "Werkorder gestart"
+
+#. module: pan_plm
+#. odoo-python
+#: code:addons/pan_plm/models/plm_order_parts.py:0
+msgid "Work orders changed"
+msgstr "Werkorders gewijzigd"
 
 #. module: pan_plm
 #. odoo-python

@@ -139,25 +139,32 @@ class TestConcurrent(ConcurrentCase):
 
     @mute_logger("odoo.sql_db", "odoo.service.model")
     def test_two_files_at_once(self):
-        """Two bills of materials of one product: both changes add a file, and neither touches a row of the other."""
+        """Two bills of materials of one product: each change has another version of another file of the product, and
+        neither touches a row of the other."""
         with self.transaction() as env:
             bom = env["mrp.bom"].browse(self.bom)
+            env["product.document"].create(
+                [
+                    {
+                        "name": name,
+                        "raw": b"x",
+                        "res_model": "product.template",
+                        "res_id": bom.product_tmpl_id.id,
+                        "attached_on_mrp": "bom",
+                    }
+                    for name in ("a", "b")
+                ]
+            )
             other = bom.copy()
             changes = env["pan.plm.change"].browse(self.changes)
-            changes[1].action_cancel()
-            change = changes[1].copy({"bom_id": other.id, "stage_id": self.stage})
-            change.action_start()
-            pair = (changes[0] | change).ids
-            for one in pair:
-                env["product.document"].create(
-                    {
-                        "name": str(one),
-                        "raw": b"x",
-                        "res_model": "pan.plm.change",
-                        "res_id": one,
-                    }
-                )
-            self.changes.append(change.id)
+            changes.action_cancel()
+            pair = []
+            for which, one in enumerate((bom, other)):
+                change = changes[0].copy({"bom_id": one.id, "stage_id": self.stage})
+                change.action_start()
+                change.document_ids[which].raw = b"new"
+                pair.append(change.id)
+            self.changes += pair
             self.boms.append(other.id)
 
         def apply(which):
@@ -166,3 +173,28 @@ class TestConcurrent(ConcurrentCase):
         results = self.together(apply(0), apply(1))
         failed = [r for r in results if isinstance(r, Exception)]
         self.assertEqual([type(r) for r in failed], [UserError], results)
+
+    @mute_logger("odoo.sql_db", "odoo.service.model")
+    def test_file_attached_while_it_is_applied(self):
+        """A file on the current bill of materials does not stay behind with the old version: the change is refused, or
+        the file."""
+
+        def apply(env):
+            env["pan.plm.change"].browse(self.changes[0]).action_apply()
+
+        def attach(env):
+            attachment = env["ir.attachment"].create(
+                {"name": "a", "raw": b"x", "res_model": "mrp.bom", "res_id": self.bom}
+            )
+            attachment._post_add_create()
+
+        results = self.together(apply, attach)
+        failed = [r for r in results if isinstance(r, Exception)]
+        self.assertEqual(len(failed), 1, results)
+        self.assertIsInstance(failed[0], UserError)
+        with self.transaction() as env:
+            old = env["mrp.bom"].browse(self.bom)
+            count = env["product.document"].search_count(
+                [("res_model", "=", "mrp.bom"), ("res_id", "=", self.bom)]
+            )
+            self.assertEqual(count, 1 if old.active else 0)

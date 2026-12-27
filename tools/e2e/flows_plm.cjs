@@ -82,6 +82,31 @@ module.exports = async ({f, shot}) => {
         const text = await page.innerText(".o_field_widget[name=line_ids]");
         return (text.includes("photo.txt") && !text.includes("drawing.txt")) || text;
     });
+    await check("E23", "a file is attached to the bill of materials: it is of that one, and in what changed", async () => {
+        const boss = await open("admin");
+        const attach = async (bom, name) => {
+            await boss.go(`odoo/action-mrp.mrp_bom_form_action/${bom}`);
+            await boss.page.click(".o-mail-Chatter-attachFiles");
+            const chooser = boss.page.waitForEvent("filechooser");
+            await boss.page.click(".o-mail-AttachmentBox button:has-text('Attach files')");
+            await (await chooser).setFiles(file(name, "jig"));
+            await boss.page.waitForSelector(`.o-mail-AttachmentBox >> text=${name}`);
+            await boss.settle(1000);
+            const files = await boss.page.innerText(".o-mail-AttachmentBox");
+            const documents = await boss.page.innerText("button[name=action_pan_documents]");
+            return files.includes(name) && /3/.test(documents) ? "" : `gone: ${files} ${documents}`;
+        };
+        const bom = await s.get("pan.plm.change", id, "new_bom_id");
+        const gone = await attach(bom[0], "jig.txt");
+        await shot(boss.page, "bom-files");
+        const errors = gone || boss.errors.join(" | ");
+        await boss.close();
+        const made = await s.call("product.document", "search_read", [[["name", "=", "jig.txt"], ["pan_change_id", "=", id]], ["attached_on_mrp"]]);
+        await go(e);
+        await page.click(".nav-link[name=changed]");
+        const text = await page.innerText(".o_field_widget[name=line_ids]");
+        return errors || (text.includes("jig.txt") && made.length === 1 && made[0].attached_on_mrp === "bom") || `${text} ${JSON.stringify(made)}`;
+    });
     await check("E03", "not to the next stage without the approval", async () => {
         await toStage("Review");
         await toStage("Ready");
@@ -108,6 +133,25 @@ module.exports = async ({f, shot}) => {
         const errors = a.errors.join(" | ");
         await a.close();
         return errors || text.includes("Approved") || text;
+    });
+    await check("E26", "rejected: on the card, the form and in the overview, and approved after all", async () => {
+        const a = await open(approver.login);
+        await go(a);
+        await a.page.click("button[name=action_reject]");
+        await a.page.waitForSelector(".o_field_widget[name=approval_state] >> text=Rejected");
+        await shot(a.page, "rejected");
+        await a.go("odoo/engineering-overview");
+        const card = `.o_kanban_record:has-text("Improvement ${RUN}")`;
+        const text = await a.page.innerText(card);
+        await a.page.click(`${card} a:has-text("All Approvals")`);
+        await a.page.waitForSelector(".o_kanban_record:has-text('Stronger table') >> text=Rejected");
+        await shot(a.page, "rejected-card");
+        await go(a);
+        await a.page.click("button[name=action_approve]");
+        await a.page.waitForSelector(".o_field_widget[name=approval_state] >> text=Approved");
+        const errors = a.errors.join(" | ");
+        await a.close();
+        return errors || /All Approvals\s*1/.test(text) || text;
     });
     await check("E08", "changed meanwhile: said, looked at, up to date, approved again", async () => {
         await go(e);
@@ -157,6 +201,23 @@ module.exports = async ({f, shot}) => {
         ]);
         const needed = moves.map((move) => move.product_uom_qty).join();
         return (boms[0][0] === now && boms[1][0] === f.tableBom.id && needed === "12") || `${JSON.stringify(boms)} ${needed}`;
+    });
+    await check("E25", "the old and the new version show the history, with who applied it", async () => {
+        const now = (await s.get("pan.plm.change", id, "new_bom_id"))[0];
+        for (const bom of [f.tableBom.id, now]) {
+            await e.go(`odoo/action-mrp.mrp_bom_form_action/${bom}`);
+            const button = await page.innerText("button[name=action_pan_changes]");
+            if (!/1/.test(button)) {
+                return button;
+            }
+            await page.click("button[name=action_pan_changes]");
+            await page.waitForSelector(".o_data_cell[name=applied_user_id]");
+            const row = await page.innerText(".o_data_row");
+            if (!row.includes("Applied") || !(await page.locator(".o_data_cell[name=applied_user_id]").innerText()).includes("Engineer")) {
+                return row;
+            }
+        }
+        await shot(page, "history");
     });
     await check("E16", "an operator suggests a new step and a change of one, without network", async () => {
         const order = await f.order(f.shelf, 2);
@@ -219,6 +280,36 @@ module.exports = async ({f, shot}) => {
         const errors = a.errors.join(" | ");
         await a.close();
         return errors || (count === 1 && /My Approvals\s*1/.test(text)) || `${count} ${text}`;
+    });
+    await check("E48", "on a phone a type, a team and a work center can be chosen", async () => {
+        const u = await open("admin", {on: "phone"});
+        const team = `Inspectors ${RUN}`;
+        await s.create("pan.quality.team", {name: team});
+        const choose = async (action, field, name) => {
+            await u.go(`odoo/action-${action}/new`);
+            const value = u.page.locator(`.o_field_widget[name=${field}] input`).first();
+            await value.click();
+            const list = u.page.locator(".modal .o_kanban_view");
+            // More than a few records: from the list under the field to the dialog.
+            await list.or(u.page.locator(".o_m2o_dropdown_option_search_more")).first().waitFor();
+            if (!(await list.count())) {
+                await u.page.click(".o_m2o_dropdown_option_search_more");
+                await list.waitFor();
+            }
+            await u.settle();
+            await list.locator(`.o_kanban_record:has-text("${name}")`).click();
+            await list.waitFor({state: "detached"});
+            const chosen = await value.inputValue();
+            return chosen === name ? "" : `${action} ${field}: ${chosen}. `;
+        };
+        const wrong =
+            (await choose("pan_plm.action_change", "type_id", `Improvement ${RUN}`)) +
+            (await choose("pan_quality.action_point", "team_id", team)) +
+            (await choose("pan_quality.action_alert", "team_id", team)) +
+            (await choose("pan_quality.action_alert", "workcenter_id", `Saw ${RUN}`));
+        const errors = u.errors.join(" | ");
+        await u.close();
+        return wrong || errors || true;
     });
     await check("E00", "every screen opens, no error in the browser", async () => {
         await e.go("odoo/engineering-changes");

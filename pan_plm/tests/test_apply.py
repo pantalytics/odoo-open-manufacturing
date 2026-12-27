@@ -282,3 +282,70 @@ class TestApply(PlmCommon):
         self._undoes(change).action_theirs()
         with self.assertRaisesRegex(UserError, "approval of"):
             change.action_apply()
+
+    def _scheduled(self, **vals):
+        change = self._ready(
+            effectivity="date",
+            effectivity_date=fields.Datetime.now() + timedelta(days=3),
+            **vals,
+        )
+        change.action_apply()
+        return change
+
+    def _told(self, change):
+        """Whom the planned action tells that it could not be applied."""
+        self._line(self.bom, self.screw).product_qty += 1
+        self._cron(4)
+        self.assertEqual(change.state, "progress")
+        return change.activity_ids.user_id
+
+    def test_who_is_told(self):
+        """Somebody who is there and can do something about it."""
+        admins = self.env.ref("pan_plm.group_manager").all_user_ids
+        change = self._scheduled(user_id=False)
+        self.assertEqual(self._told(change), self.engineer, "who made it")
+        change = self._scheduled()
+        self.engineer.group_ids = self.env.ref("mrp.group_mrp_user")
+        told = self._told(change)
+        self.assertTrue(told)
+        self.assertEqual(told, admins.filtered("active"))
+        self._role(self.ready, self.approver, is_required=False)
+        change = self._scheduled(user=self.approver, user_id=self.operator.id)
+        change.sudo().write({"create_uid": self.operator.id})
+        self.env.cr.execute(
+            "UPDATE pan_plm_change SET create_uid = %s WHERE id = %s",
+            [self.operator.id, change.id],
+        )
+        change.invalidate_recordset()
+        self.assertEqual(self._told(change), self.approver)
+
+    def test_responsible_who_left(self):
+        change = self._scheduled(user=self.approver, user_id=self.engineer.id)
+        self.engineer.active = False
+        self.assertEqual(self._told(change), self.approver)
+
+    def test_archived(self):
+        change = self._change()
+        change.stage_id = self.ready
+        change.action_archive()
+        with self.assertRaisesRegex(UserError, "archived"):
+            change.action_apply()
+        self.assertTrue(self.bom.active)
+        change.action_unarchive()
+        change.action_apply()
+        self.assertEqual(change.state, "done")
+
+    def test_archived_and_scheduled(self):
+        change = self._scheduled()
+        for archive in (change.action_archive, change.sudo().action_archive):
+            with self.assertRaisesRegex(UserError, "Cancel it first"):
+                archive()
+        self.assertTrue(change.active)
+        change.action_cancel()
+        change.action_archive()
+        change.action_reopen()
+        with self.assertRaisesRegex(UserError, "archived"):
+            change.action_apply()
+        change.action_unarchive()
+        change.action_apply()
+        self.assertEqual(change.state, "scheduled")

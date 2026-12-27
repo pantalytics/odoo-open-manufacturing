@@ -73,6 +73,12 @@
         <field name="perm_read" eval="False" />
         <field name="domain_force">[(1, "=", 1)]</field>
     </record>
+    <!-- Every employee reads the documents of products. Those of a bill of materials or a change are for who reads that. -->
+    <record id="rule_document_read" model="ir.rule">
+        <field name="name">Product Documents: of a bill of materials or a change that the user can read</field>
+        <field name="model_id" ref="product.model_product_document" />
+        <field name="domain_force">[("res_model", "not in", [name for name in ("mrp.bom", "pan.plm.change") if not user.env[name].with_user(user.id).has_access("read")])]</field>
+    </record>
     <!-- Who writes documents in Odoo already keeps that. -->
     <record id="rule_document_user" model="ir.rule">
         <field name="name">Product Documents: files of an open change</field>

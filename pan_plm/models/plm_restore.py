@@ -28,7 +28,7 @@ class PanPlmChange(models.Model):
 
     def _documents_to_copy(self):
         if self.source_bom_id:
-            return self.source_bom_id._pan_documents()
+            return self.source_bom_id.with_company(self.company_id)._pan_documents()
         return self._current_documents()
 
     def _match_source(self):
@@ -37,7 +37,7 @@ class PanPlmChange(models.Model):
         source = self.source_bom_id.sudo()
         known = {
             **Snapshot._take(source),
-            "document": self._origins(source._pan_documents()),
+            "document": self._origins(self.sudo()._documents_to_copy()),
         }
         self._match_parts(self.bom_id, self._current_documents(), known)
 

@@ -100,13 +100,16 @@ class PanMrpAnalysis(models.Model):
         ],
         "product.product": ["product_tmpl_id"],
         "product.template": ["categ_id", "uom_id"],
+        "product.value": ["move_id"],
         "res.company": ["currency_id"],
         "stock.location": ["company_id", "usage"],
         "stock.move": [
             "cost_share",
+            "is_in",
             "is_out",
             "location_dest_id",
             "picked",
+            "price_unit",
             "product_id",
             "product_uom",
             "production_id",
@@ -130,6 +133,8 @@ class PanMrpAnalysis(models.Model):
     def _table_query(self):
         """One row per order. As `report.mrp.report_mo_overview` adds it up; the cost of a subcontractor, which that leaves
         out and the value of the product has in it, is in the total here."""
+        # Postgres takes this for so much work that it compiles it first, and that takes seconds: longer than the answer.
+        self.env.cr.execute("SET LOCAL jit = off")
         return SQL(
             """
             SELECT
@@ -174,8 +179,9 @@ class PanMrpAnalysis(models.Model):
             CROSS JOIN LATERAL (%(made)s) made
             CROSS JOIN LATERAL (%(components)s) component
             CROSS JOIN LATERAL (%(operations)s) operation
+            CROSS JOIN LATERAL (%(billed)s) billed
             CROSS JOIN LATERAL (
-                SELECT (COALESCE(mo.extra_cost, 0) * made.quantity)::float AS cost
+                SELECT (COALESCE(mo.extra_cost, 0) * made.quantity + billed.more)::float AS cost
             ) bought
             CROSS JOIN LATERAL (
                 SELECT component.cost + operation.cost + operation.people + bought.cost AS cost
@@ -188,11 +194,13 @@ class PanMrpAnalysis(models.Model):
             made=self._made_sql(),
             components=self._components_sql(),
             operations=self._operations_sql(),
+            billed=self._billed_sql(),
         )
 
     @api.model
     def _made_sql(self):
-        """What came out, and which part of the cost the by-products take."""
+        """What came out, and which part of the cost the by-products take. One that was not made takes nothing, as in the
+        value of the product; the overview gives it its part."""
         return SQL(
             """
             SELECT
@@ -207,6 +215,8 @@ class PanMrpAnalysis(models.Model):
                 JOIN stock_location place ON place.id = byproduct.location_dest_id
                 WHERE byproduct.production_id = mo.id
                     AND byproduct.product_id != mo.product_id
+                    AND byproduct.state != 'cancel'
+                    AND byproduct.quantity > 0
                     AND place.usage != 'inventory'
             ) share
             LEFT JOIN (
@@ -216,6 +226,74 @@ class PanMrpAnalysis(models.Model):
             ) ON move.production_id = mo.id
             GROUP BY share.taken
             """
+        )
+
+    @api.model
+    def _billed_sql(self):
+        """What the bills of the subcontractor are more or less than `extra_cost`, the price when it was received. A bill
+        and a credit note give the finished move another value and leave its price and `extra_cost` as they were, so the
+        difference is in that value. Not when somebody typed the value: then nothing says what was billed."""
+        Move = self.env["stock.move"]
+        # There with mrp_subcontracting and purchase_stock, which this module does not need.
+        if not {"is_subcontract", "purchase_line_id"} <= Move._fields.keys():
+            return SQL("SELECT 0::float AS more")
+        # Odoo multiplies the price of one by the quantity in the unit of the move, so that is what it is divided by. Without
+        # a bill and a price on the order it multiplies by the quantity in the unit of the product: then nothing was billed.
+        return SQL(
+            """
+            SELECT COALESCE(SUM(
+                ROUND((move.value - landed.cost - move.price_unit * move.quantity)::numeric / money.rounding)
+                * money.rounding * move_uom.factor / product_uom.factor
+            ), 0)::float AS more
+            FROM stock_move move
+            JOIN uom_uom move_uom ON move_uom.id = move.product_uom
+            CROSS JOIN LATERAL (%(landed)s) landed
+            WHERE move.production_id = mo.id
+                AND move.product_id = mo.product_id
+                AND move.state = 'done'
+                AND move.is_in
+                AND EXISTS (
+                    SELECT FROM stock_move_move_rel link
+                    JOIN stock_move receipt ON receipt.id = link.move_dest_id
+                    WHERE link.move_orig_id = move.id
+                        AND receipt.state = 'done'
+                        AND %(subcontracted)s
+                        AND %(ordered)s IS NOT NULL
+                )
+                AND ROUND((
+                    move.value - landed.cost - move.price_unit * move.quantity * move_uom.factor / product_uom.factor
+                )::numeric / money.rounding) != 0
+                AND NOT EXISTS (SELECT FROM product_value typed WHERE typed.move_id = move.id)
+            """,
+            landed=self._landed_sql(),
+            subcontracted=SQL.identifier(
+                "receipt", "is_subcontract", to_flush=Move._fields["is_subcontract"]
+            ),
+            ordered=SQL.identifier(
+                "receipt", "purchase_line_id", to_flush=Move._fields["purchase_line_id"]
+            ),
+        )
+
+    @api.model
+    def _landed_sql(self):
+        """The landed costs in the value of a finished move (`move`). They are in no amount here."""
+        if "stock.valuation.adjustment.lines" not in self.env:
+            return SQL("SELECT 0 AS cost")
+        added = self.env["stock.valuation.adjustment.lines"]._fields
+        state = self.env["stock.landed.cost"]._fields["state"]
+        return SQL(
+            """
+            SELECT COALESCE(SUM(%(cost)s), 0) AS cost
+            FROM stock_valuation_adjustment_lines added
+            JOIN stock_landed_cost landing ON landing.id = added.cost_id
+            WHERE added.move_id = move.id AND %(state)s = 'done'
+            """,
+            cost=SQL.identifier(
+                "added",
+                "additional_landed_cost",
+                to_flush=added["additional_landed_cost"],
+            ),
+            state=SQL.identifier("landing", "state", to_flush=state),
         )
 
     @api.model

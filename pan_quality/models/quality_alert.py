@@ -61,7 +61,7 @@ class PanQualityAlert(models.Model):
     description = fields.Html()
     corrective_action = fields.Html()
     preventive_action = fields.Html()
-    date_assign = fields.Datetime("Assigned On", readonly=True, copy=False)
+    date_assign = fields.Datetime("Date Assigned", copy=False)
     date_close = fields.Datetime("Closed On", readonly=True, copy=False)
 
     @api.model
@@ -84,11 +84,7 @@ class PanQualityAlert(models.Model):
         alerts = super().create(vals_list)
         for alert in alerts:
             if not alert.team_id:
-                alert.team_id = self.env["pan.quality.team"].search(
-                    [("company_id", "in", [False, alert.company_id.id])],
-                    order="company_id, sequence, id",
-                    limit=1,
-                )
+                alert.team_id = self.env["pan.quality.team"]._usual(alert.company_id)
             alert._tell_somebody()
             alert._set_dates()
             alert._link_lot()

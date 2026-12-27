@@ -200,6 +200,7 @@ class TestTransfer(QualityCommon):
             wizard.action_pass()
         wizard.measure = 3
         wizard.action_pass()
+        wizard.action_confirm_measure()
         self.assertEqual(wizard.phase, "failed")
         with self.assertRaisesRegex(UserError, "not a failure location"):
             wizard.check_id._set_failure_location(self.supplier)
@@ -273,9 +274,10 @@ class TestTransfer(QualityCommon):
         wizard.action_fail()
         self.assertEqual(wizard.phase, "failed")
         first = wizard.check_id
-        action = wizard.action_create_alert()
+        wizard.action_create_alert()
+        self.assertEqual((wizard.phase, wizard.alert_ids), ("failed", first.alert_ids))
+        self.assertEqual(first.alert_ids.product_id, self.product)
         self.assertEqual(self._failed(wizard.action_next()).line_ids.check_id, first)
-        self.assertEqual(action["context"]["default_check_id"], first.id)
         wizard.action_check_again()
         self.assertEqual((wizard.phase, wizard.position), ("ask", "1 of 1"))
         self.assertNotEqual(wizard.check_id, first)

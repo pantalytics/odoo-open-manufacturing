@@ -44,6 +44,13 @@ module.exports = async ({f, shot}) => {
         await shot(page, "step-measure");
         await u.type("130");
         await u.step("confirm");
+        await page.waitForSelector(".o_pan_floor_question >> text=You measured 130 cm and it should be between 119.5 cm and 120.5 cm.");
+        await shot(page, "step-outside");
+        await page.click("button[name=correct_measure]");
+        await page.waitForSelector("button[name=correct_measure]", {state: "detached"});
+        const kept = await page.innerText(".o_pan_floor_step .o_pan_floor_number");
+        await u.step("confirm");
+        await page.click("button[name=confirm_measure]");
         await page.waitForSelector(".o_pan_floor_step_fail");
         await shot(page, "step-failed");
         await u.step("again");
@@ -59,7 +66,7 @@ module.exports = async ({f, shot}) => {
         await u.booked();
         const checks = await s.call("pan.quality.check", "search_read", [[["workorder_id", "=", sawing]], ["state"]], {order: "id"});
         const states = checks.map((one) => one.state).sort().join();
-        return states === "fail,pass,pass,pass,pass" || states;
+        return (states === "fail,pass,pass,pass,pass" && kept.includes("130")) || `${states} ${kept}`;
     });
     await check("F06", "uses more of a component", async () => {
         await page.click(".o_pan_floor_component");

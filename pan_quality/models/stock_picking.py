@@ -27,10 +27,10 @@ class StockPicking(models.Model):
             "product_id": products.id if len(products) == 1 else False,
         }
 
-    def _pan_plan(self):
-        plan = super()._pan_plan()
+    def _pan_plan(self, on_demand=False):
+        plan = super()._pan_plan(on_demand)
         points = self.env["pan.quality.point"]._for_operation(
-            self.picking_type_id, self.company_id
+            self.picking_type_id, self.company_id, on_demand
         )
         no_product = self.env["product.product"]
         moves = self.move_ids.filtered(
@@ -63,20 +63,23 @@ class StockPicking(models.Model):
         self.ensure_one()
         lines = moves.move_line_ids
         # Odoo moves only what is picked, when something of it is.
-        lines = lines.filtered("picked") or lines
+        return self._pan_checks_on(lines.filtered("picked") or lines)
+
+    def _pan_checks_on(self, lines, moved=None):
+        """The checks of the transfer as a whole and of these lines. `moved`: all lines that go on, when it is more."""
         lots = {(line.product_id, line._pan_lot_name()) for line in lines}
 
         def is_of(check):
             if not check.product_id:
                 return True
-            if check.point_id.measure_on != "line" or not check.point_id:
-                return check.product_id in lines.product_id
             if check.lot_name:
                 return (check.product_id, check.lot_name) in lots
-            return check.move_line_id in lines
+            if check._is_of_one_line():
+                return check.move_line_id in lines | lines.pan_split_from_id
+            return check.product_id in lines.product_id
 
         checks = self.sudo().pan_check_ids.filtered(is_of)
-        return checks.filtered(lambda c: not self._pan_only_good(c, lines))
+        return checks.filtered(lambda c: not self._pan_only_good(c, moved or lines))
 
     def _pan_only_good(self, check, lines):
         """Of the goods that failed no more goes on than was said to be good."""
@@ -158,6 +161,7 @@ class StockPicking(models.Model):
         checks.filtered(lambda c: c.state == "none").unlink()
 
     def _create_backorder(self, backorder_moves=None):
+        # The checks that go along were taken when the moves were: `_pan_take_checks`.
         backorders = super()._create_backorder(backorder_moves=backorder_moves)
         backorders._pan_sync_checks()
         return backorders
