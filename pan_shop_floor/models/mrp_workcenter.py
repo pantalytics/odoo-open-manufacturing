@@ -48,6 +48,18 @@ class MrpWorkcenterProductivity(models.Model):
         "hr.employee", "Operator", index="btree_not_null", ondelete="restrict"
     )
 
+    @api.constrains("pan_employee_id", "workorder_id", "company_id")
+    def _check_pan_employee_company(self):
+        for time in self:
+            company = time.workorder_id.company_id or time.company_id
+            if time.pan_employee_id.sudo().company_id not in (
+                company,
+                company.browse(),
+            ):
+                raise ValidationError(
+                    self.env._("Choose an operator of %s.", company.sudo().name)
+                )
+
     @api.constrains("workorder_id")
     def _check_open_time_ids(self):
         """One open time per operator, where Odoo says per user: at a tablet several operators share one."""

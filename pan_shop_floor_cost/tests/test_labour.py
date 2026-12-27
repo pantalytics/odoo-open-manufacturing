@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from odoo import Command, fields
+from odoo.exceptions import ValidationError
 from odoo.tests import Form, tagged
 
 from .common import LabourCommon
@@ -223,7 +224,7 @@ class TestLabour(LabourCommon):
         self.assertAlmostEqual(sum(entry.line_ids.mapped("debit")), 90)
 
     def test_other_currency(self):
-        """An employee of a company with another currency helps out."""
+        """An employee of a company with another currency does not work here, and one who did costs nothing here."""
         currency = self.env["res.currency"].create(
             {
                 "name": "PTC",
@@ -237,11 +238,14 @@ class TestLabour(LabourCommon):
         cor = self.env["hr.employee"].create(
             {"name": "Cor", "company_id": company.id, "hourly_cost": 100}
         )
-        here = self.company.currency_id
-        here.rate_ids.unlink()
-        self._time(self.saw, cor, 0, 1)
-        self.assertAlmostEqual(self.saw._pan_labour()[1], 25)
+        with self.assertRaisesRegex(ValidationError, "Choose an operator of"):
+            self._time(self.saw, cor, 0, 1)
+        self._time(self.saw, self.ann, 0, 1)
+        self.assertAlmostEqual(self.saw._pan_labour()[1], 30)
+        self.ann.company_id = company
+        self.assertAlmostEqual(self.saw._pan_labour()[1], 0)
+        self.ann.company_id = self.company
         self._close(self.order)
-        currency.rate_ids.rate = 1
-        self.assertAlmostEqual(self.saw._pan_labour()[1], 25)
+        self.ann.company_id = company
+        self.assertAlmostEqual(self.saw._pan_labour()[1], 30)
         self.assertLessEqual(self.saw.time_ids[0].date_end, fields.Datetime.now())
