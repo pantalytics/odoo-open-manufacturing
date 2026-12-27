@@ -137,8 +137,8 @@ odoo() {
 }
 
 # An uninstall first deletes the stages and types that came with a module, one by one. Those in use refuse, and Odoo logs that
-# and goes on: their whole table is dropped after it. ci_uninstall.py looks whether it is.
-in_use='odoo.sql_db: bad query: b.DELETE FROM "pan_(plm_stage|plm_type|quality_alert_stage)" WHERE id IN'
+# and goes on: their whole table is dropped after it. The alias of a type goes with its type. ci_uninstall.py looks whether they are gone.
+in_use='odoo.sql_db: bad query: b.DELETE FROM "(pan_plm_stage|pan_plm_type|pan_quality_alert_stage|mail_alias)" WHERE id IN'
 
 # run NAME MODULES MORE [ARGS]: MORE are modules of Odoo beside them, with a comma in front.
 # install, test and uninstall in a database of its own.
