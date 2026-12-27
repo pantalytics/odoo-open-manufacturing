@@ -67,13 +67,13 @@ class PanPlmChange(models.Model):
                         "pan_change_id": change.id,
                     }
                 )
-                vals |= {
-                    "new_bom_id": new.id,
-                    "version": new.pan_version,
-                    "base": self.env["pan.plm.snapshot"].sudo()._take(bom),
-                }
+                vals |= {"new_bom_id": new.id, "version": new.pan_version}
             else:
                 vals["version"] = change.product_tmpl_id.pan_version + 1
+            change._current_documents()._pan_copy(
+                change, company_id=change.company_id.id
+            )
+            vals["base"] = change._take_current()
             change.sudo().write(vals)
             held = change._held_by()
             if held:
@@ -101,7 +101,7 @@ class PanPlmChange(models.Model):
             "views": [(False, "form")],
         }
 
-    def _match_parts(self, current, known):
+    def _match_parts(self, current, documents, known):
         """What this version was copied from is now what the current version has in its place."""
         for kind, (field, _names) in PARTS.items():
             self._match(current[field], self.new_bom_id[field], known.get(kind, {}))
@@ -141,7 +141,10 @@ class PanPlmChange(models.Model):
                 )
             )
         self._check_approved()
-        if self.apply_on == "bom":
+        if self.apply_on == "product":
+            if self.has_conflict:
+                self._refuse_conflict(self.product_tmpl_id)
+        else:
             # The current version is not changed by somebody else until this is through.
             self.env.cr.execute(
                 "SELECT id FROM mrp_bom WHERE id IN %s ORDER BY id FOR UPDATE",
@@ -149,15 +152,18 @@ class PanPlmChange(models.Model):
             )
             self.env["mrp.bom"].invalidate_model(["active"])
             if self.has_conflict or not self.bom_id.active:
-                raise UserError(
-                    self.env._(
-                        "%s was changed in the meantime. Look at what changed and press Up to Date.",
-                        self.bom_id.display_name,
-                    )
-                )
+                self._refuse_conflict(self.bom_id)
             held = self._held_by()
             if held:
                 raise UserError(held)
+
+    def _refuse_conflict(self, record):
+        raise UserError(
+            self.env._(
+                "%s was changed in the meantime. Look at what changed and press Up to Date.",
+                record.display_name,
+            )
+        )
 
     def _held_by(self):
         """Odoo keeps the version of a kit as long as it counts deliveries of open sales orders by it: with another one
@@ -185,6 +191,7 @@ class PanPlmChange(models.Model):
         if final:
             vals["stage_id"] = final.id
         self.write(vals)
+        self._apply_documents()
         if self.new_bom_id:
             # Only the field: Odoo's archive takes the operations from the components, and orders still use this version.
             self._take_place()

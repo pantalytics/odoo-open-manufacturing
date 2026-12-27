@@ -6,3 +6,4 @@ from . import plm_change_apply
 from . import plm_approval
 from . import product_template
 from . import plm_change_update
+from . import plm_document

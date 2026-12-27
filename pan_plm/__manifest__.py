@@ -3,7 +3,7 @@
 {
     "name": "Open Engineering Changes",
     "summary": "New versions of bills of materials: what changed, approvals, applied at a date",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",
@@ -20,6 +20,7 @@
         "views/mrp_views.xml",
         "views/plm_menus.xml",
     ],
+    "uninstall_hook": "uninstall_hook",
     "application": True,
     "installable": True,
 }

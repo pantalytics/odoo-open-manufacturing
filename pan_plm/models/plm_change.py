@@ -194,14 +194,13 @@ class PanPlmChange(models.Model):
             base = change.base or {}
             ours = theirs = []
             new = {}
-            if change.new_bom_id:
-                new = Snapshot._take(change.new_bom_id, base)
+            if base:
+                new = change._take_new(base)
                 ours = Snapshot._difference(base, new)
-                current = change._current_bom()
-                theirs = Snapshot._difference(base, Snapshot._take(current, base))
-                change.has_conflict = bool(theirs) or not change.bom_id.active
-            else:
-                change.has_conflict = False
+                theirs = Snapshot._difference(base, change._take_current(base))
+            change.has_conflict = bool(theirs) or bool(
+                change.new_bom_id and not change.bom_id.active
+            )
             change.line_ids = [
                 (5, 0, 0),
                 *(
@@ -219,25 +218,18 @@ class PanPlmChange(models.Model):
             seen = change.note if change.apply_on == "product" else None
             change.fingerprint = Snapshot._fingerprint(base, new, str(seen or ""))
 
+    def _take_current(self, known=()):
+        """What is used now, as values."""
+        bom = self._current_bom().sudo()
+        return self.env["pan.plm.snapshot"].sudo()._take(bom, known)
+
+    def _take_new(self, known=()):
+        """What this change makes of it, as values."""
+        bom = self.new_bom_id.sudo()
+        return self.env["pan.plm.snapshot"].sudo()._take(bom, known)
+
     def _current_bom(self):
-        """The version that is used now, when another change was applied since."""
-        bom = self.bom_id
-        seen = bom
-        while not bom.active:
-            newer = self.sudo().search(
-                [
-                    ("bom_id", "=", bom.id),
-                    ("state", "=", "done"),
-                    ("new_bom_id", "!=", False),
-                ],
-                order="done_date desc, id desc",
-                limit=1,
-            )
-            if not newer or newer.new_bom_id in seen:
-                break
-            bom = newer.new_bom_id
-            seen |= bom
-        return bom
+        return self.bom_id._pan_now()
 
     @api.depends("bom_id", "state")
     def _compute_held_by(self):

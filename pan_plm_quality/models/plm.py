@@ -85,8 +85,8 @@ class PanPlmChange(models.Model):
         parts = super()._parts(bom, kind)
         return parts.pan_point_ids if kind == "step" else parts
 
-    def _match_parts(self, current, known):
-        result = super()._match_parts(current, known)
+    def _match_parts(self, current, documents, known):
+        result = super()._match_parts(current, documents, known)
         self._match(
             current.operation_ids.pan_point_ids,
             self.new_bom_id.operation_ids.pan_point_ids,
