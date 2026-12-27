@@ -20,7 +20,7 @@ class PanQualityTemplate(models.Model):
         "res.company", index=True, default=lambda self: self.env.company
     )
     question_ids = fields.One2many(
-        "pan.quality.question", "template_id", "Questions", copy=True
+        "pan.quality.question", "template_id", "Question Lines", copy=True
     )
     questions = fields.Json(compute="_compute_questions")
     point_ids = fields.One2many("pan.quality.point", "template_id", copy=False)
@@ -64,7 +64,8 @@ class PanQualityTemplate(models.Model):
         self._points().with_env(self.env).check_access("write")
 
     def _questions_changed(self):
-        for template in self:
+        # While a list of questions is replaced there are none for a moment.
+        for template in self.filtered("questions"):
             points = template._points()
             open_checks = [
                 ("state", "=", "none"),
@@ -87,7 +88,9 @@ class PanQualityPoint(models.Model):
         ondelete="restrict",
         tracking=True,
     )
-    question_ids = fields.One2many(related="template_id.question_ids")
+    question_ids = fields.One2many(
+        related="template_id.question_ids", string="Question Lines"
+    )
     questions = fields.Json(compute="_compute_questions", inverse="_inverse_questions")
 
     @api.depends("template_id.questions")

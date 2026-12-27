@@ -117,7 +117,7 @@ class TestTemplate(QualityCommon):
             secret.with_user(self.quality_user).read(["questions"])
         with self.assertRaises(AccessError):
             secret.question_ids.with_user(self.quality_user).read(["name"])
-        with self.assertRaises((AccessError, UserError)):
+        with self.assertRaises(UserError):
             self._by_hand(template_id=secret.id)
 
     def test_take_over(self):

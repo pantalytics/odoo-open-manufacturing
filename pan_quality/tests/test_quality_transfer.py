@@ -200,6 +200,7 @@ class TestTransfer(QualityCommon):
             wizard.action_pass()
         wizard.measure = 3
         wizard.action_pass()
+        wizard.action_confirm_measure()
         self.assertEqual(wizard.phase, "failed")
         with self.assertRaisesRegex(UserError, "not a failure location"):
             wizard.check_id._set_failure_location(self.supplier)

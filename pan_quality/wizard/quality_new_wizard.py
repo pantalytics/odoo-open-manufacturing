@@ -20,7 +20,9 @@ class PanQualityNewWizard(models.TransientModel):
     point_id = fields.Many2one(
         "pan.quality.point", "Control Point", domain="[('id', 'in', point_ids)]"
     )
-    product_ids = fields.Many2many("product.product", compute="_compute_product_ids")
+    product_ids = fields.Many2many(
+        "product.product", string="Products", compute="_compute_product_ids"
+    )
     product_id = fields.Many2one(
         "product.product", "Product", domain="[('id', 'in', product_ids)]"
     )

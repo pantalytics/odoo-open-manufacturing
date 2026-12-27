@@ -75,7 +75,7 @@ class TestMeasure(QualityCommon):
                 wizard.action_confirm_measure()
             self.assertEqual((check.state, check.measure), (result, measure))
             self.assertTrue(check.has_measure)
-            check.point_id.active = False
+            check.sudo().point_id.active = False
 
     def test_without_limits_needs_a_judgement(self):
         picking = self._limited(0, 0)[0]

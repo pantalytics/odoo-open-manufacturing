@@ -101,7 +101,7 @@ class TestCheck(QualityCommon):
             ),
         ):
             records = self.env[model].with_user(user)
-            with self.assertRaises((AccessError, UserError)):
+            with self.assertRaises(UserError):
                 records.with_context(default_company_id=company.id).create(vals)
         for user in (self.worker, self.quality_user):
             with self.assertRaises(AccessError):

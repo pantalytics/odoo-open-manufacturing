@@ -26,7 +26,8 @@ class PanQualityDialog(models.AbstractModel):
             if field.store and field.type in ("many2one", "many2many"):
                 # As superuser: what may not be read would be left out in silence.
                 named = self.sudo().with_context(active_test=False).mapped(name)
-                named.with_env(self.env).check_access("read")
+                if named:
+                    named.with_env(self.env).check_access("read")
 
     def _read(self, checks):
         """These checks as superuser, for who may read them. Before a dialog is saved a field is computed as well."""

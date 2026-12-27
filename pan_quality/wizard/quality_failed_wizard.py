@@ -138,7 +138,8 @@ class PanQualityFailedLine(models.TransientModel):
     @api.depends("check_id")
     def _compute_quantity(self):
         for line in self:
-            line.quantity = self._read(line.check_id)._quantity()[0]
+            check = self._read(line.check_id)
+            line.quantity = check._quantity()[0] if check else 0
 
     def _keep_good(self, now):
         """Leave the good ones on the lines of this check; gives the lines that stay behind."""

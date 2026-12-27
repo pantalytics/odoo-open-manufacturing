@@ -86,7 +86,8 @@ class PanQualityCheckWizard(models.TransientModel):
     def _compute_failed_unit(self):
         for wizard in self:
             check = self._read(wizard.check_id)
-            wizard.failed_unit = check._failed_product().uom_id.name
+            unit = check._failed_product().uom_id if check else None
+            wizard.failed_unit = unit.name if unit else False
 
     def _failed_values(self):
         """All of it, for who failed the check to make less."""

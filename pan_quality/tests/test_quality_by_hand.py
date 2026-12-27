@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, tagged
 
 from .common import QualityCommon
@@ -85,13 +85,13 @@ class TestByHand(QualityCommon):
             {"test_type": "worksheet"},
             {"title": " "},
         ):
-            with self.assertRaises((UserError, ValidationError)):
+            with self.assertRaises(UserError):
                 wizard.create({**vals, **wrong}).action_create()
         good = {"product_id": self.serial.id, "lot_name": "L1"}
         wizard.create({**vals, **good}).action_create()
         self.assertEqual(picking.pan_check_ids.lot_name, "L1")
         with self.assertRaises(UserError):
-            wizard.create({"title": "x"})
+            wizard.create({"title": "x"}).action_create()
         self.assertEqual(len(picking.pan_check_ids), 1)
 
     def test_other_company(self):
