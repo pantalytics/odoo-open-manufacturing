@@ -127,6 +127,7 @@ module.exports = async ({f, shot}) => {
         [0, 0, {name: "Depth", sequence: 2, answer_type: "measure", minimum: 1, maximum: 2.5, unit: "mm"}],
         [0, 0, {name: "Remark", sequence: 3, answer_type: "text", required: false}],
     ];
+    const template_id = await f.template(`Inspection ${RUN}`, question_ids);
     const answers = async (domain) => {
         const [one] = await s.call("pan.quality.check", "search_read", [domain, ["state", "answers"]], {order: "id desc", limit: 1});
         return `${one.state} ${(one.answers || []).map(({value}) => value).join(",")}`;
@@ -135,7 +136,7 @@ module.exports = async ({f, shot}) => {
     await check("F51", "a worksheet with questions at a step, sent without network", async () => {
         const rack = await f.product("Rack");
         const {operations} = await f.bom(rack, [[f.wood, 1]], ["Cutting"]);
-        await f.point("Final look", {operation_id: operations[0], test_type: "worksheet", question_ids});
+        await f.point("Final look", {operation_id: operations[0], test_type: "worksheet", template_id});
         const order = await f.order(rack, 2);
         await u.order(order.workorders[0]);
         await page.click("button[name=question_pass]");
@@ -210,7 +211,7 @@ module.exports = async ({f, shot}) => {
     });
     await check("Q33", "a worksheet on a receipt, one answer outside the limits, and again", async () => {
         const lamp = await f.product("Lamp");
-        const point = await f.point("Arrival", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, lamp]], test_type: "worksheet", question_ids});
+        const point = await f.point("Arrival", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, lamp]], test_type: "worksheet", template_id});
         const receipt = await f.receipt(lamp, 3);
         await w.go(`odoo/action-stock.action_picking_tree_all/${receipt}`);
         await w.page.click("button[name=button_validate]");
@@ -231,6 +232,7 @@ module.exports = async ({f, shot}) => {
             await w.page.click(".modal footer:not(.d-none) button[name=action_pass]:visible");
         };
         await fill("3");
+        await w.page.click(".modal footer:not(.d-none) button[name=action_confirm_measure]:visible");
         await w.page.waitForSelector(".modal .alert-danger:visible");
         await shot(w.page, "questions-receipt-failed");
         const first = await answers([["picking_id", "=", receipt]]);
@@ -243,6 +245,10 @@ module.exports = async ({f, shot}) => {
         await admin.go(`odoo/action-pan_quality.action_point/${point}`);
         await admin.page.waitForSelector(".o_form_view [name=question_ids] .o_data_row");
         await shot(admin.page, "questions-point");
+        await admin.go(`odoo/action-pan_quality.action_template/${template_id}`);
+        await admin.page.waitForSelector(".o_form_view [name=question_ids] .o_data_row");
+        await admin.settle();
+        await shot(admin.page, "questions-template");
         await admin.close();
         return (first === "fail pass,3," && second === "pass pass,1.5,") || `${first} / ${second}`;
     });

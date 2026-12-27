@@ -18,7 +18,7 @@ leaves over it. The last column says how each was run:
 | Q01 | Quality manager | Makes a control point for receipts of a product | The next receipt of it has a check; a receipt of something else has none | must | unit, browser Q01 |
 | Q02 | Receiver | Presses Validate with a check open | The check opens; nothing is booked | must | unit, browser Q02 |
 | Q03 | Receiver | Answers it and validates | Booked; the check says who and when | must | unit, browser Q02 |
-| Q04 | Receiver | Measures 10.4 where 10 to 10.2 is allowed | Fails by itself; blocked when it must pass | must | unit, browser Q02 |
+| Q04 | Receiver | Measures 10.4 where 10 to 10.2 is allowed | Asked once: Correct Measure keeps what was typed, Confirm Measure fails it. Blocked when it must pass | must | unit, browser Q02 |
 | Q05 | Receiver | Failed, repairs, Check Again, good | Booked; the failed check is still there | must | unit, browser Q02 |
 | Q06 | Receiver | Failed, sends it to the failure location | Booked, the stock is there and not on the shelf | must | unit |
 | Q07 | Quality manager | Accepts a failed check with a reason | Booked; reason and name in the history. A receiver cannot | must | unit |
@@ -48,7 +48,14 @@ leaves over it. The last column says how each was run:
 | Q31 | Vendor | Mails the address of a team | An alert of that team, in its company and its first stage, with the subject, the sender and the mail; its members have an activity. Whoever Accept Emails From keeps out makes nothing. A real mail server was not used | must | unit |
 | Q32 | Quality manager | Gives a team an address that is taken | Refused; without an address nothing is made, and who is no manager changes nothing | must | unit |
 | Q33 | Receiver | Fills in a worksheet: pass or fail, a measure, a text | Passed when every answer is good; a missing answer, or one that is none, is refused. Checked again, both stay readable | must | unit, browser Q33 |
-| Q34 | Quality manager | Changes the questions | Open checks ask the new ones, given answers stay. Somebody without rights on control points cannot | must | unit |
+| Q34 | Quality manager | Changes the questions of a worksheet template | Every control point and open check with it asks the new ones, given answers stay. Somebody who may not change all those control points cannot | must | unit |
+| Q35 | Receiver | Makes a check from the transfer | Product, transfer and team are filled in; the check opens and holds the transfer back. Another product, a lot that is not there, a closed transfer, another company, or another way over RPC: refused | must | unit, browser Q35 |
+| Q36 | Receiver | Chooses a control point that is on demand | Only those that fit are there; a check per product or lot, as the control point says. What is left on the backorder keeps its check | must | unit, browser Q35 |
+| Q37 | Receiver | Measures without limits, 0 and 0 | Says Pass or Fail; an empty measure is not one | must | unit |
+| Q38 | Quality user | Rejects a picture that passed | Failed, with the reason and who did it; also when the transfer is done, and then nothing moves and an alert is offered. A receiver cannot | must | unit, browser Q38 |
+| Q39 | Quality user | Types instructions and notes on a check by hand | They are there for who does the check; instructions stay as they were once it is answered | | unit |
+| Q40 | Receiver of company A | Makes a dialog over RPC with a check of company B | Refused, and nothing of it is read. A result, or another company, as a default in the context: not taken | must | unit |
+| Q41 | Quality manager | Updates to templates with questions on control points | Every control point asks what it asked, open and answered checks too | must | hand: an update of a database with the old version |
 
 ## Quality in manufacturing
 
@@ -60,6 +67,7 @@ leaves over it. The last column says how each was run:
 | M04 | Production | Makes 6 of 10 with a backorder | The backorder has its own checks | must | unit |
 | M05 | Quality manager | Copies a bill of materials | The control points of its operations are copied too | must | unit |
 | M06 | Receiver | Receives what a subcontractor made, with a control point on the manufacturing order | Asked at the receipt; not booked without it | must | unit |
+| M07 | Production | Makes a check from the manufacturing order or the work order | It is on that one, and has to be done before it is finished; on the tablet it is a step. The control points on demand of its operation can be chosen | must | unit, browser M07 |
 
 ## The shop floor
 
@@ -114,7 +122,8 @@ leaves over it. The last column says how each was run:
 | F48 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F48 |
 | F49 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F49 |
 | F50 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F50. The subcontractor: run `all` |
-| F51 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure fails the step and it is done again | must | unit, js, browser F51 |
+| F51 | Operator | Fills in a worksheet at a step, also without network | Sent once in one go; a wrong measure is asked, then fails the step, and it is done again | must | unit, js, browser F51 |
+| F52 | Operator | Measures outside the limits at a step | Asked: Correct Measure goes back to what was typed, Confirm Measure fails it. Without limits: Pass or Fail | must | unit, js, browser F03 |
 
 ## What goes wrong on the shop floor
 

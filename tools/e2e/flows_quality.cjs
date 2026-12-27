@@ -26,6 +26,12 @@ module.exports = async ({f, shot}) => {
         await page.waitForSelector(".modal >> text=Viscosity");
         await page.fill(".modal div[name=measure] input", "15");
         await button("action_pass");
+        await page.waitForSelector(".modal >> text=You measured 15 mm and it should be between 10 mm and 12 mm.");
+        await shot(page, "receipt-measure");
+        await button("action_correct_measure");
+        const kept = await page.inputValue(".modal div[name=measure] input");
+        await button("action_pass");
+        await button("action_confirm_measure");
         await page.waitForSelector(".modal >> text=Failed");
         await shot(page, "receipt-failed");
         await button("action_check_again");
@@ -40,7 +46,36 @@ module.exports = async ({f, shot}) => {
         const after = await f.state("stock.picking", receipt);
         const checks = await s.count("pan.quality.check", [["picking_id", "=", receipt]]);
         await shot(page, "receipt-done");
-        return (before !== "done" && after === "done" && checks === 3) || `${before}, ${after}, ${checks}`;
+        return (before !== "done" && after === "done" && checks === 3 && Number(kept) === 15) || `${before}, ${after}, ${checks}`;
+    });
+    const cog = async (who, name) => {
+        await who.page.click(".o_control_panel .o_cp_action_menus button:visible >> nth=0");
+        await who.page.click(`.o_menu_item:has-text("${name}"):visible, .dropdown-item:has-text("${name}"):visible`);
+    };
+    await check("Q35 Q36", "a check by hand from a transfer, and one that is on demand", async () => {
+        const glue = await f.product("Glue");
+        await f.point("Open the can", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, glue]], frequency: "on_demand"});
+        const receipt = await f.receipt(glue, 4);
+        await u.go(`odoo/action-stock.action_picking_tree_all/${receipt}`);
+        await cog(u, "Quality Check");
+        await page.waitForSelector(".modal [name=title] input, .modal [name=title] textarea");
+        const product = await page.inputValue(".modal [name=product_id] input");
+        await page.fill(".modal [name=title] :is(input, textarea)", "Smell");
+        await shot(page, "by-hand");
+        await button("action_create");
+        await page.waitForSelector(".modal h1 >> text=Smell");
+        await button("action_pass");
+        await page.waitForSelector(".modal", {state: "detached"});
+        await cog(u, "Quality Check");
+        await page.click(".modal [name=point_id] input");
+        await page.click('.o-autocomplete--dropdown-item:has-text("Open the can")');
+        await shot(page, "by-hand-on-demand");
+        await button("action_create");
+        await page.waitForSelector(".modal h1 >> text=Open the can");
+        await button("action_pass");
+        await page.waitForSelector(".modal", {state: "detached"});
+        const done = await s.count("pan.quality.check", [["picking_id", "=", receipt], ["state", "=", "pass"]]);
+        return (product.startsWith("Glue") && done === 2) || `${product} ${done}`;
     });
     await check("Q00", "no error in the browser", () => u.errors.join(" | ") || true);
     await u.close();
@@ -57,6 +92,7 @@ module.exports = async ({f, shot}) => {
             ["pan_quality.action_team", ""],
             ["pan_quality.action_stage", ""],
             ["pan_quality.action_reason", ""],
+            ["pan_quality.action_template", ""],
             ["pan_quality.action_tag", ""],
         ];
         for (const [action, name] of screens) {
@@ -91,6 +127,38 @@ module.exports = async ({f, shot}) => {
         await admin.page.waitForSelector(".o_form_view [name=alias_name] input");
         await shot(admin.page, "quality-team");
         return (number === "2" && behind === 2 && !admin.errors.length) || `${number} ${behind} ${admin.errors}`;
+    });
+    await check("Q38", "a picture that was taken is rejected after the receipt was booked", async () => {
+        const vase = await f.product("Vase");
+        await f.point("Photo", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, vase]], test_type: "picture"});
+        const receipt = await f.receipt(vase, 1);
+        const [one] = await s.call("pan.quality.check", "search", [[["picking_id", "=", receipt]]]);
+        const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+        const wizard = await s.create("pan.quality.check.wizard", {check_id: one, check_ids: [[4, one]], picture: png});
+        await s.call("pan.quality.check.wizard", "action_pass", [[wizard]]);
+        await s.call("stock.picking", "button_validate", [[receipt]]);
+        await admin.go(`odoo/action-pan_quality.action_check/${one}`);
+        await admin.page.click("button[name=action_open_reject]:visible");
+        await admin.page.fill(".modal [name=reason] textarea", "Not sharp");
+        await shot(admin.page, "reject");
+        await admin.page.click(".modal button[name=action_reject]:visible");
+        await admin.page.waitForSelector(".modal button[name=action_create_alerts]:visible");
+        await shot(admin.page, "rejected");
+        await admin.page.click(".modal footer button[special=cancel]:visible, .modal footer button:has-text('Close'):visible");
+        const [{state}] = await s.call("pan.quality.check", "read", [[one], ["state"]]);
+        const booked = await f.state("stock.picking", receipt);
+        return (state === "fail" && booked === "done") || `${state} ${booked}`;
+    });
+    await check("M07", "a check by hand from the manufacturing order", async () => {
+        const order = await f.order(f.table, 1);
+        await admin.go(`odoo/action-mrp.mrp_production_action/${order.id}`);
+        await admin.page.waitForSelector(".o_form_view");
+        await cog(admin, "Quality Check");
+        await admin.page.fill(".modal [name=title] :is(input, textarea)", "Extra");
+        await shot(admin.page, "by-hand-order");
+        await admin.page.click(".modal footer:not(.d-none) button[name=action_create]:visible");
+        await admin.page.waitForSelector(".modal h1 >> text=Extra");
+        return (await s.count("pan.quality.check", [["production_id", "=", order.id], ["is_manual", "=", true]])) === 1;
     });
     await check("M01 M02", "the manufacturing order asks for the checks of its operations", async () => {
         const order = await f.order(f.table, 1);

@@ -237,6 +237,22 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 68. Who works with Manufacturing sees the requests and equipment of work centers and the requests for orders, and no other ones. Any employee can make a request in Odoo; blocking a work
     center is for who works with Manufacturing or manages equipment.
 
+### Quality, after comparing with the documentation
+
+76. A measure outside the limits is asked once: Correct Measure or Confirm Measure. The server asks, not the screen: `_answer` raises `OutsideLimits` and writes nothing until it is called
+    with `confirmed`. The dialog and the tablet turn that into a question; another caller gets it as an error, never as a failed check. A worksheet names each question that is outside.
+77. Minimum and maximum both 0 is no limits, on a check as on a question. Nothing can judge such a Measure, so the one who measures says Pass or Fail. In the dialog an empty number and 0 look
+    the same, so there 0 is asked. A control point that was 0 to 0 around a norm of 0 meant exactly 0: the update writes it as -0.000001 to 0.000001.
+78. Questions are on a worksheet template, for as many control points and checks as want them. The update makes one template per company, title and list of questions. A change of a template changes
+    all open checks of it, so only who may change every control point that uses it may change it; anybody else who makes templates makes a copy. An answered check has its own copy of the questions.
+79. Who processes a transfer or order can make a check for it, through one method (`_pan_make_check`) that looks at the document, its products and its lots. They have no right to make checks
+    in another way. A control point on demand makes what it would have made by itself: a check per product or lot. A check by hand is open like any other, and holds the document back.
+    What it is about can end up on a backorder: then it goes along, as no plan makes it again.
+80. A picture passes when it is taken, as somebody has to go on. A user of Quality can fail it later, with a reason. When the document is done nothing moves by itself, as the goods can be
+    anywhere by then: the dialog offers an alert.
+81. A dialog is a table too, that anybody who may open it can fill over RPC. Every dialog of Quality inherits `pan.quality.dialog`, that looks whether its user may read each record it names, and
+    its fields read the check as that user.
+
 ## Not built
 
 Barcode link (`pan_barcode_mrp`), the load of Enterprise's data in Migrate, a spreadsheet as a check.
