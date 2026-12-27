@@ -5,6 +5,7 @@ import random
 from odoo.addons.pan_mrp_analysis.tests.common import AnalysisCommon
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
+from odoo.tools import SQL
 
 
 @tagged("post_install", "-at_install")
@@ -111,6 +112,37 @@ class TestAnalysisLabour(AnalysisCommon):
         self._close(second)
         self.assertAlmostEqual(self._compare_people(first).employee_cost, 15)
         self.assertAlmostEqual(self._compare_people(second).employee_cost, 30)
+
+    def test_clocks_of_others(self):
+        """Ann works here from 0 to 2 at 30.00. Shared: from 1 with a clock elsewhere that still runs. Not shared: one that
+        ends before it starts, typed hours, the clock of Bob, and one that starts when this one ends. 30 + 15."""
+        order, other = self._order(5), self._order(5)
+        self._work(order, self.ann, 0, 2)
+        self._work(other, self.ann, 1.5, 0.5)
+        self._work(other, self.ann, 0, 2, pan_is_filled_in=True)
+        self._work(other, self.bob, 0, 2)
+        self._work(other, self.ann, 2, 3)
+        self._work(self._order(5), self.ann, 1, 1, date_end=False)
+        self._close(order)
+        self.assertAlmostEqual(self._compare_people(order).employee_cost, 45)
+
+    def test_index(self):
+        """What people did elsewhere is found with the index: without it each order reads all clocks."""
+        order = self._order(5)
+        self._work(order, self.ann, 0, 1)
+        self._close(order)
+        self.env.flush_all()
+        query = (
+            self.env["pan.mrp.analysis"]._search([]).select(SQL("SUM(employee_cost)"))
+        )
+        self.env.cr.execute("SET LOCAL enable_seqscan = off")
+        self.env.cr.execute(SQL("EXPLAIN %s", query))
+        plan = "\n".join(line for (line,) in self.env.cr.fetchall())
+        found = plan.split("mrp_workcenter_productivity_pan_ran_idx")
+        self.assertGreater(len(found), 1, plan)
+        condition = found[1].split("Index Cond:")[1].split("\n")[0]
+        self.assertIn("int4range", condition)
+        self.assertIn("tsrange", condition)
 
     def test_random_people(self):
         rnd = random.Random(7)
