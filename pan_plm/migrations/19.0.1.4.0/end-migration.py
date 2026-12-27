@@ -4,22 +4,36 @@ from odoo import SUPERUSER_ID, api
 
 
 def migrate(cr, version):
-    """At the end: what other modules add to an operation is a part of a version too."""
+    """At the end: what other modules add to an operation is a part of a version too. An update that stopped halfway never
+    got here, and people worked with the database since: what has it already stays as it is."""
     env = api.Environment(cr, SUPERUSER_ID, {})
-    _files(cr)
+    since = _since(cr)
+    _files(cr, since)
     env.invalidate_all()
-    _open_changes(env)
+    _open_changes(env, since)
     _applied_by(env)
 
 
-def _files(cr):
+def _since(cr):
+    """When this database first had files of a bill of materials itself."""
+    cr.execute(
+        """
+        SELECT create_date FROM ir_model_data
+        WHERE module = 'pan_plm' AND name = 'field_product_document__pan_of_product'
+        """
+    )
+    return cr.fetchone()[0]
+
+
+def _files(cr, since):
     """Until here every copy was of a file of the product. What was added in an open change is of its bill of materials."""
     cr.execute(
         """
         UPDATE product_document d SET pan_of_product = true FROM ir_attachment a
         WHERE a.id = d.ir_attachment_id AND a.res_model IN ('pan.plm.change', 'mrp.bom')
-        AND d.pan_origin_ref > 0
-        """
+        AND d.pan_origin_ref > 0 AND d.create_date < %s
+        """,
+        [since],
     )
     # A file that was attached in the messages of a new version was hidden, and stayed so when it was applied.
     cr.execute(
@@ -42,11 +56,27 @@ def _files(cr):
 
 
 def _rows(change):
-    lines = change.line_ids | change.conflict_line_ids
-    return {(x.side, x.kind, x.action, x.name, x.field_name) for x in lines}
+    """What an approver saw."""
+    return {(x.kind, x.action, x.name, x.field_name) for x in change.line_ids}
 
 
-def _open_changes(env):
+def _exactly_zero(change, base, *versions):
+    """Quality wrote the limits of a measure that was 0 to 0 in both versions, as that means no limits now."""
+    limits = ("tolerance_min", "tolerance_max")
+    for version in versions:
+        for key, one in version.get("step", {}).items():
+            was = base.get("step", {}).get(key, one)["values"]
+            now = one["values"]
+            both = {**now, **was}
+            if (
+                both["test_type"][0] == now["test_type"][0] == "measure"
+                and not any(both[name][0] for name in ("norm", *limits))
+                and [now[name][0] for name in limits] == [-0.000001, 0.000001]
+            ):
+                was.update({name: now[name] for name in limits})
+
+
+def _open_changes(env, since):
     """What counts from here on: the files of the bill of materials itself, and fields of other modules. A change where
     that makes no difference keeps its approvals."""
     changes = env["pan.plm.change"].with_context(active_test=False)
@@ -73,7 +103,11 @@ def _open_changes(env):
             for key, one in ones.items():
                 values = now.get(kind, {}).get(key, one)["values"]
                 ones[key] = {**one, "values": {**values, **one["values"]}}
+        if not change.new_bom_id or change.new_bom_id.create_date < since:
+            _exactly_zero(change, base, now, change._take_new(base))
         change.base = base
+        # Also when it is the same: what it is compared with was counted wrong.
+        change.modified(["base"])
         if _rows(change) == rows:
             counts.fingerprint = change.fingerprint
         change._ask_approvers()
@@ -92,7 +126,9 @@ def _applied_by(env):
     )
     labels = {label for (label,) in env.cr.fetchall()}
     done = env["pan.plm.change"].with_context(active_test=False)
-    for change in done.search([("state", "=", "done")]):
+    for change in done.search(
+        [("state", "=", "done"), ("applied_user_id", "=", False)]
+    ):
         env.cr.execute(
             """
             SELECT m.create_uid, v.new_value_char FROM mail_message m

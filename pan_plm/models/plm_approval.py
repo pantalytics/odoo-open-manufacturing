@@ -47,6 +47,8 @@ class PanPlmApproval(models.Model):
 
     @api.depends("answer", "fingerprint", "change_id.fingerprint")
     def _compute_state(self):
+        # First: what is still to be computed of one change would empty what was set for another.
+        self.change_id.mapped("fingerprint")
         for approval in self:
             if not approval.answer:
                 approval.state = "open"

@@ -155,6 +155,15 @@ class PanPlmChange(models.Model):
             names.append("worksheet_document_name")
         return super()._values_of(there, names)
 
+    def _copy_part(self, there):
+        """A step without its operation would be a control point for every order. With an operation that was taken over its
+        steps came along."""
+        if there._name != "pan.quality.point":
+            return super()._copy_part(there)
+        operation = self._mapped(there, "operation_id")
+        came = operation.pan_point_ids.filtered(lambda p: p.pan_origin_ref == there.id)
+        return came[:1] or (super()._copy_part(there) if operation else None)
+
     def _match_parts(self, current, documents, known):
         result = super()._match_parts(current, documents, known)
         self._match(

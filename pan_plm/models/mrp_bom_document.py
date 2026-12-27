@@ -111,7 +111,7 @@ class MrpBom(models.Model):
         Document = self.env["product.document"].sudo()
         company = bom.company_id or self.env.company
         if bom._pan_waits():
-            return bom.pan_change_id.document_ids
+            return bom.pan_change_id._own_documents()
         if bom._pan_is_replaced():
             product = variants = self.env["product.template"]
             return Document._pan_current(product, variants, bom, company)

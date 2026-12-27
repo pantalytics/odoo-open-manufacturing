@@ -129,10 +129,6 @@ class PanPlmChange(models.Model):
                 if not change.effectivity_date:
                     raise UserError(self.env._("Choose the effective date."))
                 if change.effectivity_date > now:
-                    if not change.active:
-                        raise UserError(
-                            self.env._("%s is archived.", change.display_name)
-                        )
                     change.sudo().state = "scheduled"
                     self.env.ref("pan_plm.cron_apply").sudo()._trigger(
                         change.effectivity_date
@@ -143,6 +139,8 @@ class PanPlmChange(models.Model):
 
     def _check_can_apply(self):
         self.ensure_one()
+        if not self.active:
+            raise UserError(self.env._("%s is archived.", self.display_name))
         if not self.stage_id.allow_apply:
             raise UserError(
                 self.env._(
