@@ -27,10 +27,10 @@ class StockPicking(models.Model):
             "product_id": products.id if len(products) == 1 else False,
         }
 
-    def _pan_plan(self):
-        plan = super()._pan_plan()
+    def _pan_plan(self, on_demand=False):
+        plan = super()._pan_plan(on_demand)
         points = self.env["pan.quality.point"]._for_operation(
-            self.picking_type_id, self.company_id
+            self.picking_type_id, self.company_id, on_demand
         )
         no_product = self.env["product.product"]
         moves = self.move_ids.filtered(
@@ -73,7 +73,7 @@ class StockPicking(models.Model):
                 return check.product_id in lines.product_id
             if check.lot_name:
                 return (check.product_id, check.lot_name) in lots
-            return check.move_line_id in lines
+            return check.move_line_id in lines | lines.pan_split_from_id
 
         checks = self.sudo().pan_check_ids.filtered(is_of)
         return checks.filtered(lambda c: not self._pan_only_good(c, lines))

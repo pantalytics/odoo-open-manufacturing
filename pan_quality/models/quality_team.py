@@ -24,6 +24,15 @@ class PanQualityTeam(models.Model):
     check_count = fields.Integer("Checks To Do", compute="_compute_counts")
     alert_count = fields.Integer("Open Alerts", compute="_compute_counts")
 
+    @api.model
+    def _usual(self, company):
+        """The team when nobody chooses one."""
+        return self.search(
+            [("company_id", "in", [False, company.id])],
+            order="company_id, sequence, id",
+            limit=1,
+        )
+
     @api.depends_context("uid", "allowed_company_ids")
     def _compute_counts(self):
         """What the list behind the number shows this user."""

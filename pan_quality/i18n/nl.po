@@ -49,6 +49,18 @@ msgstr "%(number)s van %(total)s"
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+msgid "%(point)s has nothing to check on %(document)s."
+msgstr "%(point)s heeft niets te controleren op %(document)s."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+msgid "%(product)s is not on %(document)s."
+msgstr "%(product)s staat niet op %(document)s."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/stock_move.py:0
 msgid ""
 "%(product)s needs a quality check (%(check)s) and %(document)s is done. Use "
@@ -77,6 +89,12 @@ msgstr "%(test)g van %(quantity)g %(unit)s"
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 #: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%s did not fail."
@@ -97,6 +115,7 @@ msgstr ""
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "%s is closed already."
 msgstr "%s is al afgesloten."
@@ -128,7 +147,7 @@ msgstr "%s is intussen opnieuw gecontroleerd."
 
 #. module: pan_quality
 #. odoo-python
-#: code:addons/pan_quality/models/quality_question.py:0
+#: code:addons/pan_quality/models/quality_template.py:0
 msgid "%s: add a question."
 msgstr "%s: voeg een vraag toe."
 
@@ -137,6 +156,12 @@ msgstr "%s: voeg een vraag toe."
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s: choose Pass or Fail."
 msgstr "%s: kies Goed of Fout."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%s: choose a worksheet template."
+msgstr "%s: kies een werkbladsjabloon."
 
 #. module: pan_quality
 #. odoo-python
@@ -203,6 +228,7 @@ msgstr "%s: de partij- of serienummers zijn veranderd. Controleer opnieuw."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
 #: code:addons/pan_quality/models/quality_point.py:0
 #: code:addons/pan_quality/models/quality_question.py:0
 msgid "%s: the minimum is above the maximum."
@@ -219,6 +245,12 @@ msgstr "%s: de vragen zijn veranderd. Controleer opnieuw."
 #: code:addons/pan_quality/models/quality_worksheet.py:0
 msgid "%s: the worksheet is not a PDF."
 msgstr "%s: het werkblad is geen pdf."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s: there is no picture to reject."
+msgstr "%s: er is geen foto om af te keuren."
 
 #. module: pan_quality
 #. odoo-python
@@ -240,6 +272,7 @@ msgstr "%s: dit is geen antwoord."
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "<span class=\"mx-1\">to</span>"
 msgstr "<span class=\"mx-1\">tot</span>"
@@ -351,6 +384,7 @@ msgstr "Actie gevraagd"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__active
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__active
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__active
 msgid "Active"
 msgstr "Actief"
 
@@ -458,6 +492,7 @@ msgstr "Alle teams"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__limits
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__limits
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "Allowed"
 msgstr "Toegestaan"
@@ -495,6 +530,8 @@ msgstr "Antwoorden"
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_team_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_search
 msgid "Archived"
 msgstr "Gearchiveerd"
 
@@ -504,9 +541,9 @@ msgid "Ask"
 msgstr "Vraag"
 
 #. module: pan_quality
-#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__date_assign
-msgid "Assigned On"
-msgstr "Toegewezen op"
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__asked
+msgid "Asked"
+msgstr "Gevraagd"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_attachment_count
@@ -537,6 +574,7 @@ msgstr "Kan accepteren"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__check_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__check_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__check_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__check_id
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
 msgid "Check"
 msgstr "Controle"
@@ -596,6 +634,12 @@ msgid "Checks of a control point and given results stay."
 msgstr "Controles van een controlepunt en gegeven resultaten blijven bestaan."
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_new_wizard.py:0
+msgid "Choose a transfer or order."
+msgstr "Kies een verplaatsing of order."
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
 msgid "Close"
@@ -622,8 +666,10 @@ msgstr "Kleur"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__company_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__company_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__company_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__company_id
 msgid "Company"
 msgstr "Bedrijf"
 
@@ -634,9 +680,15 @@ msgid "Configuration"
 msgstr "Configuratie"
 
 #. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard__phase__confirm
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 msgid "Confirm"
 msgstr "Bevestigen"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Confirm Measure"
+msgstr "Meting bevestigen"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
@@ -654,8 +706,10 @@ msgid "Control Per"
 msgstr "Controle per"
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__point_id
-#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__point_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__point_id
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
 msgid "Control Point"
@@ -664,8 +718,14 @@ msgstr "Controlepunt"
 #. module: pan_quality
 #: model:ir.actions.act_window,name:pan_quality.action_point
 #: model:ir.ui.menu,name:pan_quality.menu_point
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
 msgid "Control Points"
 msgstr "Controlepunten"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Correct Measure"
+msgstr "Meting verbeteren"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__corrective_action
@@ -679,11 +739,21 @@ msgid "Counted In"
 msgstr "Geteld in"
 
 #. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+msgid "Create"
+msgstr "Aanmaken"
+
+#. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
 msgid "Create Alert"
 msgstr "Melding maken"
+
+#. module: pan_quality
+#: model_terms:ir.actions.act_window,help:pan_quality.action_template
+msgid "Create a worksheet template"
+msgstr "Maak een werkbladsjabloon"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
@@ -700,11 +770,14 @@ msgstr "Aangemaakt op"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__create_uid
 msgid "Created by"
 msgstr "Aangemaakt door"
 
@@ -718,13 +791,21 @@ msgstr "Aangemaakt door"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__create_date
 msgid "Created on"
 msgstr "Aangemaakt op"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__date_assign
+msgid "Date Assigned"
+msgstr "Toegewezen op"
 
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__day
@@ -744,6 +825,8 @@ msgstr "Omschrijving"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_accept_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_reject_wizard_form
 msgid "Discard"
 msgstr "Negeren"
 
@@ -755,14 +838,18 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_dialog__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__display_name
@@ -855,7 +942,9 @@ msgstr "Elke zoveelste begint bij 1."
 #. odoo-python
 #: code:addons/pan_quality/models/quality_question.py:0
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__result__fail
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_reject_wizard_form
 msgid "Fail"
 msgstr "Fout"
 
@@ -973,6 +1062,12 @@ msgid "Give a reason."
 msgstr "Geef een reden."
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_new_wizard.py:0
+msgid "Give a title."
+msgstr "Geef een titel."
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__good_qty
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__good_qty
 msgid "Good Quantity"
@@ -988,6 +1083,17 @@ msgstr "Goed: %s"
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__failure_location_ids
 msgid "Goods that failed can go here instead of to the destination."
 msgstr "Afgekeurde goederen kunnen hierheen in plaats van naar de bestemming."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_limits
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__has_limits
+msgid "Has Limits"
+msgstr "Heeft grenzen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__has_lots
+msgid "Has Lots"
+msgstr "Heeft partijen"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_measure
@@ -1036,14 +1142,18 @@ msgstr "Hoeveel van de producten je bekijkt."
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_dialog__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__id
 #: model:ir.model.fields,field_description:pan_quality.field_stock_picking__id
@@ -1085,9 +1195,13 @@ msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__note
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__note
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__note
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__note
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__instructions
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__instructions
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__instructions
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "Instructions"
 msgstr "Instructies"
@@ -1111,6 +1225,11 @@ msgid "Is Manual"
 msgstr "Is handmatig"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__is_open
+msgid "Is Open"
+msgstr "Is open"
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__label_made
 msgid "Label Made"
 msgstr "Label gemaakt"
@@ -1125,11 +1244,14 @@ msgstr "Label gemaakt"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__write_uid
 msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
 
@@ -1143,11 +1265,14 @@ msgstr "Laatst bijgewerkt door"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__write_date
 msgid "Last Updated on"
 msgstr "Laatst bijgewerkt op"
 
@@ -1173,6 +1298,7 @@ msgstr "Partij of regel"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__lot_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__lot_name
 msgid "Lot/Serial Number"
 msgstr "Partij/Serienummer"
 
@@ -1198,6 +1324,7 @@ msgstr "Materiaal"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__tolerance_max
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__tolerance_max
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__tolerance_max
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__maximum
 msgid "Maximum"
@@ -1208,6 +1335,7 @@ msgstr "Maximum"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__measure
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__measure
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__measure
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__measure
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__measure
 msgid "Measure"
@@ -1244,6 +1372,7 @@ msgstr "Berichten"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__tolerance_min
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__tolerance_min
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__tolerance_min
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__minimum
 msgid "Minimum"
@@ -1251,8 +1380,15 @@ msgstr "Minimum"
 
 #. module: pan_quality
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_question__maximum
-msgid "Minimum and maximum both zero: every measure is good."
-msgstr "Minimum en maximum allebei nul: elke meting is goed."
+msgid "Minimum and maximum both zero: no limits, every measure is good."
+msgstr "Minimum en maximum allebei nul: geen grenzen, elke meting is goed."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__tolerance_max
+msgid ""
+"Minimum and maximum both zero: no limits, who measures chooses Pass or Fail."
+msgstr ""
+"Minimum en maximum allebei nul: geen grenzen, wie meet kiest goed of fout."
 
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__month
@@ -1267,6 +1403,7 @@ msgstr "Verplaats naar"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__must_pass
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__must_pass
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__must_pass
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__must_pass
 msgid "Must Pass"
 msgstr "Moet goed zijn"
@@ -1287,6 +1424,7 @@ msgstr "Mijn meldingen"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__name
 msgid "Name"
 msgstr "Naam"
 
@@ -1294,6 +1432,11 @@ msgstr "Naam"
 #: model:pan.quality.alert.stage,name:pan_quality.stage_new
 msgid "New"
 msgstr "Nieuw"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_new_wizard
+msgid "New Quality Check"
+msgstr "Nieuwe kwaliteitscontrole"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_date_deadline
@@ -1333,6 +1476,7 @@ msgstr "Geen kwaliteitscontroles"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__norm
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__norm
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__norm
 msgid "Norm"
 msgstr "Norm"
@@ -1349,7 +1493,11 @@ msgid "Note"
 msgstr "Notitie"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__reason
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__reason
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__reason
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "Notes"
 msgstr "Notities"
@@ -1410,7 +1558,15 @@ msgstr "Alleen een kwaliteitsmanager accepteert een afgekeurde controle."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+msgid "Only an open check made by hand has its own instructions."
+msgstr ""
+"Alleen een open controle die met de hand is gemaakt heeft eigen instructies."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "Only for users of Quality."
 msgstr "Alleen voor gebruikers van Kwaliteit."
 
@@ -1470,7 +1626,13 @@ msgid "Overview"
 msgstr "Overzicht"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__own_note
+msgid "Own Instructions"
+msgstr "Eigen instructies"
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__pdf
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_report_type__pdf
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__pdf
 msgid "PDF"
 msgstr "PDF"
@@ -1486,6 +1648,7 @@ msgstr "Goed"
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__pass_fail
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__pass_fail
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__pass_fail
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__pass_fail
 msgid "Pass or Fail"
@@ -1519,10 +1682,18 @@ msgstr "Verplaatsing"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__picture
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__picture
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__picture
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__picture
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__picture
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__picture
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__picture
 msgid "Picture"
 msgstr "Foto"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Picture rejected: %s"
+msgstr "Foto afgekeurd: %s"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_dest_id
@@ -1533,6 +1704,12 @@ msgstr "Geplande locatie"
 #: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_package_id
 msgid "Planned Package"
 msgstr "Geplande verpakking"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__point_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__point_ids
+msgid "Point"
+msgstr "Punt"
 
 #. module: pan_quality
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_contact
@@ -1565,6 +1742,7 @@ msgstr "Afdrukken"
 
 #. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__print_label
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__print_label
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__print_label
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 msgid "Print Label"
@@ -1585,6 +1763,7 @@ msgstr "De rest verwerken"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__product_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__product_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__product_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__product_id
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__measure_on__product
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
@@ -1602,6 +1781,7 @@ msgid "Product Moves (Stock Move Line)"
 msgstr "Productverplaatsingen (voorraadverplaatsingsregel)"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__product_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__product_ids
 msgid "Products"
 msgstr "Producten"
@@ -1641,8 +1821,10 @@ msgstr "Kwaliteitsmeldingen"
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
 #: code:addons/pan_quality/models/quality_check.py:0
 #: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+#: model:ir.actions.server,name:pan_quality.action_picking_check
 #: model:ir.model,name:pan_quality.model_pan_quality_check
 msgid "Quality Check"
 msgstr "Kwaliteitscontrole"
@@ -1668,6 +1850,11 @@ msgstr "Kwaliteitscontrole"
 #: model:ir.model,name:pan_quality.model_pan_quality_point
 msgid "Quality Control Point"
 msgstr "Kwaliteitscontrolepunt"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_dialog
+msgid "Quality Dialog"
+msgstr "Kwaliteitsvenster"
 
 #. module: pan_quality
 #: model:ir.model,name:pan_quality.model_pan_quality_tag
@@ -1711,6 +1898,7 @@ msgstr "Vraag"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__question_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__question_ids
 msgid "Question Lines"
 msgstr "Vraagregels"
 
@@ -1718,7 +1906,9 @@ msgstr "Vraagregels"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__questions
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__question_ids
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__questions
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__questions
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
 msgid "Questions"
 msgstr "Vragen"
 
@@ -1729,6 +1919,7 @@ msgstr "Willekeurig"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__reason
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__reason
 msgid "Reason"
 msgstr "Reden"
 
@@ -1740,7 +1931,19 @@ msgid "Reference"
 msgstr "Referentie"
 
 #. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "Reject Picture"
+msgstr "Foto afkeuren"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_reject_wizard
+msgid "Reject the Picture of a Quality Check"
+msgstr "De foto van een kwaliteitscontrole afkeuren"
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__test_report_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__test_report_type
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__test_report_type
 msgid "Report Type"
 msgstr "Rapporttype"
@@ -1770,6 +1973,7 @@ msgid "Responsible User"
 msgstr "Verantwoordelijke gebruiker"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__result
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__result
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
 msgid "Result"
@@ -1821,6 +2025,11 @@ msgid "Solving"
 msgstr "Oplossen"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_split_from_id
+msgid "Split From"
+msgstr "Afgesplitst van"
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__stage_id
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
 msgid "Stage"
@@ -1859,6 +2068,7 @@ msgstr "Labels"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__team_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__team_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__team_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__team_id
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
@@ -1881,6 +2091,15 @@ msgstr "Tekst"
 #: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_worksheet_page
 msgid "The first page is 1."
 msgstr "De eerste pagina is 1."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_stock_move_line__pan_split_from_id
+msgid ""
+"The line this part was taken from. What was checked on that line was checked"
+" on this one."
+msgstr ""
+"De regel waar dit deel van is afgehaald. Wat op die regel is gecontroleerd, "
+"geldt ook voor deze."
 
 #. module: pan_quality
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_name
@@ -1939,6 +2158,7 @@ msgstr "Dit label bestaat al."
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__title
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__title
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__title
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__title
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__title
 msgid "Title"
 msgstr "Titel"
@@ -1962,6 +2182,7 @@ msgstr "Te testen"
 #: model:ir.model,name:pan_quality.model_stock_picking
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__picking_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__picking_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__picking_id
 msgid "Transfer"
 msgstr "Verplaatsing"
 
@@ -1973,6 +2194,7 @@ msgstr "Transport"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__test_type
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__test_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__test_type
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__test_type
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
 msgid "Type"
@@ -1992,6 +2214,7 @@ msgstr "Niet toegewezen"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__norm_unit
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__norm_unit
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__norm_unit
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__norm_unit
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__unit
 msgid "Unit of Measure"
@@ -2062,6 +2285,7 @@ msgstr "Werkinstructies"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__worksheet
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__worksheet
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__worksheet
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "Worksheet"
@@ -2078,7 +2302,37 @@ msgid "Worksheet Question"
 msgstr "Vraag op werkblad"
 
 #. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_template
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__template_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__template_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__template_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__template_id
+msgid "Worksheet Template"
+msgstr "Werkbladsjabloon"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_template
+#: model:ir.ui.menu,name:pan_quality.menu_template
+msgid "Worksheet Templates"
+msgstr "Werkbladsjablonen"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid ""
+"You measured %(measure)s and it should be between %(low)s and %(high)s."
+msgstr ""
+"Je hebt %(measure)s gemeten en het moet tussen %(low)s en %(high)s liggen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "You measured %s."
+msgstr "Je hebt %s gemeten."
+
+#. module: pan_quality
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__zpl
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_report_type__zpl
 #: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__zpl
 msgid "ZPL"
 msgstr "ZPL"
@@ -2087,6 +2341,11 @@ msgstr "ZPL"
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
 msgid "alias"
 msgstr "alias"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
+msgid "e.g. Final Inspection"
+msgstr "bijv. Eindcontrole"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
@@ -2100,6 +2359,7 @@ msgstr "bijv. Krassen op het blad"
 
 #. module: pan_quality
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
 #: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
 msgid "e.g. Weight"
 msgstr "bijv. Gewicht"

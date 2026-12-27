@@ -24,9 +24,9 @@ class PanQualityPoint(models.Model):
         return super()._has_operations() or bool(self.operation_id)
 
     @api.model
-    def _for_operation(self, picking_type, company):
+    def _for_operation(self, picking_type, company, on_demand=False):
         """The points of an operation belong to its work orders only."""
-        points = super()._for_operation(picking_type, company)
+        points = super()._for_operation(picking_type, company, on_demand)
         return points.filtered(lambda p: not p.operation_id)
 
 

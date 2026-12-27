@@ -22,3 +22,7 @@ access_quality_failed_line_group_stock_user,pan.quality.failed.line group_stock_
 access_quality_question_group_stock_user,pan.quality.question group_stock_user,model_pan_quality_question,stock.group_stock_user,1,0,0,0
 access_quality_question_group_manager,pan.quality.question group_manager,model_pan_quality_question,pan_quality.group_manager,1,1,1,1
 access_quality_check_wizard_question_group_stock_user,pan.quality.check.wizard.question group_stock_user,model_pan_quality_check_wizard_question,stock.group_stock_user,1,1,1,1
+access_quality_template_group_stock_user,pan.quality.template group_stock_user,model_pan_quality_template,stock.group_stock_user,1,0,0,0
+access_quality_template_group_manager,pan.quality.template group_manager,model_pan_quality_template,pan_quality.group_manager,1,1,1,1
+access_quality_new_wizard_group_stock_user,pan.quality.new.wizard group_stock_user,model_pan_quality_new_wizard,stock.group_stock_user,1,1,1,0
+access_quality_reject_wizard_group_user,pan.quality.reject.wizard group_user,model_pan_quality_reject_wizard,pan_quality.group_user,1,1,1,0

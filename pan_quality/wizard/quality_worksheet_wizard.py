@@ -12,7 +12,7 @@ class PanQualityCheckWizard(models.TransientModel):
     question_ids = fields.One2many(
         "pan.quality.check.wizard.question", "wizard_id", "Questions"
     )
-    answers_table = fields.Html(related="check_id.answers_table")
+    answers_table = fields.Html(related="check_id.answers_table", related_sudo=False)
 
     @api.model
     def default_get(self, fields):
@@ -56,6 +56,7 @@ class PanQualityCheckWizard(models.TransientModel):
 
 class PanQualityCheckWizardQuestion(models.TransientModel):
     _name = "pan.quality.check.wizard.question"
+    _inherit = "pan.quality.dialog"
     _description = "Worksheet Answer"
     _order = "id"
 

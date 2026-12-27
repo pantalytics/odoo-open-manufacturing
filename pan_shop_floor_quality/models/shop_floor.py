@@ -1,7 +1,8 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
-from odoo.addons.pan_shop_floor.models.shop_floor import Refused
+from odoo.addons.pan_quality.models.quality_check_answer import OutsideLimits
+from odoo.addons.pan_shop_floor.models.shop_floor import Ask, Refused
 from odoo.exceptions import UserError
 
 
@@ -55,6 +56,7 @@ class PanShopFloor(models.AbstractModel):
             if check.test_type == "worksheet"
             else [],
             "limits": check._limits_text() or "",
+            "judged": check.test_type == "measure" and not check.has_limits,
             "unit": check.norm_unit or "",
             "sample": check.sample or "",
             "lot": check.lot_name or "",
@@ -144,14 +146,24 @@ class PanShopFloor(models.AbstractModel):
                 ),
             )
         picture = op.get("picture")
-        check._answer(
-            op.get("result"),
-            op.get("measure"),
-            picture if isinstance(picture, str) else None,
-            str(op.get("note") or "")[:5000],
-            answers=op.get("answers"),
-            employee_id=employee.id,
-        )
+        try:
+            check._answer(
+                op.get("result"),
+                op.get("measure"),
+                picture if isinstance(picture, str) else None,
+                str(op.get("note") or "")[:5000],
+                confirmed="confirm_measure" in self._yes(op),
+                answers=op.get("answers"),
+                employee_id=employee.id,
+            )
+        except OutsideLimits as outside:
+            raise Ask(
+                str(outside),
+                [
+                    {"key": "correct_measure", "label": self.env._("Correct Measure")},
+                    {"key": "confirm_measure", "label": self.env._("Confirm Measure")},
+                ],
+            ) from None
 
     @api.model
     def _op_again(self, workorder, op, employee, age):

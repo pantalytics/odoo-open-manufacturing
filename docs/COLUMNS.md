@@ -14,9 +14,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 |---|---|
 | `active` `company_id` `name` `title` `sequence` `team_id` `user_id` `note` `reason` | The same name |
 | `picking_type_ids` `product_ids` `product_category_ids` `failure_location_ids` `failure_message` `check_ids` | The same name |
-| `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name |
+| `norm` `norm_unit` `tolerance_min` `tolerance_max` | The same name. Both limits 0: no limits |
 | `test_type_id` | `test_type`: instructions, pass_fail, measure, picture, print_label, worksheet. Register production, consumed or by-products: not a check here, the shop floor's own Done and Components do that; the instruction text comes in as instructions. Spreadsheet: instructions, with the file attached |
-| `worksheet_template_id` | `question_ids`, one per field of the template a person fills in: `name` is its label, `answer_type` measure for a number, pass_fail for a checkbox, else text; `required` off, as a template has no such rule. Its own pass rule is not kept: named in the report of the migration. A template without such a field: instructions |
+| `worksheet_template_id` | `template_id`: a `pan.quality.template` with `name`, `company_id` (empty: all companies) and `question_ids`, one per field of the template a person fills in: `name` is its label, `answer_type` measure for a number, pass_fail for a checkbox, else text; `required` off, as a template has no such rule. Its own pass rule is not kept: named in the report of the migration. A template without such a field: instructions |
 | `measure_on` | `measure_on`: operation, product, move_line is per lot or line |
 | `measure_frequency_type` | `frequency`; `nth` (every so many units) is a kind of ours |
 | `measure_frequency_value` | `frequency_percentage` |
@@ -35,7 +35,9 @@ Nothing loads them yet: that is for Migrate, and this page is what it works from
 
 | Enterprise | Here |
 |---|---|
-| `name` `title` `company_id` `team_id` `user_id` `control_date` `point_id` `picking_id` `product_id` `note` `additional_note` `picture` `measure` `alert_ids` `failure_location_id` `move_line_id` | The same name |
+| `name` `title` `company_id` `team_id` `user_id` `control_date` `point_id` `picking_id` `product_id` `additional_note` `picture` `measure` `alert_ids` `failure_location_id` `move_line_id` | The same name |
+| `note` `reason` | `own_note`, only of a check without a control point: `note` shows that, or the one of the control point. `reason`: the same name |
+| `worksheet_template_id` | `template_id`, for an open check |
 | `quality_state` | `state` |
 | `test_type_id` `measure_on` | As on the control point; `measure_on` is not kept on the check, its product and line say it |
 | `measure_success` | `state`; for a measure the server judges again only when it is answered again |

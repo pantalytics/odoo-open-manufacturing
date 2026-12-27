@@ -30,6 +30,11 @@ class TestPlmQuality(PlmCommon):
             ]
         )
 
+    def _template(self, questions):
+        return self.env["pan.quality.template"].create(
+            {"name": "Inspection", "question_ids": questions}
+        )
+
     def _steps(self, change):
         points = change.new_bom_id.operation_ids.pan_point_ids
         return points.with_user(self.engineer)
@@ -61,14 +66,22 @@ class TestPlmQuality(PlmCommon):
 
     def test_questions_in_what_changed(self):
         questions = [(0, 0, {"name": "Clean"}), (0, 0, {"name": "Dry"})]
-        self.read.write({"test_type": "worksheet", "question_ids": questions})
+        template = self._template(questions)
+        self.read.write({"test_type": "worksheet", "template_id": template.id})
         self._role(self.review, self.approver)
         change = self._change()
         self.assertFalse(change.line_ids, "a copy has the same questions")
         change.stage_id = self.review
         self._answer(change, self.approver)
         read = self._steps(change)[0]
-        read.question_ids[1].write(
+        shared = read.template_id.with_user(self.engineer)
+        with self.assertRaises(AccessError):
+            shared.question_ids[1].name = "Wet"
+        with self.assertRaises(AccessError):
+            shared.name = "Wet"
+        read.with_user(self.engineer).template_id = shared.copy()
+        self.assertFalse(change.line_ids, "a copy asks the same")
+        read.template_id.question_ids[1].with_user(self.engineer).write(
             {"answer_type": "measure", "minimum": 1, "maximum": 2, "unit": "%"}
         )
         rows = change.line_ids.mapped(
@@ -83,10 +96,13 @@ class TestPlmQuality(PlmCommon):
     def test_questions_of_the_current_version(self):
         """What changed in the current version meanwhile comes into the new one."""
         questions = [(0, 0, {"name": "Clean"})]
-        self.read.write({"test_type": "worksheet", "question_ids": questions})
+        template = self._template(questions)
+        self.read.write({"test_type": "worksheet", "template_id": template.id})
         change = self._change()
-        self.read.question_ids.name = "Very clean"
         read = self._steps(change)[0]
+        read.template_id = template.copy()
+        self.read.question_ids.name = "Very clean"
+        self.assertEqual(read.question_ids.mapped("name"), ["Clean"])
         change._take_theirs(
             {("step", "x"): self.read},
             {("step", "x"): read},

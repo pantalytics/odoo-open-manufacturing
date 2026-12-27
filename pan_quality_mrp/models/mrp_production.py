@@ -18,24 +18,50 @@ class MrpProduction(models.Model):
         for production in self:
             production.pan_alert_count = len(production.pan_alert_ids)
 
+    @api.depends(
+        "workorder_ids.state",
+        "move_finished_ids",
+        "move_finished_ids.quantity",
+        "move_finished_ids.product_uom",
+    )
+    def _get_produced_qty(self):
+        """Odoo adds up the finished moves as if all are in the unit of the order. After a part failed they are in
+        the unit of the product."""
+        res = super()._get_produced_qty()
+        for production in self:
+            unit = production.product_uom_id
+            moves = production.move_finished_ids.filtered(
+                lambda m, p=production: (
+                    m.state != "cancel" and m.picked and m.product_id == p.product_id
+                )
+            )
+            if moves.product_uom - unit:
+                made = sum(
+                    m.product_uom._compute_quantity(m.quantity, unit, round=False)
+                    for m in moves
+                )
+                production.qty_produced = unit.round(made)
+        return res
+
     def _pan_check_link(self):
         return {"production_id": self.id}
 
     def _pan_alert_values(self):
         return {**super()._pan_alert_values(), "product_id": self.product_id.id}
 
-    def _pan_plan(self):
-        plan = super()._pan_plan()
+    def _pan_plan(self, on_demand=False):
+        plan = super()._pan_plan(on_demand)
         points = self.env["pan.quality.point"]._for_operation(
-            self.picking_type_id, self.company_id
+            self.picking_type_id, self.company_id, on_demand
         )
         for point in points:
             plan += self._pan_plan_point(point, {"workorder_id": False})
         for workorder in self.workorder_ids:
-            if workorder.qty_reported_from_previous_wo >= workorder.qty_production > 0:
+            before = workorder.qty_reported_from_previous_wo
+            if not on_demand and before >= workorder.qty_production > 0:
                 continue  # all of it was made, and checked, in the order this one is a backorder of
             for point in workorder.operation_id.sudo().pan_point_ids:
-                if point.frequency != "on_demand":
+                if (point.frequency == "on_demand") == on_demand:
                     plan += self._pan_plan_point(point, {"workorder_id": workorder.id})
         return plan
 

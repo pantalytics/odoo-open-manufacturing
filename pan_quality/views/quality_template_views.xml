@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_template_list" model="ir.ui.view">
+        <field name="model">pan.quality.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_template_form" model="ir.ui.view">
+        <field name="model">pan.quality.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Final Inspection" /></h1>
+                    </div>
+                    <group groups="base.group_multi_company">
+                        <field name="company_id" />
+                    </group>
+                    <notebook>
+                        <page string="Questions" name="questions">
+                            <field name="question_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" />
+                                    <field name="answer_type" />
+                                    <field name="minimum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />
+                                    <field name="maximum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />
+                                    <field name="unit" invisible="answer_type != 'measure'" />
+                                    <field name="required" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Control Points" name="points" invisible="not point_ids">
+                            <field name="point_ids" readonly="1">
+                                <list>
+                                    <field name="title" />
+                                    <field name="product_ids" widget="many2many_tags" />
+                                    <field name="picking_type_ids" widget="many2many_tags" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_template_search" model="ir.ui.view">
+        <field name="model">pan.quality.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_template" model="ir.actions.act_window">
+        <field name="name">Worksheet Templates</field>
+        <field name="res_model">pan.quality.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a worksheet template</p>
+        </field>
+    </record>
+</odoo>

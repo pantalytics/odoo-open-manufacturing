@@ -58,6 +58,7 @@
                         </group>
                         <group name="what">
                             <field name="test_type" />
+                            <field name="template_id" invisible="test_type != 'worksheet'" required="test_type == 'worksheet'" />
                             <label for="norm" invisible="test_type != 'measure'" />
                             <div class="o_row" invisible="test_type != 'measure'">
                                 <field name="norm" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
@@ -80,10 +81,9 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Questions" name="questions" invisible="test_type != 'worksheet'">
-                            <field name="question_ids">
-                                <list editable="bottom">
-                                    <field name="sequence" widget="handle" />
+                        <page string="Questions" name="questions" invisible="test_type != 'worksheet' or not template_id">
+                            <field name="question_ids" readonly="1">
+                                <list no_open="1">
                                     <field name="name" />
                                     <field name="answer_type" />
                                     <field name="minimum" widget="pan_measure" invisible="answer_type != 'measure'" options="{'hide_trailing_zeros': True}" />

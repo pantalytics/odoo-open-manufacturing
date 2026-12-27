@@ -117,6 +117,8 @@ class Extra:
         if order.closed:
             return "error"
         good = 9 <= op["measure"] <= 11 if "measure" in op else op["result"] == "pass"
+        if not good and "measure" in op and "confirm_measure" not in op.get("yes", []):
+            return "ask"
         check["state"] = "pass" if good else "fail"
         return "ok"
 

@@ -206,7 +206,8 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
     leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
 57. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
     because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
-    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
+    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder. For a pick or a pack the final location says so: Odoo makes the
+    next transfer only after it. A move in another unit goes to the unit of the product when a part of it fails, because two pieces are no round number of dozens.
 58. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
 59. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
 60. A mail to a team makes an alert with Odoo's own alias, with nothing opened beside it: who may send is Odoo's choice on the alias. The sender is an address on the alert, not its Vendor: anybody can write any address.
@@ -247,6 +248,22 @@ What Enterprise's Master Production Schedule does. Tried on 19.0 at the commits 
 78. A minute that a work center is down counts once. What somebody blocked by hand stays as it is and the breakdown gets the time around it, also when the block is made, ended or changed later; of two
     breakdowns at once the first one has the time they share. Downtime is in working hours, as Odoo counts it: the time off of the breakdown itself does not make it zero.
 79. Preventive maintenance is time off, and no downtime. What was finished before this version is not booked afterwards.
+
+### Quality, after comparing with the documentation
+
+80. A measure outside the limits is asked once: Correct Measure or Confirm Measure. The server asks, not the screen: `_answer` raises `OutsideLimits` and writes nothing until it is called
+    with `confirmed`. The dialog and the tablet turn that into a question; another caller gets it as an error, never as a failed check. A worksheet names each question that is outside.
+81. Minimum and maximum both 0 is no limits, on a check as on a question. Nothing can judge such a Measure, so the one who measures says Pass or Fail. In the dialog an empty number and 0 look
+    the same, so there 0 is asked. A control point that was 0 to 0 around a norm of 0 meant exactly 0: the update writes it as -0.000001 to 0.000001.
+82. Questions are on a worksheet template, for as many control points and checks as want them. The update makes one template per company, title and list of questions. A change of a template changes
+    all open checks of it, so only who may change every control point that uses it may change it; anybody else who makes templates makes a copy. An answered check has its own copy of the questions.
+83. Who processes a transfer or order can make a check for it, through one method (`_pan_make_check`) that looks at the document, its products and its lots. They have no right to make checks
+    in another way. A control point on demand makes what it would have made by itself: a check per product or lot. A check by hand is open like any other, and holds the document back.
+    What it is about can end up on a backorder: then it goes along, as no plan makes it again.
+84. A picture passes when it is taken, as somebody has to go on. A user of Quality can fail it later, with a reason. When the document is done nothing moves by itself, as the goods can be
+    anywhere by then: the dialog offers an alert.
+85. A dialog is a table too, that anybody who may open it can fill over RPC. Every dialog of Quality inherits `pan.quality.dialog`, that looks whether its user may read each record it names, and
+    its fields read the check as that user.
 
 ## Not built
 
