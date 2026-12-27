@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 CLOSE = {"type": "ir.actions.act_window_close"}
@@ -39,6 +39,11 @@ class PanQualityCheckWizard(models.TransientModel):
     failure_location_id = fields.Many2one(
         "stock.location", "Move to", domain="[('id', 'in', location_ids)]"
     )
+    failed_qty = fields.Float("Failed Quantity", digits="Product Unit")
+    failed_unit = fields.Char(compute="_compute_failed_unit", compute_sudo=True)
+    failed_line_ids = fields.One2many(
+        "pan.quality.check.wizard.lot", "wizard_id", "Failed Lots/Serial Numbers"
+    )
 
     @api.depends_context("lang")
     @api.depends("check_id", "check_ids")
@@ -65,6 +70,25 @@ class PanQualityCheckWizard(models.TransientModel):
     def _compute_location_ids(self):
         for wizard in self:
             wizard.location_ids = wizard.check_id.point_id.failure_location_ids
+
+    @api.depends("check_id")
+    def _compute_failed_unit(self):
+        for wizard in self:
+            wizard.failed_unit = wizard.check_id._failed_product().uom_id.name
+
+    def _failed_values(self):
+        """All of it, for who failed the check to make less."""
+        there = self.check_id.sudo()._failed_from() if self.location_ids else {}
+        by_lot = len(there) > 1 and False not in there
+        return {
+            "failed_qty": 0 if by_lot else sum(there.values()),
+            "failed_line_ids": [Command.clear()]
+            + [
+                Command.create({"name": name, "quantity": qty, "failed_qty": qty})
+                for name, qty in there.items()
+                if by_lot
+            ],
+        }
 
     def _reopen(self, **vals):
         self.write(vals)
@@ -109,7 +133,7 @@ class PanQualityCheckWizard(models.TransientModel):
         if state == "fail" and (
             self.must_pass or self.failure_message or self.location_ids
         ):
-            return self._reopen(phase="failed")
+            return self._reopen(phase="failed", **self._failed_values())
         return self._next()
 
     def action_pass(self):
@@ -132,7 +156,17 @@ class PanQualityCheckWizard(models.TransientModel):
 
     def action_next(self):
         if self.failure_location_id:
-            self.check_id._set_failure_location(self.failure_location_id)
+            lines = self.failed_line_ids
+            lots = {line.name: line.failed_qty for line in lines if line.failed_qty}
+            if (lines and not lots) or (
+                self.failed_unit and not lines and not self.failed_qty
+            ):
+                raise UserError(self.env._("%s: enter the quantity.", self.title))
+            self.check_id._set_failure_location(
+                self.failure_location_id,
+                self.failed_qty if self.failed_unit else 0,
+                None if all(x.failed_qty == x.quantity for x in lines) else lots,
+            )
         return self._next()
 
     def action_check_again(self):
@@ -142,6 +176,16 @@ class PanQualityCheckWizard(models.TransientModel):
 
     def action_create_alert(self):
         return self.check_id.action_create_alert()
+
+
+class PanQualityCheckWizardLot(models.TransientModel):
+    _name = "pan.quality.check.wizard.lot"
+    _description = "Failed Lot or Serial Number"
+
+    wizard_id = fields.Many2one("pan.quality.check.wizard", ondelete="cascade")
+    name = fields.Char("Lot/Serial Number", required=True, readonly=True)
+    quantity = fields.Float(digits="Product Unit", readonly=True)
+    failed_qty = fields.Float("Failed Quantity", digits="Product Unit")
 
 
 class PanQualityAcceptWizard(models.TransientModel):

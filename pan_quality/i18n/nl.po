@@ -64,6 +64,12 @@ msgstr "%(product)s: minder dan %(total)s zijn goed."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%(product)s: no more than %(most)s can fail."
+msgstr "%(product)s: er kunnen er niet meer dan %(most)s afgekeurd zijn."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "%(test)g of %(quantity)g %(unit)s"
 msgstr "%(test)g van %(quantity)g %(unit)s"
@@ -71,8 +77,16 @@ msgstr "%(test)g van %(quantity)g %(unit)s"
 #. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check_answer.py:0
+#: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%s did not fail."
 msgstr "%s is niet afgekeurd."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s is about more than one product: only all of it can fail."
+msgstr ""
+"%s gaat over meer dan één product: alleen alles samen kan afgekeurd worden."
 
 #. module: pan_quality
 #. odoo-python
@@ -82,7 +96,7 @@ msgstr "%s is al afgesloten."
 
 #. module: pan_quality
 #. odoo-python
-#: code:addons/pan_quality/models/quality_check_answer.py:0
+#: code:addons/pan_quality/models/quality_failure.py:0
 msgid "%s is not a failure location of this control point."
 msgstr "%s is geen afkeurlocatie van dit controlepunt."
 
@@ -119,6 +133,13 @@ msgstr "%s: kies bewerkingen."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s: choose the lots or serial numbers."
+msgstr "%s: kies de partij- of serienummers."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
 #: code:addons/pan_quality/models/quality_label.py:0
 msgid "%s: enter the lot or serial number first."
 msgstr "%s: vul eerst het partij- of serienummer in."
@@ -132,6 +153,13 @@ msgstr "%s: vul de meting in."
 
 #. module: pan_quality
 #. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "%s: enter the quantity."
+msgstr "%s: vul de hoeveelheid in."
+
+#. module: pan_quality
+#. odoo-python
 #: code:addons/pan_quality/models/quality_label.py:0
 msgid "%s: print the label first."
 msgstr "%s: print eerst het label."
@@ -141,6 +169,12 @@ msgstr "%s: print eerst het label."
 #: code:addons/pan_quality/models/quality_check_answer.py:0
 msgid "%s: take a picture."
 msgstr "%s: maak een foto."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s: the lots or serial numbers have changed. Check again."
+msgstr "%s: de partij- of serienummers zijn veranderd. Controleer opnieuw."
 
 #. module: pan_quality
 #. odoo-python
@@ -368,6 +402,11 @@ msgid "Attachment Count"
 msgstr "Aantal bijlagen"
 
 #. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_stock_move_line__pan_failed_check_id
+msgid "Because of this check the line goes to a failure location."
+msgstr "Door deze controle gaat de regel naar een locatie voor afkeur."
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__is_blocking
 msgid "Blocks"
 msgstr "Blokkeert"
@@ -539,6 +578,7 @@ msgstr "Aangemaakt op"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_uid
@@ -554,6 +594,7 @@ msgstr "Aangemaakt door"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_date
@@ -585,6 +626,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__display_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__display_name
@@ -675,7 +717,28 @@ msgid "Failed"
 msgstr "Afgekeurd"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_text
+msgid "Failed Goods"
+msgstr "Afgekeurde goederen"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_check_wizard_lot
+msgid "Failed Lot or Serial Number"
+msgstr "Afgekeurd partij- of serienummer"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_lots
+msgid "Failed Lots"
+msgstr "Afgekeurde partijen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_line_ids
+msgid "Failed Lots/Serial Numbers"
+msgstr "Afgekeurde partij-/serienummers"
+
+#. module: pan_quality
 #: model:ir.model,name:pan_quality.model_pan_quality_failed_line
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_failed_check_id
 msgid "Failed Quality Check"
 msgstr "Afgekeurde kwaliteitscontrole"
 
@@ -685,6 +748,18 @@ msgstr "Afgekeurde kwaliteitscontrole"
 #: model:ir.model,name:pan_quality.model_pan_quality_failed_wizard
 msgid "Failed Quality Checks"
 msgstr "Afgekeurde kwaliteitscontroles"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__failed_qty
+msgid "Failed Quantity"
+msgstr "Afgekeurde hoeveelheid"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_unit
+msgid "Failed Unit"
+msgstr "Eenheid"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failure_location_id
@@ -788,6 +863,11 @@ msgid "High"
 msgstr "Hoog"
 
 #. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__failed_qty
+msgid "How many go to the failure location. Zero is all of it."
+msgstr "Hoeveel er naar de locatie voor afkeur gaan. Nul is alles."
+
+#. module: pan_quality
 #: model:ir.model.fields,help:pan_quality.field_pan_quality_point__sample_percentage
 msgid "How many of the products to look at."
 msgstr "Hoeveel van de producten je bekijkt."
@@ -798,6 +878,7 @@ msgstr "Hoeveel van de producten je bekijkt."
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__id
@@ -878,6 +959,7 @@ msgstr "Label gemaakt"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_uid
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_uid
@@ -893,6 +975,7 @@ msgstr "Laatst bijgewerkt door"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_date
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_date
@@ -922,6 +1005,7 @@ msgstr "Partij of regel"
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__lot_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__lot_name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__name
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__lot_name
 msgid "Lot/Serial Number"
 msgstr "Partij/Serienummer"
@@ -1001,7 +1085,7 @@ msgstr "Maanden"
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failure_location_id
 msgid "Move to"
-msgstr "Verplaatsen naar"
+msgstr "Verplaats naar"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__must_pass
@@ -1237,6 +1321,16 @@ msgid "Picture"
 msgstr "Foto"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_dest_id
+msgid "Planned Location"
+msgstr "Geplande locatie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_package_id
+msgid "Planned Package"
+msgstr "Geplande verpakking"
+
+#. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__position
 msgid "Position"
 msgstr "Positie"
@@ -1288,7 +1382,7 @@ msgstr "Productcategorieën"
 #. module: pan_quality
 #: model:ir.model,name:pan_quality.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
-msgstr "Productverplaatstingen (voorraadverplaatsingsregels)"
+msgstr "Productverplaatsingen (voorraadverplaatsingsregel)"
 
 #. module: pan_quality
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__product_ids
@@ -1377,6 +1471,7 @@ msgid "Quality Teams"
 msgstr "Kwaliteitsteams"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__quantity
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__quantity
 msgid "Quantity"
 msgstr "Hoeveelheid"
@@ -1553,6 +1648,11 @@ msgid "The quantity to test is above 0 and at most 100 percent."
 msgstr "De te testen hoeveelheid is hoger dan 0 en hoogstens 100 procent."
 
 #. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__failed_lots
+msgid "The same per lot or serial number: {name: quantity}."
+msgstr "Hetzelfde per partij- of serienummer: {naam: hoeveelheid}."
+
+#. module: pan_quality
 #. odoo-python
 #: code:addons/pan_quality/models/quality_check.py:0
 msgid "There are no checks to do."
@@ -1676,6 +1776,7 @@ msgid "Weeks"
 msgstr "Weken"
 
 #. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__wizard_id
 #: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__wizard_id
 msgid "Wizard"
 msgstr "Wizard"

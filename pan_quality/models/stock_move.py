@@ -13,8 +13,10 @@ class StockMove(models.Model):
         return moves
 
     def _action_done(self, cancel_backorder=False):
-        self._pan_check_quality()
-        return super()._action_done(cancel_backorder=cancel_backorder)
+        failed = self._pan_check_quality()._pan_split_failed()
+        return super(StockMove, self | failed)._action_done(
+            cancel_backorder=cancel_backorder
+        )
 
     def _pan_check_quality(self):
         """The one place every transfer passes, from whatever screen, batch or call."""
@@ -28,6 +30,7 @@ class StockMove(models.Model):
         )
         for document, own in moves._pan_by_document():
             document._pan_guard(own)
+        return moves
 
     def _pan_by_document(self):
         """These moves per transfer or order whose checks they wait for."""

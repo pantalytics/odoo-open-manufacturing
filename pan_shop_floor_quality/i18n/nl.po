@@ -36,6 +36,12 @@ msgid "Display Name"
 msgstr "Schermnaam"
 
 #. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/failed.xml:0
+msgid "How many failed?"
+msgstr "Hoeveel afgekeurd?"
+
+#. module: pan_shop_floor_quality
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_mrp_production__id
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_quality_check__id
 #: model:ir.model.fields,field_description:pan_shop_floor_quality.field_pan_shop_floor__id
@@ -52,6 +58,12 @@ msgstr "Laden"
 #: model:ir.model,name:pan_shop_floor_quality.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "Productieorder"
+
+#. module: pan_shop_floor_quality
+#. odoo-javascript
+#: code:addons/pan_shop_floor_quality/static/src/failed.xml:0
+msgid "Move to"
+msgstr "Verplaats naar"
 
 #. module: pan_shop_floor_quality
 #. odoo-javascript

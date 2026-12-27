@@ -140,6 +140,35 @@ class TestSteps(ShopFloorCommon):
         quants = self.quant._gather(self.table, location, strict=True)
         self.assertEqual(sum(quants.mapped("quantity")), 5)
 
+    def test_failure_location_for_a_part(self):
+        """Twice sent is once booked, and what the device says is checked."""
+        location = self.env["stock.location"].create(
+            {"name": "Rejected", "location_id": self.stock.id, "usage": "internal"}
+        )
+        self.point.failure_location_ids = location
+        saw, paint = self._order().workorder_ids
+        step = self._steps(saw)[0]["id"]
+        self.ok(saw, "step", step=step, measure=20)
+        self.assertEqual(
+            self._steps(saw)[0]["failed_from"],
+            {"total": 5, "unit": "Units", "digits": 2, "lots": []},
+        )
+        values = {"step": step, "location": location.id}
+        for wrong in ({"quantity": 6}, {"quantity": "2"}, {"lots": {"X": 1}}):
+            self.refused("error", saw, "location", **values, **wrong)
+        self.ok(saw, "location", **values, quantity=2)
+        self.ok(saw, "location", **values, quantity=2)
+        self.assertIn("2 Units", self._steps(saw)[0]["location"])
+        self.ok(saw, "done", qty=5, seen=0)
+        self.ok(paint, "done", qty=5, seen=0)
+        self.ok(paint, "close")
+        count = {}
+        for quant in self.env["stock.quant"].search(
+            [("product_id", "=", self.table.id), ("location_id.usage", "=", "internal")]
+        ):
+            count[quant.location_id] = count.get(quant.location_id, 0) + quant.quantity
+        self.assertEqual(count, {self.stock: 3, location: 2})
+
     def test_checks_of_the_order_are_at_the_end(self):
         self.point.active = False
         self.env["pan.quality.point"].create(

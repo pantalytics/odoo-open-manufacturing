@@ -40,7 +40,9 @@ team or change here have no messages of their own (`message_ids` on `quality.ale
 | `test_type_id` `measure_on` | As on the control point; `measure_on` is not kept on the check, its product and line say it |
 | `measure_success` | `state`; for a measure the server judges again only when it is answered again |
 | `lot_ids` `lot_line_id` | `lot_name`: one lot per check. More lots on one check: all names, with a comma |
-| `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); `qty_passed` of a failed check is `good_qty`, which goes on when the rest is processed; `qty_failed` goes in `additional_note` when both are there |
+| `qty_tested` `qty_passed` `qty_failed` | `sample` as text ("5 of 20 Units"); `qty_passed` of a failed check is `good_qty`, which goes on when the rest is processed; `qty_failed` with a `failure_location_id` is `failed_qty`, in the unit of the product, and 0 when all of it failed. A `qty_failed` without a location goes in `additional_note` |
+| none | `failed_lots`: per lot or serial number, `{"SN1": 1}`. Only for an open check of a product with lots; its sum is `failed_qty` |
+| none | `stock.move.line` `pan_failed_check_id` `pan_planned_dest_id` `pan_planned_package_id`: worked out on what is open. Start empty |
 | `production_id` `workorder_id` | The same name (with Manufacturing) |
 | `employee_id` | `employee_id` (with the shop floor) |
 | none | `test_report_type`: that of the control point. `label_made`: the label was asked. On for a print label check that was passed |

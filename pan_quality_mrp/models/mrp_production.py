@@ -132,7 +132,8 @@ class MrpProduction(models.Model):
         self._pan_touch()
         self._pan_sync_checks(closed=True)
         checks = self.sudo().pan_check_ids
-        checks._send_to_failure_location()
+        if moves and self.bom_id.type != "subcontract":
+            self._pan_send_failed(checks, moves)
         self._pan_refuse(checks)
 
     def write(self, vals):

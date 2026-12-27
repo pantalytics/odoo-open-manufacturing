@@ -47,6 +47,7 @@ msgstr "Controles te doen"
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__display_name
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__display_name
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move__display_name
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move_line__display_name
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
@@ -59,6 +60,7 @@ msgstr "Schermnaam"
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__id
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_point__id
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move__id
+#: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_move_line__id
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
@@ -69,6 +71,11 @@ msgstr "ID"
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_pan_quality_check__production_id
 msgid "Manufacturing Order"
 msgstr "Productieorder"
+
+#. module: pan_quality_mrp
+#: model:ir.model,name:pan_quality_mrp.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Productverplaatsingen (voorraadverplaatsingsregel)"
 
 #. module: pan_quality_mrp
 #: model:ir.model.fields,field_description:pan_quality_mrp.field_mrp_production__pan_check_state

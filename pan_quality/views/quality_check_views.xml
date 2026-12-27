@@ -81,6 +81,7 @@
                             <field name="control_date" readonly="1" />
                             <field name="additional_note" readonly="1" invisible="not additional_note" />
                             <field name="failure_location_id" readonly="1" invisible="not failure_location_id" />
+                            <field name="failed_text" invisible="not failed_text" />
                             <field name="good_qty" readonly="1" invisible="not good_qty" />
                             <field name="accepted_by_id" readonly="1" invisible="not accepted_by_id" />
                             <field name="accepted_reason" readonly="1" invisible="not accepted_by_id" />

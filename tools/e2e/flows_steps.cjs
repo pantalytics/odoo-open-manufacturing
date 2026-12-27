@@ -85,6 +85,43 @@ module.exports = async ({f, shot}) => {
         return (after === "pass" && text.split("^XA").length === 3 && text.includes(`ST${RUN}`)) || `${after} ${text}`;
     });
 
+    // What is on hand, in the quants themselves: {location: quantity}
+    const onHand = async (product) => {
+        const quants = await s.call("stock.quant", "search_read", [[["product_id", "=", product], ["location_id.usage", "=", "internal"]], ["location_id", "quantity"]]);
+        const count = {};
+        for (const {location_id, quantity} of quants) {
+            const name = location_id[1].split("/").pop();
+            count[name] = (count[name] || 0) + quantity;
+        }
+        return JSON.stringify(Object.fromEntries(Object.entries(count).filter(([, quantity]) => quantity).sort()));
+    };
+    const [rejected] = await s.call("stock.location", "create", [[{name: `Rejected ${RUN}`, usage: "internal"}]]);
+    const failure_location_ids = [[4, rejected]];
+
+    await check("F40", "two of five fail: two go to the failure location, also sent without network", async () => {
+        const shelf = await f.product("Shelf");
+        const {operations} = await f.bom(shelf, [[f.wood, 1]], ["Cutting"]);
+        await f.point("Straight", {operation_id: operations[0], failure_location_ids});
+        const order = await f.order(shelf, 5);
+        await u.order(order.workorders[0]);
+        await u.step("fail");
+        await u.booked();
+        await u.away();
+        await u.step("location");
+        await page.click('.o_pan_floor_sheet [data-key="6"]');
+        await page.waitForSelector(".o_pan_floor_sheet button[name=confirm]:disabled");
+        await page.click('.o_pan_floor_sheet [data-key="Backspace"]');
+        await page.click('.o_pan_floor_sheet [data-key="2"]');
+        await shot(page, "failed-part");
+        await page.click(".o_pan_floor_sheet button[name=confirm]");
+        await u.back();
+        await u.booked();
+        await page.waitForSelector('.o_pan_floor_steps button:has-text("Straight")');
+        await s.call("mrp.production", "button_mark_done", [[order.id]]);
+        const count = await onHand(shelf);
+        return count === JSON.stringify({[`Rejected ${RUN}`]: 2, Stock: 3}) || count;
+    });
+
     const w = await open(f.worker.login);
     await check("Q23", "the worksheet of a check on a receipt", async () => {
         const resin = await f.product("Resin");
@@ -118,6 +155,25 @@ module.exports = async ({f, shot}) => {
         const file = require("fs").readFileSync(await (await download).path());
         await w.page.waitForSelector(".modal >> text=Tile colour");
         return file.subarray(0, 4).toString() === "%PDF";
+    });
+    await check("Q25", "two of ten fail on a receipt: eight come in, two go to the failure location, in one validation", async () => {
+        const pipe = await f.product("Pipe");
+        await f.point("Pipe check", {picking_type_ids: [[4, f.receipts]], product_ids: [[4, pipe]], failure_location_ids});
+        const receipt = await f.receipt(pipe, 10);
+        await w.go(`odoo/action-stock.action_picking_tree_all/${receipt}`);
+        await w.page.click("button[name=button_validate]");
+        await w.page.click(".modal footer:not(.d-none) button[name=action_fail]:visible");
+        await w.page.click(".modal [name=failure_location_id] input");
+        await w.page.click(`.o-autocomplete--dropdown-item:has-text("Rejected ${RUN}")`);
+        await w.page.fill(".modal [name=failed_qty] input", "2");
+        await shot(w.page, "failed-receipt");
+        await w.page.click(".modal footer:not(.d-none) button[name=action_next]:visible");
+        await w.page.waitForSelector(".modal", {state: "detached"});
+        await w.page.click("button[name=button_validate]");
+        await w.page.waitForSelector(".o_arrow_button_current:has-text('Done')");
+        await shot(w.page, "failed-receipt-done");
+        const count = await onHand(pipe);
+        return count === JSON.stringify({[`Rejected ${RUN}`]: 2, Stock: 8}) || count;
     });
     await check("Q00", "no error in the browser", () => {
         const errors = [...u.errors, ...w.errors].filter((line) => !line.includes("ERR_INTERNET_DISCONNECTED"));

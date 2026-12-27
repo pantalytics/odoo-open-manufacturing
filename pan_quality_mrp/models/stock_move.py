@@ -13,3 +13,26 @@ class StockMove(models.Model):
             for production in self.production_id
         ]
         return super()._pan_by_document() + orders
+
+    def _pan_is_subcontract(self):
+        """The field is there with mrp_subcontracting, which this module does not need."""
+        return "is_subcontract" in self._fields and self.is_subcontract
+
+    def _pan_is_owed(self):
+        """What a subcontractor made is there, whatever is wrong with it."""
+        return not self._pan_is_subcontract() and super()._pan_is_owed()
+
+    def _pan_failed_move_values(self, location, quantity):
+        vals = super()._pan_failed_move_values(location, quantity)
+        if self._pan_is_subcontract():
+            vals["is_subcontract"] = True
+        return vals
+
+
+class StockMoveLine(models.Model):
+    _inherit = "stock.move.line"
+
+    def _pan_split_off(self, quantity):
+        # The total stays the same, so the order of a subcontractor has nothing to follow in between.
+        self = self.with_context(mrp_subcontracting=True)
+        return super()._pan_split_off(quantity)

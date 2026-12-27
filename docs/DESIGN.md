@@ -156,6 +156,11 @@ test. Here that is several control points, shown one after the other.
     one that did not come says No network.
 51. A label is one of Community's own, for the product or lot the check is about, in the layout of the operation type. The check is passed after the browser had the file: a download that fails
     leaves it open, and the server refuses a pass without a label that was asked. Without network there is no label, so the step waits.
+52. How many failed is said with the failure location: all of it, a number, or which lots. Which lines go there is worked out again right before the goods move, and what goes has a move of its own then,
+    because deliveries, purchases and the next transfer look at moves and not at lines. Received or made goods are there whatever is wrong with them: no backorder. Goods that somebody still waits for
+    (a delivery, a pick for another transfer) stay on the demand: the failed ones are on the backorder.
+53. Two checks that both find a part failed mean different pieces: the numbers add up, never above what there is. With serial numbers the same piece counts once.
+54. When fewer move than were checked, the failed ones are taken from what moves. When the lot that failed has another number since, the document waits until it is checked again.
 
 ## Not built
 

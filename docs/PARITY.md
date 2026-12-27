@@ -55,7 +55,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Checks on transfers and orders | Answer them there, and the document waits | there | Also over the API and in a batch | |
 | Checks by hand | One check without a control point | there | | |
 | Quality alerts | Stages, team, root cause, tags, priority, corrective and preventive actions | there | | |
-| Failure location | What failed goes to a chosen location | partly | The whole quantity of the check goes there. When a part is good, the good part goes on and the rest waits on a backorder | 5 |
+| Failure location | What failed goes to a chosen location | there | All of it, a number, or the lots and serial numbers that failed, in one validation | |
 | Print Label | A step that prints the label of the product or lot | there | With the labels and layouts of Community. No choice of printer: that is what the browser or a printer module does | |
 | Worksheet in PDF | A document on a check | there | | |
 | Overview per team | Teams with the number of open checks and alerts | missing | Teams are only in Configuration | 9 |

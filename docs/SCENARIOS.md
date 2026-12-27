@@ -39,6 +39,11 @@ leaves over it. The last column says how each was run:
 | Q22 | Dutch receiver | Types 10,2 or 10.2 | Both are 10.2 | must | js |
 | Q23 | Receiver | Opens a check with a PDF | It is in the dialog and on the check, at the page the control point says. A colleague without Inventory, another company and nobody at all cannot read it; a file that is not a PDF is refused | must | unit, browser Q23 |
 | Q24 | Receiver | Has to print the label of what came in, as PDF or ZPL | One per unit, one per lot, also of a lot that is only a name yet; the check is passed after the download and not before; asked for the lot when there is none. Again from the check | must | unit, js, browser Q24. Not on a real label printer |
+| Q25 | Receiver | Two of ten failed, sends those to the failure location | Eight on the shelf and two there, in one validation, without a backorder. Right with lots, serial numbers, packages, reservations, another unit, a part that comes in, two checks, a batch, and with the location or number changed after; compared with a count of the stock table | must | unit, browser Q25 |
+| Q26 | Shipper | Two of ten failed on a delivery | Eight are delivered on the sales order, two are on the backorder | must | unit |
+| Q27 | Receiver | Two of ten failed and the goods go on to a next transfer | The next transfer is for eight and never takes the failed ones | must | unit |
+| Q28 | Receiver | Checked again after it went to the failure location, and passed | It goes where it was planned | must | unit |
+| Q29 | Receiver | Two people say how many failed while a third validates | One of the two counts, and all ten are there | must | unit, three transactions |
 
 ## Quality in manufacturing
 
@@ -93,6 +98,7 @@ leaves over it. The last column says how each was run:
 | F37 | Manager | Archives or deletes the only Allowed Operator | The work center stays closed and says why; deleting is refused | must | unit |
 | F38 | Operator | Comes to a step with a PDF | It is there at its page, one page at a time, larger with a tap | must | unit, browser F38 |
 | F39 | Operator | Comes to a step that prints the label of what is made, before the order is closed | Printed and passed; without network it says so and waits; Print Again | must | unit, browser F39 |
+| F40 | Operator | Two of five failed at a step, also without network | Two of the finished product go to the failure location when the order is closed; more than there is, is refused. With serial numbers: which. Also on an order of a subcontractor, in three steps and with a backorder | must | unit, js, browser F40. The subcontractor: run `all` |
 
 ## What goes wrong on the shop floor
 

@@ -134,6 +134,12 @@ class PanQualityDocument(models.AbstractModel):
         """The values that link a check to this document."""
         raise NotImplementedError
 
+    def _pan_send_failed(self, checks, moves):
+        """Right before these moves are done: what failed goes to its failure location, and nothing else does."""
+        lines = moves.move_line_ids.filtered("picked")
+        (self.sudo().pan_check_ids - checks)._sent_lines()._pan_take_back()
+        checks._send_to_failure_location(lines)
+
     # -- what holds it back --------------------------------------------------------------------
 
     def _pan_refuse(self, checks):
