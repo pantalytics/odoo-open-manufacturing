@@ -204,3 +204,24 @@ class TestOrders(PlmCommon):
         self._next()
         order.action_pan_new_version()
         self.assertTrue(all(order.workorder_ids.mapped("date_start")))
+
+    def test_components_picked_first(self):
+        """In two steps the transfer brings what the new version needs, and one that was done keeps the order."""
+        warehouse = self.env["stock.warehouse"].search(
+            [("lot_stock_id", "=", self.stock.id)]
+        )
+        warehouse.manufacture_steps = "pbm"
+        waits, brought = self._order(), self._order()
+        picking = brought.picking_ids
+        self.assertEqual(len(picking), 1)
+        picking.move_ids.picked = True
+        picking.button_validate()
+        self.assertEqual(picking.state, "done")
+        self._next()
+        self.assertEqual(brought.pan_keeps_version, "Components picked")
+        waits.action_pan_new_version()
+        self.assertEqual(self._needs(waits), self._expected(6))
+        coming = Counter()
+        for move in waits.picking_ids.move_ids.filtered(lambda m: m.state != "cancel"):
+            coming[move.product_id.name] += move.product_uom_qty
+        self.assertEqual({k: v for k, v in coming.items() if v}, {"Wood": 9, "Glue": 3})
