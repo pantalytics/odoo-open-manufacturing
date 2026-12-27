@@ -19,7 +19,7 @@ Shop floor, quality and engineering changes for Odoo 19 Community. [docs/DESIGN.
 
 ```bash
 tools/ci_test.sh                  # Docker: tests, JavaScript tests in Chrome, and uninstall; four databases
-RUNS=plm tools/ci_test.sh         # one of them: all, quality, floor, plm
+RUNS=plm tools/ci_test.sh         # one of them, see the top of the script
 BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .             # the version in .github/workflows/ci.yml
 BASE=http://127.0.0.1:8069 DB=factory node tools/e2e/run.cjs [floor trouble quality plm]   # a running Odoo, admin/admin, a fresh database

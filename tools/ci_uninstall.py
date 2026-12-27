@@ -93,6 +93,12 @@ if "mrp" in Module.search([("state", "=", "installed")]).mapped("name"):
         if "pan_shop_floor_cost" in names:
             tap("close")
             assert workorder.pan_employee_costs_hour == 30
+    if "pan_mrp_analysis" in names:
+        if order.state != "done":
+            order.qty_producing = 2
+            order._set_qty_producing()
+            order.button_mark_done()
+        assert env["pan.mrp.analysis"].browse(order.id).quantity_produced == 2
 
 env.cr.commit()
 kept = [

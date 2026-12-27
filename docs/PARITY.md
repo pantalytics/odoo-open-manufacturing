@@ -94,7 +94,7 @@ materials, work in progress entries, split, merge, backorders, by-products, unbu
 | Planning by order | The same per manufacturing order, with arrows between work orders | there | Same: arrows, and red when one starts before the one it waits for is finished | |
 | Moving what depends on it | Later work orders move along, with or without the time between them | partly | Moving an order plans its work orders again; moving one work order moves nothing else and marks the conflict. Belongs in Open Planning | |
 | Manufacturing orders on a Gantt | The orders themselves on a time line | there | Same module | |
-| Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | missing | Community has the cost of one order at a time | 4 |
+| Production Analysis | Cost per unit, components, labour, operations, duration and yield over all orders | there | | |
 | Equipment of a work center | Equipment and maintenance requests on the work center, time between failures | missing | Community has Maintenance and Manufacturing, and nothing between them | 7 |
 | Employee cost | What operators cost, in the cost of an order | partly | Of who worked, at their own hourly cost. No amount per work center, and not in the expected cost of a bill of materials | 10 |
 | Orders in Barcode | Components and products of an order in the Barcode app | there | `pan_barcode_mrp` of Open Barcode | |

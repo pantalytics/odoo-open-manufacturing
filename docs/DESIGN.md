@@ -26,6 +26,8 @@ A company takes only what it needs. The modules marked "by itself" install when 
 | `pan_shop_floor` | The operator's screen | `mrp`, `hr`, `barcodes` |
 | `pan_shop_floor_quality` | Checks and instructions as steps on that screen, by itself | `pan_shop_floor`, `pan_quality_mrp` |
 | `pan_shop_floor_cost` | What people cost in the cost of an order, by itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
+| `pan_mrp_analysis` | Production Analysis over all orders that are done | `mrp_account` |
+| `pan_mrp_analysis_labour` | What people cost in it, by itself | `pan_shop_floor_cost`, `pan_mrp_analysis` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | The checks of an operation in what changed, by itself | `pan_plm`, `pan_quality_mrp` |
 
@@ -149,6 +151,13 @@ test. Here that is several control points, shown one after the other.
 48. **Who sees it is as in Odoo: officers of Employees.** The cost per hour is on no screen or RPC for others, and for them the cost report of an order is without the people. What is left
     is what valuing it means: the value of the product has it in, so who knows the price of everything else can subtract. Of one order with one operator that is an hourly cost.
     The analytic lines of a work order are without the people for the same reason: they show hours next to an amount to whoever sees a project.
+
+**Production Analysis**
+50. One row per order that is done, with the amounts of Odoo's own overview of that order, worked out when it is opened: a correction shows at once and nothing can differ. The cost of a
+    subcontractor is in the total too: the overview leaves it out, the value of the product has it in. Of a group the cost of one is all cost divided by all that was made, not the average of
+    the orders.
+51. It is a module of its own that comes with Shop Floor when there is accounting, and can be installed without it. What people cost is in it only for officers of Employees (48); for others it is
+    in no total and no cost per unit.
 
 ## Not built
 

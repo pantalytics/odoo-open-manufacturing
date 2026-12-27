@@ -128,11 +128,21 @@ leaves over it. The last column says how each was run:
 | E12 | Engineer | Changes a kit that open sales orders still deliver | Said at Start, refused at Apply | must | unit |
 | E13 | Engineer named as approver | Approves an own change | Allowed; not when the stage says so | | unit |
 
+## Reporting
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| A01 | Owner | Looks what a product costs per month | Cost per unit, components, operations, by-products, duration and yield; each order the same to the cent as its own overview, with other units, by-products, backorders, scrap, wood of a customer and another currency | must | unit, 8 random orders beside the overview, browser A01 |
+| A02 | Production manager | Opens the reports of work centers | Work Orders and Overall Equipment Effectiveness under Reporting; OEE, Lost, Load and Performance on the work center. Community's own | | browser A02 |
+| A03 | Planner | Looks what is late, and gives what is made to a delivery | Late and Delayed Productions in the filters of the orders; Allocation on the order when that setting is on. Community's own | | browser A03 |
+| A04 | Production manager without rights on employees | Looks for what a colleague costs in the analysis, on the screen and over RPC | Not there, and in no total | must | unit |
+| A05 | Officer of Employees | Looks what people cost over all orders | The same as the cost report of each order: two people at once, one person at two orders, corrected time | must | unit, random |
+
 ## Installing and leaving
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm and cost |
+| S01 | Administrator | Installs only one of the apps | Works without the others | must | `tools/ci_test.sh`, runs quality, floor, plm, cost and analysis |
 | S02 | Administrator | Uninstalls | Nothing of ours is left; transfers, orders and bills of materials stay as they were | must | `tools/ci_test.sh`, after making a transfer, an order and a change |
 | S03 | Dutch user | Uses it in Dutch | Every word is Dutch | must | hand: every term has a translation; Quality, a change and the shop floor looked at in Dutch. Not read by a Dutch factory |
 

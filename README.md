@@ -22,6 +22,9 @@ came out, is in [docs/SCENARIOS.md](docs/SCENARIOS.md), with a list of what was 
 - Alerts with stages, causes and actions.
 - On the shop floor the checks of an operation are its steps.
 
+**Production Analysis**
+- Under Manufacturing > Reporting: cost per unit, components, operations, people, duration and yield of the orders that are done, per product and month, in a pivot, graph or list.
+
 **Engineering Changes**
 - A change makes the next version of a bill of materials. Production goes on with the current one until the change is applied, now or at a date.
 - What changed, line by line. Approvals per stage; they count for what was seen, so a later edit asks again.
@@ -37,6 +40,8 @@ In English and Dutch.
 | `pan_shop_floor` | The shop floor | `mrp`, `hr`, `barcodes` |
 | `pan_shop_floor_quality` | Checks as steps on the shop floor; installs itself | `pan_shop_floor`, `pan_quality_mrp` |
 | `pan_shop_floor_cost` | What people cost in the cost of an order; installs itself | `pan_shop_floor`, `mrp_account`, `hr_hourly_cost` |
+| `pan_mrp_analysis` | Production Analysis: what orders cost, how long they took and what they yielded | `mrp_account` |
+| `pan_mrp_analysis_labour` | What people cost in Production Analysis; installs itself, and Production Analysis with it | `pan_shop_floor_cost`, `pan_mrp_analysis` |
 | `pan_plm` | Engineering changes | `mrp` |
 | `pan_plm_quality` | Quality steps in an engineering change; installs itself | `pan_plm`, `pan_quality_mrp` |
 
@@ -44,7 +49,8 @@ In English and Dutch.
 
 1. Get this repository on the server, branch `19.0` once there is a release, `main` until then.
 2. Put its folder on `addons_path`, next to Odoo's own: `addons_path = /path/to/odoo/addons,/path/to/odoo-open-manufacturing`
-3. Restart Odoo, choose Update Apps List, and install Quality, Shop Floor or Engineering Changes.
+3. Restart Odoo, choose Update Apps List, and install Quality, Shop Floor or Engineering Changes. Production Analysis comes with Shop Floor when there is accounting, and can be
+   installed without it.
 
 The shop floor needs HTTPS for the camera. Uninstalling an app removes its records; transfers, orders and bills of materials stay.
 
