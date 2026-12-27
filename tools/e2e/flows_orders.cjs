@@ -166,6 +166,7 @@ module.exports = async ({f, shot}) => {
         await home();
         await page.waitForSelector("button[name=choose_centers]");
         await u.press("choose_centers");
+        await page.waitForSelector(".o_pan_floor_sheet button[aria-pressed]");
         for (const one of await page.locator(".o_pan_floor_sheet button[aria-pressed]").all()) {
             if (!(await one.innerText()).includes(`Saw ${RUN}`)) {
                 await one.click();

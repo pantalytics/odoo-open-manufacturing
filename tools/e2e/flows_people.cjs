@@ -102,7 +102,10 @@ module.exports = async ({f, shot}) => {
             await page.click("[name=pan_employee_cost] input");
             await save();
             await shot(page, "employee-cost");
-            const order = await f.order(f.shelf, 1);
+            // Not the shelf: the engineers gave its work a step of its own by now.
+            const rack = await f.product("Rack");
+            await f.bom(rack, [[f.wood, 2]], ["Cutting"]);
+            const order = await f.order(rack, 1);
             const time = {workorder_id: order.workorders[0], workcenter_id: f.saw, pan_employee_id: people.Olga};
             const loss = await s.call("mrp.workcenter.productivity.loss", "search", [[["loss_type", "=", "productive"]]], {limit: 1});
             await s.create("mrp.workcenter.productivity", {...time, loss_id: loss[0], date_start: "2026-01-05 08:00:00", date_end: "2026-01-05 10:00:00"});
