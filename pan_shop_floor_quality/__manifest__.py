@@ -3,7 +3,7 @@
 {
     "name": "Open Shop Floor: Quality",
     "summary": "Quality checks and instructions as steps on the shop floor",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",
