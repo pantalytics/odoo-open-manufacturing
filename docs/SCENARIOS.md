@@ -178,6 +178,9 @@ leaves over it. The last column says how each was run:
 | A05 | Officer of Employees | Looks what people cost over all orders | The same as the cost report of each order: two people at once, one person at two orders, corrected time | must | unit, random |
 | A06 | Owner | Computes the price of a bill of materials with two people of 25.00 an hour at an operation of an hour | 50.00 on top of the work center, in the bill of materials, the planned cost of an order and its report; nothing changes where no amount is filled in | must | unit, browser A06 |
 | A07 | Owner | Lets all hours at a work center count at one amount | The value on stock, the report and the labour entry have it, equal to a sum of our own; orders that were closed before keep their cost | must | unit |
+| A08 | Owner | Gets a bill of a subcontractor at another price than the order, in parts, with a credit note, in another currency | Cost, total and cost per unit are what was billed, and the order's price for what was not; the total is the value of the product | must | unit, counted by hand |
+| A09 | Owner | Closes an order without one of its by-products | It takes no part of the cost; the total is the value of the product | must | unit, counted by hand |
+| A10 | Officer of Employees | Opens the analysis over 5,000 orders | 2 to 3 seconds, growing with the number of orders | | hand, on 1,250 to 20,000 copied orders |
 
 ## Maintenance
 
