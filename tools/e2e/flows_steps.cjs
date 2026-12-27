@@ -60,10 +60,10 @@ module.exports = async ({f, shot}) => {
     });
 
     await check("F39", "a step that prints the label: passed when the file is there, not without network", async () => {
-        const stool = await f.product("Stool", {barcode: `ST${RUN}`});
-        const {operations} = await f.bom(stool, [[f.wood, 1]], ["Cutting"]);
+        const crate = await f.product("Crate", {barcode: `ST${RUN}`});
+        const {operations} = await f.bom(crate, [[f.wood, 1]], ["Cutting"]);
         await f.point("Label", {operation_id: operations[0], test_type: "print_label", test_report_type: "zpl"});
-        const order = await f.order(stool, 2);
+        const order = await f.order(crate, 2);
         await u.order(order.workorders[0]);
         const state = async () => (await s.call("pan.quality.check", "search_read", [[["production_id", "=", order.id]], ["state"]]))[0].state;
         await u.away();
