@@ -42,6 +42,19 @@ class TestSuggest(ShopFloorCommon):
     def _move_on(self, change):
         change.stage_id = change._stages()[1]
 
+    def test_an_order_without_work_orders(self):
+        """It has no operation to say something about, and is worked on as always."""
+        order = self.env["mrp.production"].create(
+            {"product_id": self.table.id, "bom_id": self.bom.id, "product_qty": 2}
+        )
+        order.workorder_ids.unlink()
+        order.action_confirm()
+        self.ok(order, "note", text="Looks good")
+        [seen] = self.last["workorders"]
+        self.assertFalse(seen["can_suggest"])
+        self.refused("unknown", order, "suggest", what="text", note="Turn it")
+        self.assertFalse(self._changes())
+
     def test_text_about_the_operation(self):
         saw = self._order().workorder_ids[0]
         note = "Turn the wood first.\nIt splinters <b>less</b>."

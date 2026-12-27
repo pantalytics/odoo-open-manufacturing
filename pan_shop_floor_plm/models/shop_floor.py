@@ -14,10 +14,9 @@ class PanShopFloor(models.AbstractModel):
 
     @api.model
     def _payload(self, workorder, operator):
-        return {
-            **super()._payload(workorder, operator),
-            "can_suggest": bool(workorder.production_id.bom_id),
-        }
+        # An order without work orders has no operation or step to say something about.
+        bom = self._workorder_of(workorder).production_id.bom_id
+        return {**super()._payload(workorder, operator), "can_suggest": bool(bom)}
 
     @api.model
     def _op_suggest(self, workorder, op, employee, age):
