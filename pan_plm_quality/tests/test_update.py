@@ -2,8 +2,10 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo.addons.pan_plm.tests.common import PlmCommon
 from odoo.addons.pan_plm.together import refuse_apart, together
+from odoo.addons.pan_quality.together import together as of_quality
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import file_path
 
 
 @tagged("post_install", "-at_install")
@@ -58,6 +60,11 @@ class TestUpdate(PlmCommon):
         both = {"pan_quality", "pan_quality_mrp", "pan_plm", "pan_plm_quality"}
         plm = Module.search([("name", "=", "pan_plm")])
         self.assertNotIn("pan_quality", together(self.env.cr, ["pan_plm"]))
+        # What is between them did not change: it is looked through.
+        self._behind("pan_quality")
+        for ours in (together, of_quality):
+            self.assertIn("pan_quality", ours(self.env.cr, ["pan_plm"]))
+            self.assertNotIn("pan_plm", ours(self.env.cr, ["pan_shop_floor"]))
         self._behind(*both)
         for name in ("pan_plm", "pan_quality", "mrp"):
             self.assertLessEqual(both, together(self.env.cr, [name]), name)
@@ -65,6 +72,37 @@ class TestUpdate(PlmCommon):
         modules = Module.search([("name", "in", list(both))])
         self.assertEqual(set(modules.mapped("state")), {"to upgrade"})
         refuse_apart(self.env.cr)
+
+    def test_to_choose_on_a_phone(self):
+        """Odoo opens the first kanban of a model there. That of the overview has only buttons of its own."""
+        for name, action in (
+            ("pan.plm.type", "pan_plm.action_overview"),
+            ("pan.quality.team", "pan_quality.action_overview"),
+        ):
+            Model = self.env[name]
+            plain = Model.get_views([(False, "kanban")])["views"]["kanban"]["arch"]
+            self.assertNotIn("o_kanban_dashboard", plain)
+            self.assertNotIn("<a", plain)
+            view = dict((kind, id) for id, kind in self.env.ref(action).views)
+            arch = Model.get_view(view["kanban"], "kanban")["arch"]
+            self.assertIn("o_kanban_dashboard", arch)
+
+    def test_who_looks(self):
+        """Each of ours that needs one of these stops an update that leaves the other one out."""
+        ours = self.env["ir.module.module"].search(
+            [("name", "=like", r"pan\_%"), ("state", "=", "installed")]
+        )
+        needs, size = {"pan_quality", "pan_plm"}, 0
+        while size != len(needs):
+            size = len(needs)
+            needs |= {
+                module.name
+                for module in ours
+                if needs & set(module.dependencies_id.mapped("name"))
+            }
+        self.assertIn("pan_plm_quality", needs)
+        for name in needs:
+            file_path(f"{name}/migrations/0.0.0/pre-together.py")
 
     def test_update_of_half(self):
         """On the command line it is told before anything is done."""
