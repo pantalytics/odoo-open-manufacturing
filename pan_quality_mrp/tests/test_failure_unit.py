@@ -207,3 +207,12 @@ class TestFailureUnit(FailureCommon, QualityMrpCommon):
             24,
         )
         self._stock(self.product, Stock=19, Rejected=5)
+        # All of it came from the subcontractor, so all of it can go back.
+        wizard = (
+            self.env["stock.return.picking"]
+            .with_context(active_id=picking.id, active_model="stock.picking")
+            .create({"picking_id": picking.id})
+        )
+        self.assertEqual(
+            sum(wizard.product_return_moves.move_id.mapped("product_qty")), 24
+        )

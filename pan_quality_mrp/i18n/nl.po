@@ -18,6 +18,15 @@ msgstr ""
 
 #. module: pan_quality_mrp
 #. odoo-python
+#: code:addons/pan_quality_mrp/models/mrp_production.py:0
+msgid ""
+"%(document)s: %(failed)s failed, so the quantity cannot be %(quantity)s."
+msgstr ""
+"%(document)s: %(failed)s afgekeurd, dus de hoeveelheid kan geen %(quantity)s"
+" zijn."
+
+#. module: pan_quality_mrp
+#. odoo-python
 #: code:addons/pan_quality_mrp/models/quality_by_hand.py:0
 msgid "%s is closed already."
 msgstr "%s is al afgesloten."

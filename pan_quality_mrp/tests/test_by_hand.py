@@ -75,6 +75,50 @@ class TestByHand(QualityMrpCommon):
                 {"workorder_id": paint.id, "point_id": point.id}
             ).action_create()
 
+    def test_split(self):
+        """An order split before it was made: no part of it is done without what was asked of the whole."""
+        self._point(
+            title="Weekly",
+            frequency="periodical",
+            product_ids=[(6, 0, self.table.ids)],
+            picking_type_ids=[(6, 0, self.make.ids)],
+        )
+        for failed in (False, True):
+            order = self._order(quantity=10)
+            self.assertEqual(len(order.pan_check_ids), 0 if failed else 1)
+            order._pan_make_check({"title": "Order"}, self.table)
+            order.workorder_ids[1]._pan_make_check({"title": "Paint"}, self.table)
+            checks = order.pan_check_ids
+            if failed:
+                checks.action_fail()
+            parts = order.sudo()._split_productions({order.sudo(): [5, 3, 2]})
+            self.assertEqual(len(parts), 3)
+            for part in parts[1:]:
+                self.assertEqual(part.pan_check_ids.origin_id, checks)
+                self.assertEqual(set(part.pan_check_ids.mapped("state")), {"none"})
+                paint = part.pan_check_ids.filtered(lambda c: c.title == "Paint")
+                self.assertEqual(paint.workorder_id, part.workorder_ids[1])
+                with self.assertRaisesRegex(UserError, "quality checks"):
+                    part.workorder_ids[1].button_finish()
+                self.assertIsInstance(part.button_mark_done(), dict)
+                self.assertNotEqual(part.state, "done")
+
+    def test_backorder(self):
+        """What is asked of what is made now is not asked of what is made later."""
+        order = self._order(quantity=5)
+        order._pan_make_check({"title": "Order"}, self.table).action_pass()
+        order.workorder_ids.button_finish()
+        order.qty_producing = 3
+        order._set_qty_producing()
+        order.move_raw_ids.picked = True
+        order.with_context(
+            skip_backorder=True, mo_ids_to_backorder=order.ids
+        ).button_mark_done()
+        self.assertEqual(order.state, "done")
+        parts = order.production_group_id.production_ids
+        self.assertEqual(len(parts), 2)
+        self.assertFalse((parts - order).pan_check_ids)
+
     def test_only_through_here(self):
         order = self._order()
         with self.assertRaises(AccessError):

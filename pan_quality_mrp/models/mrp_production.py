@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class MrpProduction(models.Model):
@@ -162,7 +163,78 @@ class MrpProduction(models.Model):
             self._pan_send_failed(checks, moves)
         self._pan_refuse(checks)
 
+    def _split_productions(self, *args, **kwargs):
+        """An order that is split before it was made: what is asked of it is asked of each part."""
+        orders = super()._split_productions(*args, **kwargs)
+        old = self.browse()
+        for order in orders:
+            if order in self:
+                old = order
+            else:
+                order._pan_take_checks(old)
+        return orders
+
+    def _pan_goes_along(self, check):
+        """What failed went to its failure location, and a backorder makes others."""
+        return check.is_blocking
+
+    def _pan_has_goods(self, check, old):
+        return not check.lot_name or check.lot_name in self._pan_lot_names(
+            check.product_id
+        )
+
+    def _pan_has_operation(self, point):
+        return bool(point.operation_id & self.workorder_ids.operation_id)
+
+    def _pan_along_values(self, check):
+        old = check.workorder_id
+        same = self.workorder_ids.filtered(
+            lambda w: w.operation_id == old.operation_id and w.name == old.name
+        )
+        return {
+            **super()._pan_along_values(check),
+            "workorder_id": same[:1].id if old else False,
+        }
+
+    def _pan_correct_quantity(self, quantity):
+        """{move: quantity} for a done order of which `quantity` was made in all. Odoo gives every finished move the
+        whole of it, also the one of what failed, and in the unit of the order."""
+        self.ensure_one()
+        product, unit = self.product_id, self.product_id.uom_id
+        moves = self.move_finished_ids.filtered(
+            lambda m: m.product_id == product and m.state == "done"
+        )
+        failed = moves.filtered(lambda m: m.move_line_ids.pan_failed_check_id)
+        if len(moves) < 2 or not failed:
+            return {}
+        made = self.product_uom_id._compute_quantity(quantity, unit, round=False)
+        gone = sum(
+            m.product_uom._compute_quantity(m.quantity, unit, round=False)
+            for m in failed
+        )
+        good, left = moves - failed, unit.round(made - gone)
+        if unit.compare(left, 0) < 0 or (left and not good):
+            raise UserError(
+                self.env._(
+                    "%(document)s: %(failed)s failed, so the quantity cannot be %(quantity)s.",
+                    document=self.display_name,
+                    failed=f"{gone:g} {unit.name}",
+                    quantity=f"{quantity:g} {self.product_uom_id.name}",
+                )
+            )
+        amounts = {move.id: move.quantity for move in failed}
+        for move in good:
+            amounts[move.id] = unit._compute_quantity(left, move.product_uom)
+            left = 0
+        return amounts
+
     def write(self, vals):
+        if "qty_producing" in vals:
+            amounts = {}
+            for order in self.filtered(lambda p: p.state == "done"):
+                amounts.update(order._pan_correct_quantity(vals["qty_producing"]))
+            if amounts:
+                self = self.with_context(pan_amounts=amounts)
         if vals.get("state") == "done":
             for production in self.filtered(lambda p: p.state != "done"):
                 # Cancelling an order that consumed something also ends as done.
