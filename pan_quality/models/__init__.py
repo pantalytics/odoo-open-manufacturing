@@ -1,3 +1,4 @@
+from . import ir_module
 from . import quality_config
 from . import quality_point
 from . import quality_check

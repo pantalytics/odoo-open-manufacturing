@@ -4,3 +4,4 @@ from . import test_subcontracting
 from . import test_by_hand
 from . import test_failure_unit
 from . import test_correct
+from . import test_update
