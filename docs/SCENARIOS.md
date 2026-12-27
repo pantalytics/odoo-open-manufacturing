@@ -89,6 +89,16 @@ leaves over it. The last column says how each was run:
 | F35 | Operator | No Backorder on a backorder with pieces halfway | Their components are used too, after a yes | must | unit, chain |
 | F36 | Office | Never uses the tablet: uneven work orders, splits, kits, steps, own orders for components, subcontracting, unbuild | The same as without Shop Floor | must | hand: 70 random orders beside Community, nothing differs |
 | F37 | Manager | Archives or deletes the only Allowed Operator | The work center stays closed and says why; deleting is refused | must | unit |
+| F38 | Operator | Uses a component that was not planned, with a lot too, or a kit | All of it is used in this order, and none in its backorder | must | unit, random, chain, browser F38 |
+| F39 | Operator | Adds a work order in between, or moves one to another work center | It gets what came out of the one before it; a backorder uses nothing twice | must | unit, chain, browser F39 |
+| F40 | Operator | Logs a note, opens the order in Manufacturing and comes back with its button | The note is on every work order of it | | unit, browser F40 |
+| F41 | Operator | Makes 3 of 5 on an order without work orders | Found in All Orders and by scan, closed with the same questions, a backorder for 2 | must | unit, chain, browser F41 |
+| F42 | Operator | Looks for what can be made | The card says if the components are available, and a filter leaves out the rest | | unit, js, browser F42 |
+| F43 | Operator | Chooses which work centers this tablet shows | Those only, also after a reload | | browser F43 |
+| F44 | Operator | Presses Done by mistake | Undone while the order is open and nothing after it is done; no component or lot is used twice | must | unit, random, chain, browser F44 |
+| F45 | Manager | Presses Install App | Odoo's page to install only Shop Floor; the app opens at its own address | | browser F45; the icon on a real tablet: ✗ not tried |
+| F46 | Operator | Registers a by-product that was not planned, and puts the amount right | In stock when the order is closed, never in the backorder | must | unit, chain, browser F46 |
+| F47 | Operator | Closes an order without work orders that has a quality check | Refused until the check is answered | must | unit |
 
 ## What goes wrong on the shop floor
 
@@ -109,6 +119,9 @@ leaves over it. The last column says how each was run:
 | N13 | Operator | Changes 3 to 4 to 3 without network, or scraps twice | Every tap is booked; only a finger that hits twice is one | must | js |
 | N14 | Two operators | One works on after the Done or the block of the other, which arrives late | Each keeps their own minutes | must | unit, random |
 | N15 | Operator, user of two companies | Taps on a work order of the company that is not chosen | Sign in and rules are those of the company of the work order | must | unit |
+| N16 | Two operators | One undoes Done while the other closes the order | Closed with what was made, or open with nothing done | must | unit, two real transactions |
+| N17 | Operator | A component that is added is sent twice, also at the same moment | Added once | must | unit, two real transactions |
+| N18 | Two operators | Both close an order without work orders | One closes it, the other is told | must | unit, two real transactions |
 
 ## Engineering changes
 
