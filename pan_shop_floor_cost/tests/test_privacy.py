@@ -36,6 +36,7 @@ class TestPrivacy(LabourCommon):
         for record, field in (
             (self.time, "pan_hourly_cost"),
             (self.saw, "pan_employee_costs_hour"),
+            (self.saw, "pan_planned_costs_hour"),
             (self.ann, "hourly_cost"),
         ):
             for user in (self.operator, self.boss):

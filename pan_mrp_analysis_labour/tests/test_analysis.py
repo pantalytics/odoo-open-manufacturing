@@ -84,6 +84,23 @@ class TestAnalysisLabour(AnalysisCommon):
         self._close(order)
         self.assertAlmostEqual(self._compare_people(order).employee_cost, 20)
 
+    def test_one_cost_for_all(self):
+        """25.00 for each of two people planned: at the planned time, and by the hours worked."""
+        self.saw.write({"pan_cost_per_employee": 25, "pan_same_cost": True})
+        self.bom.operation_ids.pan_employee_ratio = 2
+        worked = self._order(5)
+        self.bom.operation_ids.cost_mode = "estimated"
+        planned = self._order(5)
+        for begin, order in ((0, worked), (3, planned)):
+            self._work(order, self.ann, begin, begin + 3)
+            self._close(order)
+        self.saw.pan_cost_per_employee = 99
+        self.assertAlmostEqual(self._compare_people(worked).employee_cost, 3 * 25)
+        hours = planned.workorder_ids.duration_expected / 60
+        self.assertGreater(hours, 0)
+        line = self._compare_people(planned)
+        self.assertAlmostEqual(line.employee_cost, hours * 2 * 25)
+
     def test_two_orders_at_once(self):
         """Half an hour each, and typed hours are shared with nothing."""
         first, second = self._order(5), self._order(5)

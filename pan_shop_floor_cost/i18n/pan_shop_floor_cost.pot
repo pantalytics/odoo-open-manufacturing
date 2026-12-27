@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 22:55+0000\n"
-"PO-Revision-Date: 2026-12-26 22:55+0000\n"
+"POT-Creation-Date: 2026-12-27 06:27+0000\n"
+"PO-Revision-Date: 2026-12-27 06:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,7 +28,25 @@ msgid ""
 msgstr ""
 
 #. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter__pan_same_cost
+msgid ""
+"Also the hours that were worked count at this cost, and not at the hourly "
+"cost of each employee."
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.constraint,message:pan_shop_floor_cost.constraint_mrp_routing_workcenter_pan_employee_ratio_positive
+msgid "An operation cannot take less than no people."
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__pan_cost_per_employee
+msgid "Cost per Employee"
+msgstr ""
+
+#. module: pan_shop_floor_cost
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_routing_workcenter__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__display_name
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__display_name
@@ -44,6 +62,11 @@ msgstr ""
 #. module: pan_shop_floor_cost
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__pan_employee_costs_hour
 msgid "Employee Cost per Hour"
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_routing_workcenter__pan_employee_ratio
+msgid "Employees"
 msgstr ""
 
 #. module: pan_shop_floor_cost
@@ -64,7 +87,13 @@ msgid ""
 msgstr ""
 
 #. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_routing_workcenter__pan_employee_ratio
+msgid "How many people this operation takes, in its planned cost."
+msgstr ""
+
+#. module: pan_shop_floor_cost
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_production__id
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_routing_workcenter__id
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__id
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__id
 #: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__id
@@ -83,10 +112,39 @@ msgid "Manufacturing Order"
 msgstr ""
 
 #. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__pan_planned_costs_hour
+msgid "Planned Employee Cost per Hour"
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__pan_same_cost
+msgid "Same for Everybody"
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.constraint,message:pan_shop_floor_cost.constraint_mrp_workcenter_pan_cost_per_employee_positive
+msgid "The cost of an employee cannot be negative."
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter__pan_cost_per_employee
+msgid ""
+"What an hour of one employee costs here in the planned cost, whoever it will"
+" be. Without it a bill of materials is without the cost of people."
+msgstr ""
+
+#. module: pan_shop_floor_cost
 #: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_hourly_cost
 msgid ""
 "What an hour of the operator cost when the manufacturing order was closed, "
 "in the currency of its company."
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workorder__pan_planned_costs_hour
+msgid ""
+"What people were planned to cost in an hour of this work order when its "
+"manufacturing order was closed."
 msgstr ""
 
 #. module: pan_shop_floor_cost
@@ -102,6 +160,11 @@ msgid "Work Center"
 msgstr ""
 
 #. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_mrp_routing_workcenter
+msgid "Work Center Usage"
+msgstr ""
+
+#. module: pan_shop_floor_cost
 #: model:ir.model,name:pan_shop_floor_cost.model_mrp_workorder
 msgid "Work Order"
 msgstr ""
@@ -109,4 +172,9 @@ msgstr ""
 #. module: pan_shop_floor_cost
 #: model:ir.model,name:pan_shop_floor_cost.model_mrp_workcenter_productivity
 msgid "Workcenter Productivity Log"
+msgstr ""
+
+#. module: pan_shop_floor_cost
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor_cost.view_workcenter_form
+msgid "per hour"
 msgstr ""

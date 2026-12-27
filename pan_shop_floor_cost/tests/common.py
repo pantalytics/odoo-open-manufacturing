@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import timedelta
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.pan_shop_floor.tests.common import ShopFloorCommon
 
 
@@ -46,3 +46,38 @@ class LabourCommon(ShopFloorCommon):
         order.with_context(skip_backorder=True).button_mark_done()
         self.assertEqual(order.state, "done")
         return order.move_finished_ids
+
+    def _entry_of_labour(self, **vals):
+        """An hour of the press at 60.00 and of Cor at 30.00, in a company with accounts: the journal entry."""
+        company = self.env["res.company"].create({"name": "With accounts"})
+        self.env["account.chart.template"]._load(
+            "generic_coa", company, install_demo=False
+        )
+        self.env.user.company_ids |= company
+        env = self.env(context=dict(self.env.context, allowed_company_ids=company.ids))
+        table = self.table.with_env(env)
+        account = env["account.account"].create(
+            {"name": "Production", "code": "100199", "account_type": "asset_current"}
+        )
+        table.categ_id.write(
+            {"property_cost_method": "average", "property_valuation": "real_time"}
+        )
+        table.property_stock_production.valuation_account_id = account
+        self.wood.with_env(env).standard_price = 1
+        center = env["mrp.workcenter"].create(
+            {"name": "Press", "costs_hour": 60, "pan_employee_cost": True, **vals}
+        )
+        ann = env["hr.employee"].create({"name": "Cor", "hourly_cost": 30})
+        operation = {"name": "Pressing", "workcenter_id": center.id}
+        bom = self._bom(
+            table, company_id=company.id, operation_ids=[Command.create(operation)]
+        )
+        order = env["mrp.production"].create(
+            {"product_id": table.id, "product_qty": 5, "bom_id": bom.id}
+        )
+        order.action_confirm()
+        self._time(order.workorder_ids, ann, 0, 1, company_id=company.id)
+        self._close(order)
+        value = 10 + 60 + (vals.get("pan_cost_per_employee") or 30)
+        self.assertAlmostEqual(order.move_finished_ids.value, value)
+        return env["account.move"].search([("ref", "=", f"{order.name} - Labour")])

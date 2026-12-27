@@ -10,6 +10,24 @@ class MrpWorkcenter(models.Model):
         "Employee Cost",
         help="Add the hourly cost of who worked to the cost per hour of the work center.",
     )
+    pan_cost_per_employee = fields.Float(
+        "Cost per Employee",
+        help="What an hour of one employee costs here in the planned cost, whoever it will be. "
+        "Without it a bill of materials is without the cost of people.",
+    )
+    pan_same_cost = fields.Boolean(
+        "Same for Everybody",
+        help="Also the hours that were worked count at this cost, and not at the hourly cost of each employee.",
+    )
+
+    _pan_cost_per_employee_positive = models.Constraint(
+        "CHECK(pan_cost_per_employee >= 0)",
+        "The cost of an employee cannot be negative.",
+    )
+
+    def _pan_planned_rate(self):
+        """What one person costs in a planned hour. Nothing where nobody said."""
+        return self.pan_cost_per_employee if self.pan_employee_cost else 0.0
 
 
 class MrpWorkcenterProductivity(models.Model):
