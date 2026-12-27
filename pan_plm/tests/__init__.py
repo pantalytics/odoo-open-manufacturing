@@ -7,3 +7,4 @@ from . import test_document
 from . import test_restore
 from . import test_orders
 from . import test_overview
+from . import test_order_by_hand
