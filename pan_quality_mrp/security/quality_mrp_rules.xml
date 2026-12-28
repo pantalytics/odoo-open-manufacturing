@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="rule_point_mrp_manager" model="ir.rule">
+        <field name="name">Quality Control points: manufacturing manages the steps of operations</field>
+        <field name="model_id" ref="pan_quality.model_pan_quality_point" />
+        <field name="groups" eval="[Command.link(ref('mrp.group_mrp_manager'))]" />
+        <field name="domain_force">[("operation_id", "!=", False)]</field>
+        <field name="perm_read" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_point_quality_manager" model="ir.rule">
+        <field name="name">Quality Control points: the quality manager manages all</field>
+        <field name="model_id" ref="pan_quality.model_pan_quality_point" />
+        <field name="groups" eval="[Command.link(ref('pan_quality.group_manager'))]" />
+        <field name="domain_force">[(1, "=", 1)]</field>
+        <field name="perm_read" eval="False" />
+    </record>
+</odoo>

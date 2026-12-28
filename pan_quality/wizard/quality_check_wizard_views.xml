@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_check_wizard_form" model="ir.ui.view">
+        <field name="model">pan.quality.check.wizard</field>
+        <field name="arch" type="xml">
+            <form js_class="pan_quality_dialog">
+                <sheet>
+                    <field name="check_id" invisible="1" />
+                    <field name="phase" invisible="1" />
+                    <field name="has_limits" invisible="1" />
+                    <field name="test_type" invisible="1" />
+                    <field name="must_pass" invisible="1" />
+                    <field name="location_ids" invisible="1" />
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h1><field name="title" /></h1>
+                        <field name="position" class="text-muted text-nowrap" />
+                    </div>
+                    <group>
+                        <field name="product_id" invisible="not product_id" options="{'no_open': True}" />
+                        <field name="lot_name" invisible="not lot_name" />
+                        <field name="sample" invisible="not sample" />
+                        <field name="limits" invisible="not limits" />
+                    </group>
+                    <field name="note" nolabel="1" invisible="not note or phase != 'ask'" />
+                    <field name="has_worksheet" invisible="1" />
+                    <field name="worksheet_document_page" widget="pan_worksheet" nolabel="1" readonly="1" invisible="not has_worksheet or phase != 'ask'" />
+                    <div class="alert alert-warning" role="alert" invisible="phase != 'confirm'">
+                        <field name="asked" nolabel="1" />
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="phase != 'failed'">
+                        <strong>Failed</strong>
+                        <span invisible="test_type != 'measure'">: <field name="measure" widget="pan_measure" readonly="1" class="oe_inline" options="{'hide_trailing_zeros': True}" /> <field name="norm_unit" class="oe_inline" /></span>
+                        <field name="failure_message" nolabel="1" invisible="not failure_message" />
+                    </div>
+                    <field name="question_ids" nolabel="1" invisible="test_type != 'worksheet' or phase != 'ask'" widget="pan_stacked_list">
+                        <list create="0" delete="0" editable="bottom" no_open="1">
+                            <field name="answer_type" column_invisible="1" force_save="1" />
+                            <field name="required" column_invisible="1" force_save="1" />
+                            <field name="name" force_save="1" />
+                            <field name="limits" width="170px" force_save="1" />
+                            <field name="result" invisible="answer_type != 'pass_fail'" />
+                            <field name="answer" invisible="answer_type == 'pass_fail'" />
+                        </list>
+                    </field>
+                    <field name="answers_table" nolabel="1" invisible="test_type != 'worksheet' or phase != 'failed'" />
+                    <group invisible="phase != 'ask'">
+                        <label for="measure" invisible="test_type != 'measure'" />
+                        <div class="o_row" invisible="test_type != 'measure'">
+                            <field name="measure" widget="pan_measure" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            <field name="norm_unit" class="oe_inline ms-1" />
+                        </div>
+                        <field name="picture" invisible="test_type == 'print_label'" widget="image" options="{'size': [200, 200]}" />
+                        <field name="additional_note" />
+                    </group>
+                    <group invisible="phase != 'failed' or not alert_ids">
+                        <field name="alert_ids" widget="many2many_tags" readonly="1" />
+                    </group>
+                    <group invisible="phase != 'failed' or not location_ids">
+                        <field name="failure_location_id" options="{'no_create': True, 'no_open': True}" />
+                        <label for="failed_qty" invisible="not failure_location_id or failed_line_ids or not failed_unit" />
+                        <div class="o_row" invisible="not failure_location_id or failed_line_ids or not failed_unit">
+                            <field name="failed_qty" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            <field name="failed_unit" class="oe_inline ms-1" />
+                        </div>
+                        <field name="failed_line_ids" widget="pan_stacked_list" nolabel="1" colspan="2" invisible="not failure_location_id or not failed_line_ids">
+                            <list create="0" delete="0" editable="bottom">
+                                <field name="name" force_save="1" />
+                                <field name="quantity" force_save="1" />
+                                <field name="failed_qty" />
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <footer invisible="phase != 'ask'">
+                    <button name="action_pass" type="object" context="{'pan_shown': [check_id, phase]}" string="Pass" class="btn-success" invisible="test_type != 'pass_fail' and (test_type != 'measure' or has_limits)" data-hotkey="q" />
+                    <button name="action_fail" type="object" context="{'pan_shown': [check_id, phase]}" string="Fail" class="btn-danger" invisible="test_type != 'pass_fail' and (test_type != 'measure' or has_limits)" data-hotkey="w" />
+                    <button name="action_pass" type="object" context="{'pan_shown': [check_id, phase]}" string="Confirm" class="btn-primary" invisible="test_type not in ('measure', 'picture', 'worksheet') or (test_type == 'measure' and not has_limits)" data-hotkey="q" />
+                    <button name="action_pass" type="object" context="{'pan_shown': [check_id, phase]}" string="Done" class="btn-primary" invisible="test_type != 'instructions'" data-hotkey="q" />
+                    <button name="action_print" type="object" context="{'pan_shown': [check_id, phase]}" string="Print" class="btn-primary" invisible="test_type != 'print_label'" data-hotkey="q" />
+                    <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+                <footer invisible="phase != 'confirm'">
+                    <button name="action_correct_measure" type="object" context="{'pan_shown': [check_id, phase]}" string="Correct Measure" class="btn-primary" data-hotkey="q" />
+                    <button name="action_confirm_measure" type="object" context="{'pan_shown': [check_id, phase]}" string="Confirm Measure" class="btn-secondary" data-hotkey="w" />
+                </footer>
+                <footer invisible="phase != 'failed'">
+                    <button name="action_next" type="object" context="{'pan_shown': [check_id, phase]}" string="Continue" class="btn-primary" data-hotkey="q" />
+                    <button name="action_check_again" type="object" context="{'pan_shown': [check_id, phase]}" string="Check Again" class="btn-secondary" />
+                    <button name="action_create_alert" type="object" context="{'pan_shown': [check_id, phase]}" string="Create Alert" class="btn-secondary" invisible="alert_ids" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_accept_wizard_form" model="ir.ui.view">
+        <field name="model">pan.quality.accept.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="check_id" options="{'no_open': True}" />
+                    <field name="reason" />
+                </group>
+                <footer>
+                    <button name="action_accept" type="object" string="Accept" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

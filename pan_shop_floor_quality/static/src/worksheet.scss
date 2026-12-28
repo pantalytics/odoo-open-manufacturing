@@ -1,0 +1,17 @@
+.o_pan_floor_paper {
+    overflow: auto;
+    cursor: zoom-in;
+
+    canvas {
+        display: block;
+        width: 100%;
+    }
+
+    &.o_pan_floor_large {
+        cursor: zoom-out;
+
+        canvas {
+            width: 250%;
+        }
+    }
+}

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_check_list" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'fail'" decoration-muted="replaced_by_id">
+                <field name="name" />
+                <field name="title" />
+                <field name="product_id" optional="show" />
+                <field name="lot_name" optional="show" />
+                <field name="picking_id" optional="show" />
+                <field name="team_id" optional="hide" />
+                <field name="user_id" widget="many2one_avatar_user" optional="show" />
+                <field name="control_date" optional="show" />
+                <field name="replaced_by_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="state" widget="badge" decoration-success="state == 'pass'" decoration-danger="state == 'fail'" decoration-info="state == 'none'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_check_form" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_wizard" type="object" string="Do Check" class="oe_highlight" invisible="not id or state != 'none' or not is_document_open" />
+                    <button name="action_check_again_open" type="object" string="Check Again" invisible="state == 'none' or replaced_by_id or not is_document_open" />
+                    <button name="action_print_label" type="object" string="Print Label" invisible="test_type != 'print_label' or state == 'none'" />
+                    <button name="action_open_reject" type="object" string="Fail" groups="pan_quality.group_user" invisible="test_type != 'picture' or state != 'pass' or replaced_by_id" />
+                    <button name="action_open_accept" type="object" string="Accept" groups="pan_quality.group_manager" invisible="state != 'fail' or not is_blocking or not is_document_open" />
+                    <button name="action_create_alert" type="object" string="Create Alert" invisible="not id" />
+                    <field name="state" widget="statusbar" statusbar_visible="none,pass" />
+                </header>
+                <sheet>
+                    <field name="is_blocking" invisible="1" />
+                    <field name="is_document_open" invisible="1" />
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_alerts" type="object" class="oe_stat_button" icon="fa-exclamation-triangle" invisible="not alert_count">
+                            <field name="alert_count" widget="statinfo" string="Alerts" />
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Accepted" bg_color="text-bg-warning" invisible="not accepted_by_id" />
+                    <div class="oe_title">
+                        <field name="name" invisible="not id" class="text-muted" />
+                        <h1><field name="title" readonly="id" placeholder="e.g. Weight" /></h1>
+                    </div>
+                    <group>
+                        <group name="about">
+                            <field name="point_id" readonly="id" invisible="id and not point_id" />
+                            <field name="picking_id" readonly="id" invisible="id and not picking_id" />
+                            <field name="product_id" readonly="id" invisible="id and not product_id" />
+                            <field name="lot_name" readonly="id" invisible="id and not lot_name" />
+                            <field name="sample" invisible="not sample" />
+                            <field name="team_id" readonly="id" />
+                            <field name="company_id" readonly="id" groups="base.group_multi_company" />
+                        </group>
+                        <group name="question">
+                            <field name="test_type" readonly="id" />
+                            <field name="template_id" readonly="id" invisible="test_type != 'worksheet' or (id and not template_id)" required="test_type == 'worksheet' and not id and not point_id" />
+                            <label for="norm" invisible="test_type != 'measure'" />
+                            <div class="o_row" invisible="test_type != 'measure'">
+                                <field name="norm" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm_unit" readonly="id" class="oe_inline ms-1" />
+                            </div>
+                            <field name="has_limits" invisible="1" />
+                            <label for="tolerance_min" string="Allowed" invisible="test_type != 'measure' or (id and not has_limits)" />
+                            <div class="o_row" invisible="test_type != 'measure' or (id and not has_limits)">
+                                <field name="tolerance_min" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <span class="mx-1">to</span>
+                                <field name="tolerance_max" widget="pan_measure" readonly="id" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                            </div>
+                            <field name="test_report_type" readonly="id" invisible="test_type != 'print_label'" />
+                            <field name="must_pass" readonly="id" invisible="test_type == 'print_label'" />
+                        </group>
+                        <group name="result" string="Result" invisible="state == 'none'">
+                            <label for="measure" invisible="not has_measure" />
+                            <div class="o_row" invisible="not has_measure">
+                                <field name="has_measure" invisible="1" />
+                                <field name="measure" widget="pan_measure" readonly="1" class="oe_inline" options="{'hide_trailing_zeros': True}" />
+                                <field name="norm_unit" readonly="1" class="oe_inline ms-1" />
+                            </div>
+                            <field name="user_id" readonly="1" />
+                            <field name="control_date" readonly="1" />
+                            <field name="additional_note" readonly="1" invisible="not additional_note" />
+                            <field name="failure_location_id" readonly="1" invisible="not failure_location_id" />
+                            <field name="failed_text" invisible="not failed_text" />
+                            <field name="good_qty" readonly="1" invisible="not good_qty" />
+                            <field name="accepted_by_id" readonly="1" invisible="not accepted_by_id" />
+                            <field name="accepted_reason" readonly="1" invisible="not accepted_by_id" />
+                            <field name="replaced_by_id" readonly="1" invisible="not replaced_by_id" />
+                            <field name="origin_id" readonly="1" invisible="not origin_id" />
+                        </group>
+                        <group name="picture" invisible="not picture">
+                            <field name="picture" widget="image" readonly="1" nolabel="1" colspan="2" options="{'size': [400, 400]}" />
+                        </group>
+                    </group>
+                    <field name="answers_table" nolabel="1" invisible="test_type != 'worksheet'" />
+                    <field name="has_worksheet" invisible="1" />
+                    <field name="worksheet_document_page" widget="pan_worksheet" nolabel="1" readonly="1" invisible="not id or not has_worksheet" />
+                    <notebook>
+                        <page string="Instructions" name="note" invisible="not note and (point_id or state != 'none')">
+                            <field name="note" readonly="point_id or state != 'none'" />
+                        </page>
+                        <page string="Notes" name="reason">
+                            <field name="reason" />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="view_check_kanban" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="title" class="fw-bold" />
+                            <field name="state" widget="badge" decoration-success="state == 'pass'" decoration-danger="state == 'fail'" decoration-info="state == 'none'" />
+                        </div>
+                        <field name="product_id" />
+                        <field name="lot_name" />
+                        <div class="d-flex justify-content-between text-muted">
+                            <field name="picking_id" />
+                            <field name="control_date" widget="date" />
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_check_graph" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="arch" type="xml">
+            <graph stacked="1">
+                <field name="create_date" interval="month" />
+                <field name="state" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_check_pivot" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="product_id" type="row" />
+                <field name="state" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_check_search" model="ir.ui.view">
+        <field name="model">pan.quality.check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Check" filter_domain="['|', ('name', 'ilike', self), ('title', 'ilike', self)]" />
+                <field name="product_id" />
+                <field name="lot_name" />
+                <field name="picking_id" />
+                <field name="point_id" />
+                <field name="team_id" />
+                <filter name="todo" string="To Do" domain="[('state', '=', 'none')]" />
+                <filter name="passed" string="Passed" domain="[('state', '=', 'pass')]" />
+                <filter name="failed" string="Failed" domain="[('state', '=', 'fail')]" />
+                <separator />
+                <filter name="mine" string="Checked by Me" domain="[('user_id', '=', uid)]" />
+                <separator />
+                <filter name="control_date" string="Checked On" date="control_date" />
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_point" string="Control Point" context="{'group_by': 'point_id'}" />
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}" />
+                    <filter name="group_team" string="Team" context="{'group_by': 'team_id'}" />
+                    <filter name="group_date" string="Checked On" context="{'group_by': 'control_date'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_check" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">pan.quality.check</field>
+        <field name="path">quality-checks</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No quality checks</p>
+        </field>
+    </record>
+
+    <record id="action_check_report" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">pan.quality.check</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No quality checks</p>
+        </field>
+    </record>
+</odoo>

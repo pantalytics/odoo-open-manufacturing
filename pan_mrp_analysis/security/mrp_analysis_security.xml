@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="rule_mrp_analysis_company" model="ir.rule">
+        <field name="name">Production Analysis: multi-company</field>
+        <field name="model_id" ref="model_pan_mrp_analysis" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

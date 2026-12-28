@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_quality_point_mrp_manager,pan.quality.point mrp manager,pan_quality.model_pan_quality_point,mrp.group_mrp_manager,1,1,1,0
+access_quality_question_mrp_manager,pan.quality.question mrp manager,pan_quality.model_pan_quality_question,mrp.group_mrp_manager,1,1,1,1
+access_quality_template_mrp_manager,pan.quality.template mrp manager,pan_quality.model_pan_quality_template,mrp.group_mrp_manager,1,1,1,0

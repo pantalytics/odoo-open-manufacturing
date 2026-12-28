@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_quality.FailedPanel">
+        <Panel title.translate="How many failed?" close="props.close">
+            <div t-if="props.from.lots.length" class="d-flex flex-wrap gap-2">
+                <button t-foreach="props.from.lots" t-as="name" t-key="name" class="btn btn-lg border" name="failed_lot" t-att-class="state.chosen.includes(name) ? 'btn-danger' : 'btn-light'" t-on-click="() => this.toggle(name)" t-esc="name" />
+            </div>
+            <Numpad t-else="" value="props.from.total" unit="props.from.unit" digits="props.from.digits" onChange="(value) => (this.state.value = value)" />
+            <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="!ready" t-on-click="() => this.done()">Move to <t t-esc="props.location.name" /></button>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor_quality.StepFailed" t-inherit="pan_shop_floor.Step" t-inherit-mode="extension">
+        <xpath expr="//button[@name='location']" position="attributes">
+            <attribute name="t-on-click">() => this.moveTo(location)</attribute>
+        </xpath>
+        <xpath expr="//article" position="inside">
+            <FailedPanel t-if="failed.location" from="props.step.failed_from" location="failed.location" onDone="(values) => this.move(failed.location, values)" close="() => (this.failed.location = null)" />
+        </xpath>
+    </t>
+</templates>

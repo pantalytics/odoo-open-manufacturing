@@ -1,0 +1,195 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_shop_floor_cost
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:27+0000\n"
+"PO-Revision-Date: 2026-12-27 06:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_shop_floor_cost
+#. odoo-python
+#: code:addons/pan_shop_floor_cost/report/mrp_report_mo_overview.py:0
+msgid "%s: Employee Cost"
+msgstr "%s: Personeelskosten"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter__pan_employee_cost
+msgid ""
+"Add the hourly cost of who worked to the cost per hour of the work center."
+msgstr ""
+"Tel de kosten per uur van wie er werkte op bij de kosten per uur van de "
+"werkplek."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter__pan_same_cost
+msgid ""
+"Also the hours that were worked count at this cost, and not at the hourly "
+"cost of each employee."
+msgstr ""
+"Ook de gewerkte uren tellen tegen deze kosten, en niet tegen het uurtarief "
+"van elke medewerker."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.constraint,message:pan_shop_floor_cost.constraint_mrp_routing_workcenter_pan_employee_ratio_positive
+msgid "An operation cannot take less than no people."
+msgstr "Een bewerking kan niet minder dan nul mensen vragen."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__pan_cost_per_employee
+msgid "Cost per Employee"
+msgstr "Kosten per medewerker"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_routing_workcenter__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_report_mrp_report_mo_overview__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__pan_employee_cost
+msgid "Employee Cost"
+msgstr "Personeelskosten"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__pan_employee_costs_hour
+msgid "Employee Cost per Hour"
+msgstr "Personeelskosten per uur"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_routing_workcenter__pan_employee_ratio
+msgid "Employees"
+msgstr "Medewerkers"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_is_filled_in
+msgid "Filled In"
+msgstr "Ingevuld"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_hourly_cost
+msgid "Hourly Cost"
+msgstr "Kosten per uur"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_is_filled_in
+msgid ""
+"Hours that were typed, or that Odoo booked because nobody timed the work "
+"order. How long is known, not when."
+msgstr ""
+"Uren die zijn ingetypt, of die Odoo boekte omdat niemand de werkorder "
+"klokte. Hoe lang is bekend, wanneer niet."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_routing_workcenter__pan_employee_ratio
+msgid "How many people this operation takes, in its planned cost."
+msgstr "Hoeveel mensen deze bewerking vraagt, in de geplande kosten."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_production__id
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_routing_workcenter__id
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter_productivity__id
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__id
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_report_mrp_report_mo_overview__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_report_mrp_report_mo_overview
+msgid "MO Overview Report"
+msgstr "Overzicht productieorder"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Productieorder"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workorder__pan_planned_costs_hour
+msgid "Planned Employee Cost per Hour"
+msgstr "Geplande personeelskosten per uur"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,field_description:pan_shop_floor_cost.field_mrp_workcenter__pan_same_cost
+msgid "Same for Everybody"
+msgstr "Voor iedereen gelijk"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.constraint,message:pan_shop_floor_cost.constraint_mrp_workcenter_pan_cost_per_employee_positive
+msgid "The cost of an employee cannot be negative."
+msgstr "De kosten van een medewerker kunnen niet negatief zijn."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter__pan_cost_per_employee
+msgid ""
+"What an hour of one employee costs here in the planned cost, whoever it will"
+" be. Without it a bill of materials is without the cost of people."
+msgstr ""
+"Wat een uur van een medewerker hier kost in de geplande kosten, wie het ook "
+"wordt. Zonder dit bedrag zitten er geen personeelskosten in een stuklijst."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workcenter_productivity__pan_hourly_cost
+msgid ""
+"What an hour of the operator cost when the manufacturing order was closed, "
+"in the currency of its company."
+msgstr ""
+"Wat een uur van de operator kostte toen de productieorder werd afgesloten, "
+"in de valuta van het bedrijf van de order."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workorder__pan_planned_costs_hour
+msgid ""
+"What people were planned to cost in an hour of this work order when its "
+"manufacturing order was closed."
+msgstr ""
+"Wat mensen volgens plan in een uur van deze werkorder kostten toen de "
+"productieorder werd gesloten."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model.fields,help:pan_shop_floor_cost.field_mrp_workorder__pan_employee_costs_hour
+msgid ""
+"What the operators cost in an hour of this work order when its manufacturing"
+" order was closed."
+msgstr ""
+"Wat de operators per uur van deze werkorder kostten toen de productieorder "
+"werd afgesloten."
+
+#. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_mrp_workcenter
+msgid "Work Center"
+msgstr "Werkplek"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_mrp_routing_workcenter
+msgid "Work Center Usage"
+msgstr "Werkplekgebruik"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_mrp_workorder
+msgid "Work Order"
+msgstr "Werkorder"
+
+#. module: pan_shop_floor_cost
+#: model:ir.model,name:pan_shop_floor_cost.model_mrp_workcenter_productivity
+msgid "Workcenter Productivity Log"
+msgstr "Werkplek effectiviteitslog"
+
+#. module: pan_shop_floor_cost
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor_cost.view_workcenter_form
+msgid "per hour"
+msgstr "per uur"

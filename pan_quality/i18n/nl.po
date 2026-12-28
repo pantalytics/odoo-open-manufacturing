@@ -1,0 +1,2429 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_quality
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 13:17+0000\n"
+"PO-Revision-Date: 2026-12-26 13:17+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "%(check)s was answered already: %(state)s, by %(user)s."
+msgstr "%(check)s is al beantwoord: %(state)s, door %(user)s."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_document.py:0
+msgid "%(document)s has failed quality checks: %(checks)s"
+msgstr "%(document)s heeft afgekeurde kwaliteitscontroles: %(checks)s"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_document.py:0
+msgid "%(document)s has quality checks to do: %(checks)s"
+msgstr "%(document)s heeft nog kwaliteitscontroles te doen: %(checks)s"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%(low)s to %(high)s %(unit)s"
+msgstr "%(low)s tot %(high)s %(unit)s"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "%(number)s of %(total)s"
+msgstr "%(number)s van %(total)s"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+msgid "%(point)s has nothing to check on %(document)s."
+msgstr "%(point)s heeft niets te controleren op %(document)s."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+msgid "%(product)s is not on %(document)s."
+msgstr "%(product)s staat niet op %(document)s."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/stock_move.py:0
+msgid ""
+"%(product)s needs a quality check (%(check)s) and %(document)s is done. Use "
+"a new transfer."
+msgstr ""
+"%(product)s heeft een kwaliteitscontrole nodig (%(check)s) en %(document)s "
+"is gereed. Gebruik een nieuwe verplaatsing."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_failed_wizard.py:0
+msgid "%(product)s: fewer than %(total)s are good."
+msgstr "%(product)s: minder dan %(total)s zijn goed."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%(product)s: no more than %(most)s can fail."
+msgstr "%(product)s: er kunnen er niet meer dan %(most)s afgekeurd zijn."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%(template)s is used in another company: %(users)s"
+msgstr "%(template)s is in gebruik bij een ander bedrijf: %(users)s"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "%(test)g of %(quantity)g %(unit)s"
+msgstr "%(test)g van %(quantity)g %(unit)s"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s did not fail."
+msgstr "%s is niet afgekeurd."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s has no questions."
+msgstr "%s heeft geen vragen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_team.py:0
+msgid "%s has quality checks to do, and there is no other team."
+msgstr "%s heeft nog kwaliteitscontroles te doen en er is geen ander team."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s is about more than one product: only all of it can fail."
+msgstr ""
+"%s gaat over meer dan één product: alleen alles samen kan afgekeurd worden."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "%s is closed already."
+msgstr "%s is al afgesloten."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s is not a failure location of this control point."
+msgstr "%s is geen afkeurlocatie van dit controlepunt."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s is still to do."
+msgstr "%s moet nog gebeuren."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s prints no label."
+msgstr "%s print geen label."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s was checked again in the meantime."
+msgstr "%s is intussen opnieuw gecontroleerd."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%s: add a question."
+msgstr "%s: voeg een vraag toe."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s: choose Pass or Fail."
+msgstr "%s: kies Goed of Fout."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_template.py:0
+msgid "%s: choose a worksheet template."
+msgstr "%s: kies een werkbladsjabloon."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_point.py:0
+msgid "%s: choose operations."
+msgstr "%s: kies bewerkingen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s: choose the lots or serial numbers."
+msgstr "%s: kies de partij- of serienummers."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_worksheet_wizard.py:0
+msgid "%s: enter a number."
+msgstr "%s: vul een getal in."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: enter the lot or serial number first."
+msgstr "%s: vul eerst het partij- of serienummer in."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "%s: enter the measure."
+msgstr "%s: vul de meting in."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "%s: enter the quantity."
+msgstr "%s: vul de hoeveelheid in."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: give an answer."
+msgstr "%s: geef een antwoord."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: print the label first."
+msgstr "%s: print eerst het label."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s: take a picture."
+msgstr "%s: maak een foto."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_failure.py:0
+msgid "%s: the lots or serial numbers have changed. Check again."
+msgstr "%s: de partij- of serienummers zijn veranderd. Controleer opnieuw."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_point.py:0
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: the minimum is above the maximum."
+msgstr "%s: het minimum is hoger dan het maximum."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: the questions have changed. Check again."
+msgstr "%s: de vragen zijn veranderd. Controleer opnieuw."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_worksheet.py:0
+msgid "%s: the worksheet is not a PDF."
+msgstr "%s: het werkblad is geen pdf."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s: there is no picture to reject."
+msgstr "%s: er is geen foto om af te keuren."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "%s: there is nothing to accept."
+msgstr "%s: er is niets te accepteren."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_label.py:0
+msgid "%s: there is nothing to label."
+msgstr "%s: er is niets om te labelen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/stock_return.py:0
+msgid "%s: there is nothing to return."
+msgstr "%s: er is niets om te retourneren."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+msgid "%s: this is not an answer."
+msgstr "%s: dit is geen antwoord."
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "<span class=\"mx-1\">to</span>"
+msgstr "<span class=\"mx-1\">tot</span>"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_picking_form
+msgid "<span class=\"o_stat_text\">Quality</span>"
+msgstr "<span class=\"o_stat_text\">Kwaliteit</span>"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "<span>Checks To Do</span>"
+msgstr "<span>Te doen</span>"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "<span>Open Alerts</span>"
+msgstr "<span>Open meldingen</span>"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "<strong>Failed</strong>"
+msgstr "<strong>Afgekeurd</strong>"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_defaults
+msgid ""
+"A Python dictionary that will be evaluated to provide default values when "
+"creating new records for this alias."
+msgstr ""
+"Een Python-dictionary met standaardwaarden voor nieuwe records van deze "
+"alias."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "A check is only answered and changed with its buttons."
+msgstr "Een controle beantwoord en wijzig je alleen met de knoppen."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__must_pass
+msgid ""
+"A failed check blocks the transfer or order until it is checked again, "
+"accepted by a quality manager, or the goods go to the failure location."
+msgstr ""
+"Een afgekeurde controle blokkeert de verplaatsing of order tot er opnieuw is"
+" gecontroleerd, een kwaliteitsmanager de controle accepteert of de goederen "
+"naar de afkeurlocatie gaan."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_id
+msgid "A mail to this address makes a quality alert."
+msgstr "Een e-mail naar dit adres wordt een kwaliteitsmelding."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "A new check has no result: use its buttons."
+msgstr "Een nieuwe controle heeft geen resultaat: gebruik de knoppen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_accept_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
+msgid "Accept"
+msgstr "Accepteren"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_contact
+msgid "Accept Emails From"
+msgstr "E-mails accepteren van"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_accept_wizard
+msgid "Accept a Failed Quality Check"
+msgstr "Afgekeurde kwaliteitscontrole accepteren"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+msgid "Accepted"
+msgstr "Geaccepteerd"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__accepted_reason
+msgid "Accepted Because"
+msgstr "Geaccepteerd omdat"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__accepted_by_id
+msgid "Accepted By"
+msgstr "Geaccepteerd door"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Accepted: %s"
+msgstr "Geaccepteerd: %s"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_needaction
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_needaction
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_needaction
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_needaction
+msgid "Action Needed"
+msgstr "Actie gevraagd"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__active
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__active
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_ids
+msgid "Activities"
+msgstr "Activiteiten"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_exception_decoration
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activiteit uitzondering decoratie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_state
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_state
+msgid "Activity State"
+msgstr "Activiteitsfase"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_type_icon
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Activiteitstype icoon"
+
+#. module: pan_quality
+#: model_terms:ir.actions.act_window,help:pan_quality.action_point
+msgid "Add a control point"
+msgstr "Controlepunt toevoegen"
+
+#. module: pan_quality
+#: model:res.groups,name:pan_quality.group_manager
+msgid "Administrator"
+msgstr "Beheerder"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__alert_ids
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Alert"
+msgstr "Melding"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__alert_count
+msgid "Alert Count"
+msgstr "Aantal meldingen"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_stage
+#: model:ir.ui.menu,name:pan_quality.menu_stage
+msgid "Alert Stages"
+msgstr "Meldingsfases"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__alert_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__alert_ids
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_alert_count
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_picking_form
+msgid "Alerts"
+msgstr "Meldingen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_id
+msgid "Alias"
+msgstr "Alias"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_domain_id
+msgid "Alias Domain"
+msgstr "Aliasdomein"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_domain
+msgid "Alias Domain Name"
+msgstr "Naam aliasdomein"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_name
+msgid "Alias Name"
+msgstr "Aliasnaam"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__all
+msgid "All"
+msgstr "Alle"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_list
+msgid "All companies"
+msgstr "Alle bedrijven"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "All products"
+msgstr "Alle producten"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_stage_list
+msgid "All teams"
+msgstr "Alle teams"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__limits
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__limits
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Allowed"
+msgstr "Toegestaan"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__is_closed
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert_stage__done
+msgid "An alert in this stage is closed."
+msgstr "Een melding in deze fase is afgesloten."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__answer
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__answer_type
+msgid "Answer"
+msgstr "Antwoord"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__answer_type
+msgid "Answer Type"
+msgstr "Soort antwoord"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__answers
+msgid "Answer Values"
+msgstr "Antwoordwaarden"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__answers_table
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__answers_table
+msgid "Answers"
+msgstr "Antwoorden"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_search
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard__phase__ask
+msgid "Ask"
+msgstr "Vraag"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__asked
+msgid "Asked"
+msgstr "Gevraagd"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_attachment_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_attachment_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_attachment_count
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_attachment_count
+msgid "Attachment Count"
+msgstr "Aantal bijlagen"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_stock_move_line__pan_failed_check_id
+msgid "Because of this check the line goes to a failure location."
+msgstr "Door deze controle gaat de regel naar een locatie voor afkeur."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__is_blocking
+msgid "Blocks"
+msgstr "Blokkeert"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__who
+msgid "Can Accept"
+msgstr "Kan accepteren"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__check_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__check_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__check_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__check_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__check_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__check_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Check"
+msgstr "Controle"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Check Again"
+msgstr "Opnieuw controleren"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__replaced_by_id
+msgid "Checked Again In"
+msgstr "Opnieuw gecontroleerd in"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__user_id
+msgid "Checked By"
+msgstr "Gecontroleerd door"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__control_date
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Checked On"
+msgstr "Gecontroleerd op"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Checked again in %s"
+msgstr "Opnieuw gecontroleerd in %s"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Checked by Me"
+msgstr "Door mij gecontroleerd"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__check_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__check_count
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_ids
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Checks"
+msgstr "Controles"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_todo
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__check_count
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_todo
+msgid "Checks To Do"
+msgstr "Te doen"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "Checks of a control point and given results stay."
+msgstr "Controles van een controlepunt en gegeven resultaten blijven bestaan."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_new_wizard.py:0
+msgid "Choose a transfer or order."
+msgstr "Kies een verplaatsing of order."
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
+msgid "Close"
+msgstr "Sluiten"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__is_closed
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__done
+msgid "Closed"
+msgstr "Afgesloten"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__date_close
+msgid "Closed On"
+msgstr "Afgesloten op"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__color
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__color
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__color
+msgid "Color"
+msgstr "Kleur"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__company_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_quality
+#: model:ir.ui.menu,name:pan_quality.menu_config
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_kanban
+msgid "Configuration"
+msgstr "Configuratie"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard__phase__confirm
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Confirm"
+msgstr "Bevestigen"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Confirm Measure"
+msgstr "Meting bevestigen"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Continue"
+msgstr "Doorgaan"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__frequency
+msgid "Control Frequency"
+msgstr "Controlefrequentie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__measure_on
+msgid "Control Per"
+msgstr "Controle per"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__point_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__point_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+msgid "Control Point"
+msgstr "Controlepunt"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_point
+#: model:ir.ui.menu,name:pan_quality.menu_point
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
+msgid "Control Points"
+msgstr "Controlepunten"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Correct Measure"
+msgstr "Meting verbeteren"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__corrective_action
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
+msgid "Corrective Action"
+msgstr "Corrigerende maatregel"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__frequency_uom_id
+msgid "Counted In"
+msgstr "Geteld in"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+msgid "Create"
+msgstr "Aanmaken"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
+msgid "Create Alert"
+msgstr "Melding maken"
+
+#. module: pan_quality
+#: model_terms:ir.actions.act_window,help:pan_quality.action_template
+msgid "Create a worksheet template"
+msgstr "Maak een werkbladsjabloon"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Created On"
+msgstr "Aangemaakt op"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__create_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__create_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__date_assign
+msgid "Date Assigned"
+msgstr "Toegewezen op"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__day
+msgid "Days"
+msgstr "Dagen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_defaults
+msgid "Default Values"
+msgstr "Standaardwaarden"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__description
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_accept_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_reject_wizard_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_ir_module_module__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_dialog__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:pan_quality.field_stock_return_picking__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+msgid "Do Check"
+msgstr "Controleren"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_check_wizard
+msgid "Do Quality Checks"
+msgstr "Kwaliteitscontroles doen"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_document
+msgid "Document with Quality Checks"
+msgstr "Document met kwaliteitscontroles"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Done"
+msgstr "Gereed"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__origin_id
+msgid "Earlier Check"
+msgstr "Eerdere controle"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_kanban
+msgid "Edit"
+msgstr "Bewerken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__email_from
+msgid "Email"
+msgstr "E-mail"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alias_email
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "Email Alias"
+msgstr "E-mailalias"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__email_cc
+msgid "Email cc"
+msgstr "E-mail cc"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_domain
+msgid "Email domain e.g. 'example.com' in 'odoo@example.com'"
+msgstr "E-maildomein, bijv. 'example.com' in 'odoo@example.com'"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__product_ids
+msgid "Empty, and no categories: all products."
+msgstr "Leeg, en geen categorieën: alle producten."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert_stage__team_ids
+msgid "Empty: all teams."
+msgstr "Leeg: alle teams."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__frequency_count
+msgid "Every"
+msgstr "Elke"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__frequency_percentage
+msgid "Every %"
+msgstr "Elke %"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__frequency_uom_id
+msgid "Every 10th unit, or every 10th box. Empty: the unit of the product."
+msgstr "Elke 10e eenheid of elke 10e doos. Leeg: de eenheid van het product."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__frequency_nth
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__nth
+msgid "Every Nth"
+msgstr "Elke zoveelste"
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_nth
+msgid "Every Nth starts at 1."
+msgstr "Elke zoveelste begint bij 1."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__result__fail
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_reject_wizard_form
+msgid "Fail"
+msgstr "Fout"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__mrp_production__pan_check_state__fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__state__fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard__phase__failed
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_document__pan_check_state__fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__stock_picking__pan_check_state__fail
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Failed"
+msgstr "Afgekeurd"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_text
+msgid "Failed Goods"
+msgstr "Afgekeurde goederen"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_check_wizard_lot
+msgid "Failed Lot or Serial Number"
+msgstr "Afgekeurd partij- of serienummer"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_lots
+msgid "Failed Lots"
+msgstr "Afgekeurde partijen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_line_ids
+msgid "Failed Lots/Serial Numbers"
+msgstr "Afgekeurde partij-/serienummers"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_failed_line
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_failed_check_id
+msgid "Failed Quality Check"
+msgstr "Afgekeurde kwaliteitscontrole"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_failed_wizard.py:0
+#: model:ir.model,name:pan_quality.model_pan_quality_failed_wizard
+msgid "Failed Quality Checks"
+msgstr "Afgekeurde kwaliteitscontroles"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failed_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__failed_qty
+msgid "Failed Quantity"
+msgstr "Afgekeurde hoeveelheid"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failed_unit
+msgid "Failed Unit"
+msgstr "Eenheid"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failure_location_id
+msgid "Failure Location"
+msgstr "Afkeurlocatie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__failure_location_ids
+msgid "Failure Locations"
+msgstr "Afkeurlocaties"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document_name
+msgid "File Name"
+msgstr "Bestandsnaam"
+
+#. module: pan_quality
+#: model:pan.quality.alert.stage,name:pan_quality.stage_cause
+msgid "Finding the Cause"
+msgstr "Oorzaak zoeken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__fold
+msgid "Folded"
+msgstr "Ingeklapt"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_follower_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_follower_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_follower_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_follower_ids
+msgid "Followers"
+msgstr "Volgers"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_partner_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_partner_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_partner_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Volgers (Partners)"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__activity_type_icon
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font awesome icoon bijv. fa-tasks"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__frequency_unit
+msgid "Frequency Unit"
+msgstr "Eenheid frequentie"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Give a reason."
+msgstr "Geef een reden."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_new_wizard.py:0
+msgid "Give a title."
+msgstr "Geef een titel."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__goes_along
+msgid "Goes Along"
+msgstr "Gaat mee"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__good_qty
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__good_qty
+msgid "Good Quantity"
+msgstr "Goede hoeveelheid"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Good: %s"
+msgstr "Goed: %s"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__failure_location_ids
+msgid "Goods that failed can go here instead of to the destination."
+msgstr "Afgekeurde goederen kunnen hierheen in plaats van naar de bestemming."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_limits
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__has_limits
+msgid "Has Limits"
+msgstr "Heeft grenzen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__has_lots
+msgid "Has Lots"
+msgstr "Heeft partijen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_measure
+msgid "Has Measure"
+msgstr "Heeft meting"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__has_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__has_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__has_message
+msgid "Has Message"
+msgstr "Heeft bericht"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__has_rest
+msgid "Has Rest"
+msgstr "Heeft een rest"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__has_worksheet
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__has_worksheet
+msgid "Has Worksheet"
+msgstr "Heeft werkblad"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_alert__priority__2
+msgid "High"
+msgstr "Hoog"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__failed_qty
+msgid "How many go to the failure location. Zero is all of it."
+msgstr "Hoeveel er naar de locatie voor afkeur gaan. Nul is alles."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__sample_percentage
+msgid "How many of the products to look at."
+msgstr "Hoeveel van de producten je bekijkt."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_ir_module_module__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_dialog__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__id
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move__id
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__id
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__id
+#: model:ir.model.fields,field_description:pan_quality.field_stock_return_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_exception_icon
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_exception_icon
+msgid "Icon"
+msgstr "Icoon"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__activity_exception_icon
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icoon om uitzondering op activiteit aan te geven."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_needaction
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_needaction
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_needaction
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Indien aangevinkt vragen nieuwe berichten je aandacht."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_has_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_has_sms_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_sms_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_sms_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_error
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__note
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__note
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__note
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__note
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__instructions
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__instructions
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__instructions
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Instructions"
+msgstr "Instructies"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__is_document_open
+msgid "Is Document Open"
+msgstr "Document staat open"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_is_follower
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_is_follower
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_is_follower
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_is_follower
+msgid "Is Follower"
+msgstr "Is een volger"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__is_manual
+msgid "Is Manual"
+msgstr "Is handmatig"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__is_open
+msgid "Is Open"
+msgstr "Is open"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__goes_along
+msgid ""
+"It came along with the goods from another document, so it stays whatever the"
+" control point asks here."
+msgstr ""
+"Meegekomen met de goederen van een ander document. De controle blijft staan,"
+" wat het controlepunt hier ook vraagt."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__label_made
+msgid "Label Made"
+msgstr "Label gemaakt"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__write_uid
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__write_date
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__move_line_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__line_ids
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__location_ids
+msgid "Location"
+msgstr "Locatie"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__measure_on__line
+msgid "Lot or Line"
+msgstr "Partij of regel"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__lot_name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__lot_name
+msgid "Lot/Serial Number"
+msgstr "Partij/Serienummer"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__lot_ids
+msgid "Lots/Serial Numbers"
+msgstr "Partij/Serienummers"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_alert__priority__1
+msgid "Low"
+msgstr "Laag"
+
+#. module: pan_quality
+#: model:pan.quality.reason,name:pan_quality.reason_machine
+msgid "Machine"
+msgstr "Machine"
+
+#. module: pan_quality
+#: model:pan.quality.reason,name:pan_quality.reason_material
+msgid "Material"
+msgstr "Materiaal"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__tolerance_max
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__tolerance_max
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__tolerance_max
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__maximum
+msgid "Maximum"
+msgstr "Maximum"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__measure
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__measure
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__measure
+msgid "Measure"
+msgstr "Meting"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__user_ids
+msgid "Members"
+msgstr "Leden"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_error
+msgid "Message Delivery error"
+msgstr "Bericht afleverfout"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__failure_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failure_message
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__failure_message
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Message If Failed"
+msgstr "Bericht bij afkeur"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_ids
+msgid "Messages"
+msgstr "Berichten"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__tolerance_min
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__tolerance_min
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__tolerance_min
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__minimum
+msgid "Minimum"
+msgstr "Minimum"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_question__maximum
+msgid "Minimum and maximum both zero: no limits, every measure is good."
+msgstr "Minimum en maximum allebei nul: geen grenzen, elke meting is goed."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__tolerance_max
+msgid ""
+"Minimum and maximum both zero: no limits, who measures chooses Pass or Fail."
+msgstr ""
+"Minimum en maximum allebei nul: geen grenzen, wie meet kiest goed of fout."
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_ir_module_module
+msgid "Module"
+msgstr "Module"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__month
+msgid "Months"
+msgstr "Maanden"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__failure_location_id
+msgid "Move to"
+msgstr "Verplaats naar"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__must_pass
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__must_pass
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__must_pass
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__must_pass
+msgid "Must Pass"
+msgstr "Moet goed zijn"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__my_activity_date_deadline
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Mijn activiteit deadline"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "My Alerts"
+msgstr "Mijn meldingen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_tag__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__needs_alert
+msgid "Needs Alert"
+msgstr "Melding nodig"
+
+#. module: pan_quality
+#: model:pan.quality.alert.stage,name:pan_quality.stage_new
+msgid "New"
+msgstr "Nieuw"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_new_wizard
+msgid "New Quality Check"
+msgstr "Nieuwe kwaliteitscontrole"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_date_deadline
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Volgende activiteit deadline"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_summary
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_summary
+msgid "Next Activity Summary"
+msgstr "Volgende activiteit overzicht"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_type_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_type_id
+msgid "Next Activity Type"
+msgstr "Volgende activiteit type"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_alert.py:0
+msgid "No Subject"
+msgstr "Geen onderwerp"
+
+#. module: pan_quality
+#: model_terms:ir.actions.act_window,help:pan_quality.action_alert
+#: model_terms:ir.actions.act_window,help:pan_quality.action_alert_report
+msgid "No quality alerts"
+msgstr "Geen kwaliteitsmeldingen"
+
+#. module: pan_quality
+#: model_terms:ir.actions.act_window,help:pan_quality.action_check
+#: model_terms:ir.actions.act_window,help:pan_quality.action_check_report
+msgid "No quality checks"
+msgstr "Geen kwaliteitscontroles"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__norm
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__norm
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__norm
+msgid "Norm"
+msgstr "Norm"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_alert__priority__0
+msgid "Normal"
+msgstr "Normaal"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__additional_note
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__additional_note
+msgid "Note"
+msgstr "Notitie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__reason
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__reason
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__reason
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Notes"
+msgstr "Notities"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_failed_wizard.py:0
+msgid "Nothing else is on this transfer."
+msgstr "Er staat niets anders op deze verplaatsing."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_needaction_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_needaction_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_needaction_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Aantal acties"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_error_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_error_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_error_counter
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_error_counter
+msgid "Number of errors"
+msgstr "Aantal fouten"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_needaction_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_needaction_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_needaction_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Aantal berichten die actie vereisen"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__message_has_error_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__message_has_error_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__message_has_error_counter
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Aantal berichten met leveringsfout"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__good_qty
+msgid "Of the goods that failed, how many are good and can go on."
+msgstr "Hoeveel van de afgekeurde goederen goed zijn en door kunnen."
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__on_demand
+msgid "On Demand"
+msgstr "Op verzoek"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Only a quality manager accepts a failed check."
+msgstr "Alleen een kwaliteitsmanager accepteert een afgekeurde controle."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+msgid "Only an open check made by hand has its own instructions."
+msgstr ""
+"Alleen een open controle die met de hand is gemaakt heeft eigen instructies."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Only for users of Quality."
+msgstr "Alleen voor gebruikers van Kwaliteit."
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
+msgid "Open"
+msgstr "Open"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__alert_count
+msgid "Open Alerts"
+msgstr "Open meldingen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document_page
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__worksheet_document_page
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document_page
+msgid "Open at Page"
+msgstr "Openen op pagina"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__measure_on__operation
+msgid "Operation"
+msgstr "Bewerking"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__measure_on
+msgid ""
+"Operation: once per transfer or order. Product: once per product. Lot or "
+"Line: once per lot, or per line of a product without lots."
+msgstr ""
+"Bewerking: één keer per verplaatsing of order. Product: één keer per "
+"product. Partij of regel: één keer per partij, of per regel van een product "
+"zonder partijen."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__picking_type_ids
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+msgid "Operations"
+msgstr "Bewerkingen"
+
+#. module: pan_quality
+#: model:pan.quality.reason,name:pan_quality.reason_people
+msgid "Operator"
+msgstr "Operator"
+
+#. module: pan_quality
+#: model:pan.quality.reason,name:pan_quality.reason_other
+msgid "Other"
+msgstr "Overige"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_overview
+#: model:ir.ui.menu,name:pan_quality.menu_overview
+msgid "Overview"
+msgstr "Overzicht"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__own_note
+msgid "Own Instructions"
+msgstr "Eigen instructies"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__pdf
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_report_type__pdf
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__pdf
+msgid "PDF"
+msgstr "PDF"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_question.py:0
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__result__pass
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Pass"
+msgstr "Goed"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__pass_fail
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__pass_fail
+msgid "Pass or Fail"
+msgstr "Goed of fout"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__mrp_production__pan_check_state__pass
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__state__pass
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_document__pan_check_state__pass
+#: model:ir.model.fields.selection,name:pan_quality.selection__stock_picking__pan_check_state__pass
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Passed"
+msgstr "Goedgekeurd"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__periodical
+msgid "Periodically"
+msgstr "Periodiek"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__phase
+msgid "Phase"
+msgstr "Stap"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_wizard__picking_id
+msgid "Picking"
+msgstr "Verplaatsing"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__picture
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__picture
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__picture
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__picture
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__picture
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__picture
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__picture
+msgid "Picture"
+msgstr "Foto"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "Picture rejected: %s"
+msgstr "Foto afgekeurd: %s"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_dest_id
+msgid "Planned Location"
+msgstr "Geplande locatie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_planned_package_id
+msgid "Planned Package"
+msgstr "Geplande verpakking"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__point_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__point_ids
+msgid "Point"
+msgstr "Punt"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_contact
+msgid ""
+"Policy to post a message on the document using the mailgateway.\n"
+"- everyone: everyone can post\n"
+"- partners: only authenticated partners\n"
+"- followers: only followers of the related document or members of following channels\n"
+msgstr ""
+"Wie via e-mail een bericht op het document mag plaatsen.\n"
+"- everyone: iedereen\n"
+"- partners: alleen bekende relaties\n"
+"- followers: alleen volgers van het document of leden van volgende kanalen\n"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__position
+msgid "Position"
+msgstr "Positie"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__preventive_action
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
+msgid "Preventive Action"
+msgstr "Preventieve maatregel"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_wizard_form
+msgid "Print"
+msgstr "Afdrukken"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__print_label
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__print_label
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__print_label
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+msgid "Print Label"
+msgstr "Label afdrukken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__priority
+msgid "Priority"
+msgstr "Prioriteit"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
+msgid "Process the Rest"
+msgstr "De rest verwerken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__product_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__product_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__product_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__product_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__product_id
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__measure_on__product
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__product_category_ids
+msgid "Product Categories"
+msgstr "Productcategorieën"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr "Productverplaatsingen (voorraadverplaatsingsregel)"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__product_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__product_ids
+msgid "Products"
+msgstr "Producten"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_team.py:0
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_state
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_state
+#: model:ir.ui.menu,name:pan_quality.menu_root
+#: model:pan.quality.team,name:pan_quality.team_quality
+#: model:res.groups.privilege,name:pan_quality.privilege_quality
+msgid "Quality"
+msgstr "Kwaliteit"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/models/quality_document.py:0
+#: model:ir.actions.server,name:pan_quality.action_picking_alert
+#: model:ir.model,name:pan_quality.model_pan_quality_alert
+msgid "Quality Alert"
+msgstr "Kwaliteitsmelding"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_alert_stage
+msgid "Quality Alert Stage"
+msgstr "Fase kwaliteitsmelding"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_alert
+#: model:ir.actions.act_window,name:pan_quality.action_alert_report
+#: model:ir.actions.act_window,name:pan_quality.action_team_alert
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_alert_ids
+#: model:ir.ui.menu,name:pan_quality.menu_alert
+#: model:ir.ui.menu,name:pan_quality.menu_report_alert
+msgid "Quality Alerts"
+msgstr "Kwaliteitsmeldingen"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_by_hand.py:0
+#: code:addons/pan_quality/models/quality_check.py:0
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+#: model:ir.actions.server,name:pan_quality.action_picking_check
+#: model:ir.model,name:pan_quality.model_pan_quality_check
+msgid "Quality Check"
+msgstr "Kwaliteitscontrole"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_check
+#: model:ir.actions.act_window,name:pan_quality.action_check_report
+#: model:ir.actions.act_window,name:pan_quality.action_team_check
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_document__pan_check_count
+#: model:ir.model.fields,field_description:pan_quality.field_stock_picking__pan_check_count
+#: model:ir.ui.menu,name:pan_quality.menu_check
+#: model:ir.ui.menu,name:pan_quality.menu_report_check
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_picking_form
+msgid "Quality Checks"
+msgstr "Kwaliteitscontroles"
+
+#. module: pan_quality
+#: model:ir.ui.menu,name:pan_quality.menu_control
+msgid "Quality Control"
+msgstr "Kwaliteitscontrole"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_point
+msgid "Quality Control Point"
+msgstr "Kwaliteitscontrolepunt"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_dialog
+msgid "Quality Dialog"
+msgstr "Kwaliteitsvenster"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_tag
+msgid "Quality Tag"
+msgstr "Kwaliteitslabel"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_tag
+#: model:ir.ui.menu,name:pan_quality.menu_tag
+msgid "Quality Tags"
+msgstr "Kwaliteitslabels"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_team
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "Quality Team"
+msgstr "Kwaliteitsteam"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_team
+#: model:ir.ui.menu,name:pan_quality.menu_team
+msgid "Quality Teams"
+msgstr "Kwaliteitsteams"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__quantity
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__quantity
+msgid "Quantity"
+msgstr "Hoeveelheid"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__sample_percentage
+msgid "Quantity to Test (%)"
+msgstr "Te testen hoeveelheid (%)"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__name
+msgid "Question"
+msgstr "Vraag"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__question_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__question_ids
+msgid "Question Lines"
+msgstr "Vraagregels"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__questions
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__question_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__questions
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_template__questions
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
+msgid "Questions"
+msgstr "Vragen"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency__random
+msgid "Randomly"
+msgstr "Willekeurig"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_accept_wizard__reason
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reject_wizard__reason
+msgid "Reason"
+msgstr "Reden"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__name
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__name
+msgid "Reference"
+msgstr "Referentie"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "Reject Picture"
+msgstr "Foto afkeuren"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_reject_wizard
+msgid "Reject the Picture of a Quality Check"
+msgstr "De foto van een kwaliteitscontrole afkeuren"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__test_report_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__test_report_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__test_report_type
+msgid "Report Type"
+msgstr "Rapporttype"
+
+#. module: pan_quality
+#: model:ir.ui.menu,name:pan_quality.menu_report
+msgid "Reporting"
+msgstr "Rapportages"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__required
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__required
+msgid "Required"
+msgstr "Verplicht"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__user_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__user_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Responsible"
+msgstr "Verantwoordelijke"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__activity_user_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__activity_user_id
+msgid "Responsible User"
+msgstr "Verantwoordelijke gebruiker"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__result
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__result
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+msgid "Result"
+msgstr "Resultaat"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_stock_return_picking
+msgid "Return Picking"
+msgstr "Retourlevering"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_reason
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__reason_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Root Cause"
+msgstr "Oorzaak"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_reason
+#: model:ir.ui.menu,name:pan_quality.menu_reason
+msgid "Root Causes"
+msgstr "Oorzaken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__message_has_sms_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__message_has_sms_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__message_has_sms_error
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS fout bij versturen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__sequence
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__sequence
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__sequence
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_reason__sequence
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__sequence
+msgid "Sequence"
+msgstr "Volgorde"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Share"
+msgstr "Aandeel"
+
+#. module: pan_quality
+#: model:pan.quality.alert.stage,name:pan_quality.stage_solved
+msgid "Solved"
+msgstr "Opgelost"
+
+#. module: pan_quality
+#: model:pan.quality.alert.stage,name:pan_quality.stage_solving
+msgid "Solving"
+msgstr "Oplossen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_stock_move_line__pan_split_from_id
+msgid "Split From"
+msgstr "Afgesplitst van"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__stage_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Stage"
+msgstr "Fase"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__state
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__activity_state
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Status gebaseerd op activiteiten\n"
+"Te laat: Datum is al gepasseerd\n"
+"Vandaag: Datum van activiteit is vandaag\n"
+"Gepland: Toekomstige activiteiten."
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_stock_move
+msgid "Stock Move"
+msgstr "Voorraadverplaatsing"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__tag_ids
+msgid "Tags"
+msgstr "Labels"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__team_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__team_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__team_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__team_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+msgid "Team"
+msgstr "Team"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert_stage__team_ids
+msgid "Teams"
+msgstr "Teams"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check_wizard_question__answer_type__text
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_question__answer_type__text
+msgid "Text"
+msgstr "Tekst"
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_worksheet_page
+msgid "The first page is 1."
+msgstr "De eerste pagina is 1."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_stock_move_line__pan_split_from_id
+msgid ""
+"The line this part was taken from. What was checked on that line was checked"
+" on this one."
+msgstr ""
+"De regel waar dit deel van is afgehaald. Wat op die regel is gecontroleerd, "
+"geldt ook voor deze."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__alias_name
+msgid ""
+"The name of the email alias, e.g. 'jobs' if you want to catch emails for "
+"<jobs@example.odoo.com>"
+msgstr ""
+"De naam van de e-mailalias, bijv. 'jobs' om e-mails voor "
+"<jobs@example.odoo.com> op te vangen"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__worksheet_document_page
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check_wizard__worksheet_document_page
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__worksheet_document_page
+msgid "The page that is shown first."
+msgstr "De pagina die als eerste te zien is."
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_percentage
+msgid "The percentage is above 0 and at most 100."
+msgstr "Het percentage is hoger dan 0 en hoogstens 100."
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_period
+msgid "The period is at least 1."
+msgstr "De periode is minstens 1."
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_point_sample
+msgid "The quantity to test is above 0 and at most 100 percent."
+msgstr "De te testen hoeveelheid is hoger dan 0 en hoogstens 100 procent."
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__failed_lots
+msgid "The same per lot or serial number: {name: quantity}."
+msgstr "Hetzelfde per partij- of serienummer: {naam: hoeveelheid}."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check.py:0
+msgid "There are no checks to do."
+msgstr "Er zijn geen controles te doen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid "This file is not a picture."
+msgstr "Dit bestand is geen foto."
+
+#. module: pan_quality
+#: model:ir.model.constraint,message:pan_quality.constraint_pan_quality_tag_name_uniq
+msgid "This tag exists already."
+msgstr "Dit label bestaat al."
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__title
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__title
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__title
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__title
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__title
+msgid "Title"
+msgstr "Titel"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__mrp_production__pan_check_state__none
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__state__none
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_document__pan_check_state__none
+#: model:ir.model.fields.selection,name:pan_quality.selection__stock_picking__pan_check_state__none
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_search
+msgid "To Do"
+msgstr "Te doen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__sample
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__sample
+msgid "To Test"
+msgstr "Te testen"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_stock_picking
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__picking_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__picking_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__picking_id
+msgid "Transfer"
+msgstr "Verplaatsing"
+
+#. module: pan_quality
+#: model:pan.quality.reason,name:pan_quality.reason_transport
+msgid "Transport"
+msgstr "Transport"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__test_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__test_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__test_type
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__test_type
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_search
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__activity_exception_decoration
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type van de geregistreerde uitzonderingsactiviteit."
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Unassigned"
+msgstr "Niet toegewezen"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__norm_unit
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard__norm_unit
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__norm_unit
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__norm_unit
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__unit
+msgid "Unit of Measure"
+msgstr "Maateenheid"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Unit of the product"
+msgstr "Eenheid van het product"
+
+#. module: pan_quality
+#: model:res.groups,name:pan_quality.group_user
+msgid "User"
+msgstr "Gebruiker"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_search
+msgid "Vendor"
+msgstr "Leverancier"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_alert__priority__3
+msgid "Very High"
+msgstr "Zeer hoog"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_failed_wizard_form
+msgid "View Alert"
+msgstr "Melding bekijken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_alert__website_message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__website_message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__website_message_ids
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_team__website_message_ids
+msgid "Website Messages"
+msgstr "Websiteberichten"
+
+#. module: pan_quality
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_alert__website_message_ids
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_check__website_message_ids
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_point__website_message_ids
+#: model:ir.model.fields,help:pan_quality.field_pan_quality_team__website_message_ids
+msgid "Website communication history"
+msgstr "Website communicatie geschiedenis"
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__frequency_unit__week
+msgid "Weeks"
+msgstr "Weken"
+
+#. module: pan_quality
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_lot__wizard_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check_wizard_question__wizard_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_failed_line__wizard_id
+msgid "Wizard"
+msgstr "Wizard"
+
+#. module: pan_quality
+#: model:pan.quality.reason,name:pan_quality.reason_method
+msgid "Work Instructions"
+msgstr "Werkinstructies"
+
+#. module: pan_quality
+#. odoo-javascript
+#: code:addons/pan_quality/static/src/worksheet_field.xml:0
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__worksheet_document
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__worksheet_document
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_type__worksheet
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_type__worksheet
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_type__worksheet
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "Worksheet"
+msgstr "Werkblad"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_check_wizard_question
+msgid "Worksheet Answer"
+msgstr "Antwoord op werkblad"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_question
+msgid "Worksheet Question"
+msgstr "Vraag op werkblad"
+
+#. module: pan_quality
+#: model:ir.model,name:pan_quality.model_pan_quality_template
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_check__template_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_new_wizard__template_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_point__template_id
+#: model:ir.model.fields,field_description:pan_quality.field_pan_quality_question__template_id
+msgid "Worksheet Template"
+msgstr "Werkbladsjabloon"
+
+#. module: pan_quality
+#: model:ir.actions.act_window,name:pan_quality.action_template
+#: model:ir.ui.menu,name:pan_quality.menu_template
+msgid "Worksheet Templates"
+msgstr "Werkbladsjablonen"
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/models/quality_check_answer.py:0
+msgid ""
+"You measured %(measure)s and it should be between %(low)s and %(high)s."
+msgstr ""
+"Je hebt %(measure)s gemeten en het moet tussen %(low)s en %(high)s liggen."
+
+#. module: pan_quality
+#. odoo-python
+#: code:addons/pan_quality/wizard/quality_check_wizard.py:0
+msgid "You measured %s."
+msgstr "Je hebt %s gemeten."
+
+#. module: pan_quality
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_check__test_report_type__zpl
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_new_wizard__test_report_type__zpl
+#: model:ir.model.fields.selection,name:pan_quality.selection__pan_quality_point__test_report_type__zpl
+msgid "ZPL"
+msgstr "ZPL"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "alias"
+msgstr "alias"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_template_form
+msgid "e.g. Final Inspection"
+msgstr "bijv. Eindcontrole"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "e.g. Incoming Goods"
+msgstr "bijv. Inkomende goederen"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_alert_form
+msgid "e.g. Scratches on the top"
+msgstr "bijv. Krassen op het blad"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_check_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_new_wizard_form
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_point_form
+msgid "e.g. Weight"
+msgstr "bijv. Gewicht"
+
+#. module: pan_quality
+#: model_terms:ir.ui.view,arch_db:pan_quality.view_team_form
+msgid "e.g. mycompany.com"
+msgstr "bijv. mijnbedrijf.nl"

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_stage_list" model="ir.ui.view">
+        <field name="name">maintenance.stage.list.confirmed</field>
+        <field name="model">maintenance.stage</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_stage_view_tree" />
+        <field name="arch" type="xml">
+            <field name="fold" position="after">
+                <field name="pan_confirmed" />
+            </field>
+        </field>
+    </record>
+    <record id="view_request_form" model="ir.ui.view">
+        <field name="name">maintenance.request.form.workcenter</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box" groups="mrp.group_mrp_user">
+                    <button name="action_pan_planned" type="object" class="oe_stat_button" icon="fa-calendar" invisible="not pan_planned_count">
+                        <field name="pan_planned_count" widget="statinfo" string="Planned Work Orders" />
+                    </button>
+                </div>
+            </xpath>
+            <field name="equipment_id" position="after">
+                <field name="pan_workcenter_id" options="{'no_create': True}" groups="mrp.group_mrp_user" />
+                <field name="pan_workcenter_id" options="{'no_create': True, 'no_open': True}" groups="maintenance.group_equipment_manager,!mrp.group_mrp_user" />
+                <field name="pan_production_id" options="{'no_create': True}" groups="mrp.group_mrp_user" />
+                <field name="pan_workorder_id" options="{'no_create': True}" groups="mrp.group_mrp_user" />
+            </field>
+            <field name="schedule_end" position="after">
+                <field name="pan_block_workcenter" invisible="not pan_workcenter_id" groups="mrp.group_mrp_user,maintenance.group_equipment_manager" />
+            </field>
+        </field>
+    </record>
+    <record id="view_request_search" model="ir.ui.view">
+        <field name="name">maintenance.request.search.workcenter</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_search" />
+        <field name="arch" type="xml">
+            <field name="equipment_id" position="after">
+                <field name="pan_workcenter_id" />
+                <field name="pan_production_id" />
+            </field>
+            <filter name="stages" position="after">
+                <filter string="Work Center" name="pan_workcenter" context="{'group_by': 'pan_workcenter_id'}" />
+            </filter>
+        </field>
+    </record>
+    <record id="view_request_kanban" model="ir.ui.view">
+        <field name="name">maintenance.request.kanban.workcenter</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_kanban" />
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']/field[@name='schedule_date']" position="before">
+                <field name="pan_workcenter_id" />
+            </xpath>
+        </field>
+    </record>
+    <record id="view_request_list" model="ir.ui.view">
+        <field name="name">maintenance.request.list.workcenter</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree" />
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="pan_workcenter_id" optional="show" options="{'no_create': True}" />
+            </field>
+        </field>
+    </record>
+    <record id="view_equipment_form" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.workcenter</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form" />
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="pan_workcenter_id" options="{'no_create': True}" groups="mrp.group_mrp_user" />
+                <field name="pan_workcenter_id" options="{'no_create': True, 'no_open': True}" groups="!mrp.group_mrp_user" />
+            </field>
+        </field>
+    </record>
+    <record id="view_equipment_search" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.workcenter</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search" />
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="pan_workcenter_id" />
+            </field>
+            <filter name="category" position="after">
+                <filter string="Work Center" name="pan_workcenter" context="{'group_by': 'pan_workcenter_id'}" />
+            </filter>
+        </field>
+    </record>
+    <record id="view_equipment_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.workcenter</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree" />
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="pan_workcenter_id" optional="show" />
+            </field>
+        </field>
+    </record>
+</odoo>

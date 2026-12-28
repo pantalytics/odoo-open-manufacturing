@@ -1,0 +1,26 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_type_user,type user,model_pan_plm_type,group_user,1,0,0,0
+access_type_manager,type manager,model_pan_plm_type,group_manager,1,1,1,1
+access_stage_user,stage user,model_pan_plm_stage,group_user,1,0,0,0
+access_stage_manager,stage manager,model_pan_plm_stage,group_manager,1,1,1,1
+access_role_user,role user,model_pan_plm_role,group_user,1,0,0,0
+access_role_manager,role manager,model_pan_plm_role,group_manager,1,1,1,1
+access_tag_user,tag user,model_pan_plm_tag,group_user,1,1,1,0
+access_tag_manager,tag manager,model_pan_plm_tag,group_manager,1,1,1,1
+access_change_user,change user,model_pan_plm_change,group_user,1,1,1,0
+access_change_manager,change manager,model_pan_plm_change,group_manager,1,1,1,1
+access_change_mrp,change manufacturing,model_pan_plm_change,mrp.group_mrp_user,1,0,0,0
+access_line_mrp,change line,model_pan_plm_change_line,mrp.group_mrp_user,1,0,0,0
+access_type_mrp,type manufacturing,model_pan_plm_type,mrp.group_mrp_user,1,0,0,0
+access_stage_mrp,stage manufacturing,model_pan_plm_stage,mrp.group_mrp_user,1,0,0,0
+access_role_mrp,role manufacturing,model_pan_plm_role,mrp.group_mrp_user,1,0,0,0
+access_tag_mrp,tag manufacturing,model_pan_plm_tag,mrp.group_mrp_user,1,0,0,0
+access_approval_mrp,approval manufacturing,model_pan_plm_approval,mrp.group_mrp_user,1,0,0,0
+access_approval_user,approval user,model_pan_plm_approval,group_user,1,0,0,0
+access_bom_user,bom user,mrp.model_mrp_bom,group_user,1,1,0,0
+access_bom_line_user,bom line user,mrp.model_mrp_bom_line,group_user,1,1,1,1
+access_bom_byproduct_user,by-product user,mrp.model_mrp_bom_byproduct,group_user,1,1,1,1
+access_operation_user,operation user,mrp.model_mrp_routing_workcenter,group_user,1,1,1,1
+access_document_user,document user,product.model_product_document,group_user,1,1,1,1
+access_update_wizard,update wizard,model_pan_plm_update_wizard,group_user,1,1,1,0
+access_update_line,update line,model_pan_plm_update_line,group_user,1,1,1,1

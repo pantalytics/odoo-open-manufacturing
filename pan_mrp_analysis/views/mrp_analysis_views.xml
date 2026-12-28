@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_mrp_analysis_pivot" model="ir.ui.view">
+        <field name="model">pan.mrp.analysis</field>
+        <field name="arch" type="xml">
+            <pivot string="Production Analysis" sample="1">
+                <field name="product_id" type="row" />
+                <field name="date_finished" type="col" interval="month" />
+                <field name="unit_cost" type="measure" />
+                <field name="quantity_produced" type="measure" />
+            </pivot>
+        </field>
+    </record>
+    <record id="view_mrp_analysis_graph" model="ir.ui.view">
+        <field name="model">pan.mrp.analysis</field>
+        <field name="arch" type="xml">
+            <graph string="Production Analysis" sample="1">
+                <field name="date_finished" interval="month" />
+                <field name="product_id" />
+                <field name="total_cost" type="measure" />
+            </graph>
+        </field>
+    </record>
+    <record id="view_mrp_analysis_list" model="ir.ui.view">
+        <field name="model">pan.mrp.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Production Analysis" action="action_open_order" type="object" sample="1">
+                <field name="date_finished" options="{'show_time': false}" />
+                <field name="production_id" />
+                <field name="product_id" />
+                <field name="categ_id" optional="hide" />
+                <field name="bom_id" optional="hide" />
+                <field name="picking_type_id" optional="hide" />
+                <field name="company_id" optional="show" groups="base.group_multi_company" />
+                <field name="quantity_demanded" optional="hide" sum="Total" />
+                <field name="quantity_produced" sum="Total" />
+                <field name="product_uom_id" groups="uom.group_uom" optional="show" />
+                <field name="yield_rate" optional="show" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="component_cost" optional="show" sum="Total" />
+                <field name="operation_cost" optional="show" sum="Total" />
+                <field name="subcontracting_cost" optional="hide" sum="Total" />
+                <field name="byproduct_cost" optional="hide" sum="Total" />
+                <field name="total_cost" sum="Total" />
+                <field name="unit_cost" />
+                <field name="unit_component_cost" optional="hide" />
+                <field name="unit_operation_cost" optional="hide" />
+                <field name="unit_subcontracting_cost" optional="hide" />
+                <field name="duration_expected" widget="float_time" optional="hide" sum="Total" />
+                <field name="duration" widget="float_time" optional="show" sum="Total" />
+                <field name="unit_duration" widget="float_time" optional="hide" />
+            </list>
+        </field>
+    </record>
+    <record id="view_mrp_analysis_search" model="ir.ui.view">
+        <field name="model">pan.mrp.analysis</field>
+        <field name="arch" type="xml">
+            <search string="Production Analysis">
+                <field name="product_id" />
+                <field name="production_id" />
+                <field name="categ_id" operator="child_of" />
+                <field name="bom_id" />
+                <filter name="filter_date_finished" string="End Date" date="date_finished" default_period="year" />
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}" />
+                    <filter name="group_category" string="Product Category" context="{'group_by': 'categ_id'}" />
+                    <filter name="group_bom" string="Bill of Materials" context="{'group_by': 'bom_id'}" />
+                    <filter name="group_type" string="Operation Type" context="{'group_by': 'picking_type_id'}" />
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company" />
+                    <separator />
+                    <filter name="group_date" string="End Date" context="{'group_by': 'date_finished:month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_mrp_analysis" model="ir.actions.act_window">
+        <field name="name">Production Analysis</field>
+        <field name="res_model">pan.mrp.analysis</field>
+        <field name="path">production-analysis</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_filter_date_finished': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No manufacturing order is done yet</p>
+        </field>
+    </record>
+    <menuitem id="menu_mrp_analysis" parent="mrp.menu_mrp_reporting" action="action_mrp_analysis" sequence="5" />
+</odoo>

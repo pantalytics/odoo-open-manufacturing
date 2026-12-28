@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor.Panel">
+        <div class="o_pan_floor_panel" t-on-click.self="() => this.beside()">
+            <section class="o_pan_floor_sheet" t-att-class="{ 'pe-none': !state.ready }" role="dialog" aria-modal="true" t-att-aria-label="props.title">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h4 m-0" t-esc="props.title" />
+                    <button class="btn btn-light flex-shrink-0" t-on-click="() => props.close()" aria-label="Close"><i class="fa fa-times" /></button>
+                </div>
+                <t t-slot="default" />
+            </section>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.Numpad">
+        <div class="o_pan_floor_numpad">
+            <output class="o_pan_floor_number"><span t-esc="shown or '&#160;'" /> <small t-esc="props.unit or ''" /></output>
+            <div class="o_pan_floor_keys">
+                <button t-foreach="props.minus ? [...keys, 'Backspace'] : keys" t-as="key" t-key="key" class="btn btn-light border" t-att-class="{ 'o_pan_floor_erase': key_index === 12 }" t-att-data-key="key" t-on-click="() => this.press(key)">
+                    <i t-if="key === 'Backspace'" class="fa fa-long-arrow-left" title="Erase" />
+                    <t t-else="" t-esc="key === '.' ? point : key" />
+                </button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.PictureButton">
+        <div>
+            <img t-if="props.picture" class="o_pan_floor_photo" t-att-src="'data:image/jpeg;base64,' + props.picture" alt="Picture" />
+            <label class="btn btn-lg w-100 d-flex align-items-center justify-content-center" t-att-class="props.primary and !props.picture ? 'btn-primary' : 'btn-secondary'">
+                <i class="fa me-2" t-att-class="state.busy ? 'fa-spinner fa-spin' : 'fa-camera'" />
+                <t t-if="props.picture">Again</t>
+                <t t-else="">Picture</t>
+                <input type="file" accept="image/*" capture="environment" class="d-none" t-on-change="take" />
+            </label>
+            <p t-if="state.wrong" class="text-danger mt-1">This file is not a picture</p>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor.AmountPanel">
+        <Panel title="props.title" close="props.close">
+            <p t-if="props.text" class="fs-5" t-esc="props.text" />
+            <Numpad value="props.value" unit="props.unit" digits="props.digits" onChange="(value) => (this.state.value = value)" />
+            <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="state.value === null" t-on-click="() => props.onDone(state.value)" t-esc="props.button" />
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.DonePanel">
+        <Panel title.translate="How many made?" close="props.close">
+            <div class="btn-group w-100 mb-2">
+                <button class="btn btn-lg border" name="made" t-att-class="state.on === 'made' ? 'btn-primary' : 'btn-light'" t-on-click="() => (this.state.on = 'made')">Good · <t t-esc="amount(state.made)" /></button>
+                <button class="btn btn-lg border" name="failed" t-att-class="state.on === 'failed' ? 'btn-danger' : 'btn-light'" t-on-click="() => (this.state.on = 'failed')">Failed · <t t-esc="amount(state.failed)" /></button>
+            </div>
+            <Numpad t-key="state.on" value="state[state.on]" unit="props.unit" digits="props.digits" onChange="(value) => this.set(value)" />
+            <t t-if="state.failed">
+                <div t-if="props.lots.length" class="d-flex flex-wrap gap-2 mt-2">
+                    <button t-foreach="props.lots" t-as="name" t-key="name" class="btn border" name="failed_lot" t-att-class="state.lots.includes(name) ? 'btn-danger' : 'btn-light'" t-on-click="() => this.toggle(name)" t-esc="name" />
+                </div>
+                <div class="btn-group w-100 mt-2">
+                    <button class="btn btn-lg border" name="to_scrap" t-att-class="state.to === 'scrap' ? 'btn-secondary active' : 'btn-light'" t-on-click="() => (this.state.to = 'scrap')"><i class="fa fa-trash me-2" />Scrap</button>
+                    <button t-if="props.alerts" class="btn btn-lg border" name="to_alert" t-att-class="state.to === 'alert' ? 'btn-secondary active' : 'btn-light'" t-on-click="() => (this.state.to = 'alert')"><i class="fa fa-exclamation-triangle me-2" />Quality Alert</button>
+                </div>
+            </t>
+            <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="!ready" t-on-click="() => this.done()">Done</button>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.LotPanel">
+        <Panel title="props.title" close="props.close">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <button t-foreach="props.lots or []" t-as="lot" t-key="lot.name" class="btn border" t-att-class="lot.name === state.name ? 'btn-primary' : 'btn-light'" t-on-click="() => this.choose(lot)">
+                    <i t-if="lot.picked" class="fa fa-check me-1" /><t t-esc="lot.name" /> · <t t-esc="amount(lot.qty)" />
+                </button>
+            </div>
+            <input type="text" class="form-control form-control-lg mb-2" name="lot" placeholder="Lot/Serial Number" autocomplete="off" t-model="state.name" />
+            <Numpad t-if="withAmount" value="props.value" unit="props.unit" digits="props.digits" onChange="(value) => (this.state.value = value)" />
+            <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="!ready" t-on-click="() => props.onDone({ name: state.name.trim(), value: state.value })">Confirm</button>
+            <button t-if="props.generate" class="btn btn-lg btn-secondary w-100 mt-2" name="generate" t-on-click="() => props.generate()">Generate</button>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.ChoicePanel">
+        <Panel title="props.title" close="props.close">
+            <div class="d-grid gap-2">
+                <button t-foreach="props.choices" t-as="choice" t-key="choice.id" class="btn btn-lg btn-light border text-start" t-on-click="() => props.onChoose(choice)" t-esc="choice.name" />
+            </div>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.AlertPanel">
+        <Panel title.translate="Quality Alert" close="props.close">
+            <textarea t-ref="title" class="form-control form-control-lg mb-2" name="title" rows="2" placeholder="What is wrong?" t-model="state.title" />
+            <PictureButton picture="state.picture" onPicture="(picture) => (this.state.picture = picture)" />
+            <button class="btn btn-lg btn-primary w-100 mt-2" name="confirm" t-att-disabled="!state.title.trim()" t-on-click="() => props.onDone({ title: state.title.trim(), picture: state.picture })">Create Alert</button>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.OperatorPanel">
+        <Panel title="(state.chosen or state.leaving?.person)?.name or ''" close="props.close">
+            <p t-if="state.message" class="alert alert-danger p-2" role="alert" t-esc="state.message" />
+            <t t-if="state.chosen">
+                <output class="o_pan_floor_number" t-esc="'•'.repeat(state.pin.length) or 'PIN'" />
+                <div class="o_pan_floor_keys">
+                    <button t-foreach="['7','8','9','4','5','6','1','2','3']" t-as="key" t-key="key" class="btn btn-light border" t-att-data-key="key" t-on-click="() => this.press(key)" t-esc="key" />
+                    <button class="btn btn-light border" data-key="Backspace" t-on-click="() => this.press('')" aria-label="Erase"><i class="fa fa-long-arrow-left" /></button>
+                    <button class="btn btn-light border" data-key="0" t-on-click="() => this.press('0')">0</button>
+                    <button class="btn btn-light border" name="other" t-on-click="() => (this.state.chosen = null)" aria-label="Back"><i class="fa fa-users" /></button>
+                </div>
+                <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="!state.pin or state.busy" t-on-click="() => this.confirm()"><t t-if="state.chosen.pin">Sign In</t><t t-else="">Set PIN</t></button>
+            </t>
+            <t t-elif="state.leaving">
+                <p class="o_pan_floor_question fs-3">Time still runs</p>
+                <div t-foreach="state.leaving.clocks" t-as="one" t-key="one.id" class="fs-5 mb-2"><i class="fa fa-clock-o me-2" /><t t-esc="one.order" /> · <t t-esc="one.name" /></div>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-lg btn-primary" name="pause_leave" t-on-click="() => this.signOut(true)">Pause</button>
+                    <button class="btn btn-lg btn-secondary" name="keep_leave" t-on-click="() => this.signOut(false)">Keep Running</button>
+                </div>
+            </t>
+            <t t-else="">
+                <div t-foreach="signedIn.operators" t-as="person" t-key="person.id" class="d-flex gap-2 mb-2">
+                    <button class="btn btn-lg flex-grow-1 text-start" t-att-class="person.id === signedIn.operatorId ? 'btn-primary' : 'btn-light border'" t-on-click="() => this.switchTo(person)">
+                        <i class="fa fa-user me-2" /><t t-esc="person.name" />
+                    </button>
+                    <button class="btn btn-light border" name="sign_out" t-on-click="() => this.leave(person)">Sign Out</button>
+                </div>
+                <p class="text-center fs-4 my-3"><i class="fa fa-barcode me-2" />Scan your badge</p>
+                <input t-if="(state.people or []).length > 8" type="search" class="form-control form-control-lg mb-2" placeholder="Search..." t-model="state.search" />
+                <div class="o_pan_floor_people">
+                    <button t-foreach="people" t-as="person" t-key="person.id" class="btn btn-light border text-start" t-att-disabled="!person.pin and !state.manager" t-on-click="() => this.choose(person)">
+                        <t t-esc="person.name" />
+                        <small t-if="!person.pin" class="d-block text-muted">No PIN</small>
+                    </button>
+                </div>
+            </t>
+        </Panel>
+    </t>
+</templates>

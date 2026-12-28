@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_workcenter_form" model="ir.ui.view">
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='costs_hour']" position="after">
+                <field name="pan_employee_cost" />
+                <label for="pan_cost_per_employee" invisible="not pan_employee_cost" />
+                <div class="o_row" invisible="not pan_employee_cost">
+                    <field name="pan_cost_per_employee" class="oe_inline" /> per hour
+                </div>
+                <field name="pan_same_cost" invisible="not pan_employee_cost" />
+            </xpath>
+        </field>
+    </record>
+    <record id="view_operation_form" model="ir.ui.view">
+        <field name="model">mrp.routing.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_routing_workcenter_form_view" />
+        <field name="arch" type="xml">
+            <field name="workcenter_id" position="after">
+                <field name="pan_employee_ratio" />
+            </field>
+        </field>
+    </record>
+    <record id="view_workorder_form" model="ir.ui.view">
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="pan_shop_floor.view_workorder_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='time_ids']/list/field[@name='pan_employee_id']" position="after">
+                <field name="pan_hourly_cost" optional="hide" readonly="1" groups="hr.group_hr_user" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

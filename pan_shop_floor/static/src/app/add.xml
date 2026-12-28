@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor.AddProductPanel">
+        <Panel title="state.product ? state.product.name : props.title" close="props.close">
+            <t t-if="state.product">
+                <t t-if="state.product.tracking !== 'none'">
+                    <div t-if="state.product.lots.length" class="d-flex flex-wrap gap-2 mb-2">
+                        <button t-foreach="state.product.lots" t-as="lot" t-key="lot.name" class="btn border" name="choose_lot" t-att-class="lot.name === state.lot ? 'btn-primary' : 'btn-light'" t-on-click="() => (this.state.lot = lot.name)"><t t-esc="lot.name" /> · <t t-esc="amount(lot.qty)" /></button>
+                    </div>
+                    <input type="text" class="form-control form-control-lg mb-2" name="lot" placeholder="Lot/Serial Number" autocomplete="off" t-model="state.lot" />
+                </t>
+                <Numpad t-if="state.product.tracking !== 'serial'" value="state.qty" unit="state.product.unit" digits="props.order.digits" onChange="(value) => (this.state.qty = value)" />
+                <button class="btn btn-lg btn-primary w-100 mt-3" name="confirm" t-att-disabled="!ready" t-on-click="() => this.confirm()">Add</button>
+            </t>
+            <t t-else="">
+                <input t-ref="search" type="search" class="form-control form-control-lg mb-2" name="product" placeholder="Search..." autocomplete="off" t-model="state.search" t-on-input="() => this.look()" t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.scanned(this.state.search.trim())" />
+                <p t-if="state.offline" class="text-danger">No network</p>
+                <p t-elif="state.found and !state.found.length">Nothing found</p>
+                <div class="d-grid gap-2">
+                    <button t-foreach="state.found or []" t-as="product" t-key="product.id" class="btn btn-lg btn-light border text-start" name="choose_product" t-on-click="() => this.choose(product)" t-esc="product.name" />
+                </div>
+            </t>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.AddWorkorderPanel">
+        <Panel title.translate="Add Work Order" close="props.close">
+            <label class="d-block mb-2">Name<input t-ref="name" type="text" class="form-control form-control-lg" name="name" autocomplete="off" t-model="state.name" /></label>
+            <label class="d-block mb-2">Work Center
+                <select class="form-select form-select-lg" name="workcenter" t-model.number="state.workcenter">
+                    <option t-foreach="state.places" t-as="place" t-key="place.id" t-att-value="place.id" t-esc="place.name" />
+                </select>
+            </label>
+            <label t-if="workorders.length" class="d-block mb-2">After
+                <select class="form-select form-select-lg" name="after" t-model.number="state.after">
+                    <option t-foreach="workorders" t-as="one" t-key="one.id" t-att-value="one.id" t-esc="one.name" />
+                </select>
+            </label>
+            <label class="d-block mb-2">Expected Minutes<input type="number" min="0" inputmode="decimal" class="form-control form-control-lg" name="minutes" t-model="state.minutes" /></label>
+            <button class="btn btn-lg btn-primary w-100 mt-2" name="confirm" t-att-disabled="!state.name.trim() or !state.workcenter" t-on-click="() => this.confirm()">Add</button>
+        </Panel>
+    </t>
+
+    <t t-name="pan_shop_floor.NotePanel">
+        <Panel title.translate="Log Note" close="props.close">
+            <textarea t-ref="text" class="form-control form-control-lg mb-2" name="text" rows="4" t-model="state.text" />
+            <button class="btn btn-lg btn-primary w-100 mt-2" name="confirm" t-att-disabled="!state.text.trim()" t-on-click="() => props.onDone(state.text.trim())">Log Note</button>
+        </Panel>
+    </t>
+</templates>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_mrp_analysis_list" model="ir.ui.view">
+        <field name="model">pan.mrp.analysis</field>
+        <field name="inherit_id" ref="pan_mrp_analysis.view_mrp_analysis_list" />
+        <field name="arch" type="xml">
+            <field name="operation_cost" position="after">
+                <field name="employee_cost" optional="show" sum="Total" />
+            </field>
+            <field name="unit_operation_cost" position="after">
+                <field name="unit_employee_cost" optional="hide" />
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_shop_floor_quality.Label">
+        <div class="d-grid gap-2 mt-3">
+            <div t-if="state.message" class="alert alert-warning mb-0" t-esc="state.message" />
+            <button class="btn btn-lg" t-att-class="props.step.state === 'none' ? 'btn-primary' : 'btn-secondary'" name="print" t-att-disabled="state.busy" t-on-click="print"><i class="fa fa-print me-2" /><t t-if="props.step.state === 'none'">Print</t><t t-else="">Print Again</t></button>
+        </div>
+    </t>
+
+    <t t-name="pan_shop_floor_quality.StepLabel" t-inherit="pan_shop_floor.Step" t-inherit-mode="extension">
+        <xpath expr="//button[@name='confirm']/.." position="attributes">
+            <attribute name="t-if">props.step.type !== 'print_label'</attribute>
+        </xpath>
+        <xpath expr="//article" position="inside">
+            <Label t-if="props.step.type === 'print_label' and !props.step.waiting" step="props.step" onPrinted="() => this.give('pass')" />
+        </xpath>
+    </t>
+</templates>

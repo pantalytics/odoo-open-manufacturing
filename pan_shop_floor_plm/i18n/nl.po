@@ -1,0 +1,210 @@
+#  Translation of Odoo Server.
+#  This file contains the translation of the following modules:
+#  	* pan_shop_floor_plm
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:56+0000\n"
+"PO-Revision-Date: 2026-12-27 06:56+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__change_id
+msgid "Change"
+msgstr "Wijziging"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields.selection,name:pan_shop_floor_plm.selection__pan_plm_suggestion__kind__step
+msgid "Change a Step"
+msgstr "Stap wijzigen"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_shop_floor_plm
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor_plm.view_change_form
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor_plm.view_suggestion_form
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_change__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_shop_floor__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__employee_id
+msgid "Employee"
+msgstr "Werknemer"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model,name:pan_shop_floor_plm.model_pan_plm_change
+msgid "Engineering Change"
+msgstr "Productwijziging"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_mrp_production__id
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_change__id
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__id
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_shop_floor__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model,name:pan_shop_floor_plm.model_mrp_production
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__production_id
+msgid "Manufacturing Order"
+msgstr "Productieorder"
+
+#. module: pan_shop_floor_plm
+#. odoo-javascript
+#: code:addons/pan_shop_floor_plm/static/src/suggest.xml:0
+#: model:ir.model.fields.selection,name:pan_shop_floor_plm.selection__pan_plm_suggestion__kind__new
+msgid "New Step"
+msgstr "Nieuwe stap"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__note
+msgid "Note"
+msgstr "Notitie"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__operation
+msgid "Operation"
+msgstr "Bewerking"
+
+#. module: pan_shop_floor_plm
+#. odoo-javascript
+#: code:addons/pan_shop_floor_plm/static/src/suggest.xml:0
+#: model:ir.model.fields.selection,name:pan_shop_floor_plm.selection__pan_plm_suggestion__kind__text
+msgid "Other"
+msgstr "Overig"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__picture
+msgid "Picture"
+msgstr "Foto"
+
+#. module: pan_shop_floor_plm
+#. odoo-python
+#: code:addons/pan_shop_floor_plm/models/shop_floor.py:0
+msgid "Say what has to change."
+msgstr "Schrijf op wat er anders moet."
+
+#. module: pan_shop_floor_plm
+#: model:ir.model,name:pan_shop_floor_plm.model_pan_shop_floor
+msgid "Shop Floor"
+msgstr "Werkvloer"
+
+#. module: pan_shop_floor_plm
+#. odoo-javascript
+#: code:addons/pan_shop_floor_plm/static/src/suggest.xml:0
+msgid "Step"
+msgstr "Stap"
+
+#. module: pan_shop_floor_plm
+#. odoo-javascript
+#: code:addons/pan_shop_floor_plm/static/src/suggest.xml:0
+msgid "Suggest"
+msgstr "Voorstellen"
+
+#. module: pan_shop_floor_plm
+#. odoo-javascript
+#: code:addons/pan_shop_floor_plm/static/src/suggest.xml:0
+msgid "Suggest a Change"
+msgstr "Wijziging voorstellen"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__by
+msgid "Suggested By"
+msgstr "Voorgesteld door"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__name
+msgid "Suggestion"
+msgstr "Voorstel"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model,name:pan_shop_floor_plm.model_pan_plm_suggestion
+msgid "Suggestion from the Shop Floor"
+msgstr "Voorstel van de werkvloer"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_change__suggestion_ids
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor_plm.view_change_form
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor_plm.view_change_search
+msgid "Suggestions"
+msgstr "Voorstellen"
+
+#. module: pan_shop_floor_plm
+#. odoo-python
+#: code:addons/pan_shop_floor_plm/models/shop_floor.py:0
+msgid "There is no bill of materials."
+msgstr "Er is geen stuklijst."
+
+#. module: pan_shop_floor_plm
+#. odoo-python
+#: code:addons/pan_shop_floor_plm/models/shop_floor.py:0
+msgid "This file is not a picture."
+msgstr "Dit bestand is geen foto."
+
+#. module: pan_shop_floor_plm
+#. odoo-python
+#: code:addons/pan_shop_floor_plm/models/shop_floor.py:0
+msgid "This step is not there any more."
+msgstr "Deze stap is er niet meer."
+
+#. module: pan_shop_floor_plm
+#. odoo-python
+#: code:addons/pan_shop_floor_plm/models/shop_floor.py:0
+msgid "Unknown action."
+msgstr "Onbekende actie."
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__user_id
+msgid "User"
+msgstr "Gebruiker"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__kind
+msgid "What"
+msgstr "Wat"
+
+#. module: pan_shop_floor_plm
+#. odoo-javascript
+#: code:addons/pan_shop_floor_plm/static/src/suggest.xml:0
+msgid "What has to change?"
+msgstr "Wat moet er anders?"
+
+#. module: pan_shop_floor_plm
+#: model:ir.model.fields,field_description:pan_shop_floor_plm.field_pan_plm_suggestion__workorder_id
+msgid "Work Order"
+msgstr "Werkorder"

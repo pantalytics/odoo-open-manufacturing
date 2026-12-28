@@ -1,0 +1,1493 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_shop_floor
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 13:17+0000\n"
+"PO-Revision-Date: 2026-12-26 13:17+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "%(about)s was changed to %(amount)s in the meantime."
+msgstr "%(about)s is intussen gewijzigd naar %(amount)s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%(failed)s failed at %(workorder)s"
+msgstr "%(failed)s afgekeurd bij %(workorder)s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%(lots)s serial numbers for %(made)s made."
+msgstr "%(lots)s serienummers voor %(made)s gemaakt."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
+msgid "%(made)s instead of %(asked)s?"
+msgstr "%(made)s in plaats van %(asked)s?"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
+msgid "%(made)s of %(asked)s made."
+msgstr "%(made)s van %(asked)s gemaakt."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workorder.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "%(name)s cannot work at %(workcenter)s."
+msgstr "%(name)s kan niet werken op %(workcenter)s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workorder.py:0
+msgid ""
+"%(name)s cannot work at %(workcenter)s. Not assigned to %(workorder)s any "
+"more."
+msgstr ""
+"%(name)s kan niet werken op %(workcenter)s. Niet meer toegewezen aan "
+"%(workorder)s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_payload.py:0
+msgid "%(place)s of %(total)s"
+msgstr "%(place)s van %(total)s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%(product)s has no lot %(lot)s."
+msgstr "%(product)s heeft geen partij %(lot)s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%(product)s: %(scanned)s of %(needed)s scanned."
+msgstr "%(product)s: %(scanned)s van %(needed)s gescand."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%(product)s: %(used)s instead of %(expected)s"
+msgstr "%(product)s: %(used)s in plaats van %(expected)s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%(there)s of %(lot)s in %(location)s."
+msgstr "%(there)s van %(lot)s in %(location)s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%(workorder)s added at %(workcenter)s"
+msgstr "%(workorder)s toegevoegd op %(workcenter)s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%(workorder)s: from %(old)s to %(new)s"
+msgstr "%(workorder)s: van %(old)s naar %(new)s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workcenter.py:0
+msgid "%s cannot be started twice by the same operator."
+msgstr "%s kan niet twee keer door dezelfde operator worden gestart."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
+msgid "%s goes by its work orders."
+msgstr "%s gaat per werkorder."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "%s has no PIN. Use the badge."
+msgstr "%s heeft geen pincode. Gebruik de badge."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%s is a kit."
+msgstr "%s is een set."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "%s is blocked."
+msgstr "%s is geblokkeerd."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/change_production_qty.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s is closed already."
+msgstr "%s is al afgesloten."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%s is consumed already."
+msgstr "%s is al verbruikt."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%s is not closed."
+msgstr "%s is niet afgesloten."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s is not done."
+msgstr "%s is niet gereed."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "%s is not open."
+msgstr "%s staat niet open."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%s is there already."
+msgstr "%s staat er al."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%s was cancelled."
+msgstr "%s is geannuleerd."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s was done after it."
+msgstr "%s is daarna gereedgemeld."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s was not done here."
+msgstr "%s is niet hier gereedgemeld."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "%s was started already."
+msgstr "%s is al gestart."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "%s was used before."
+msgstr "%s is al eerder gebruikt."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "%s. Scrapped."
+msgstr "%s. Als afval geboekt."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_undo.py:0
+msgid "%s: Done was undone"
+msgstr "%s: Gereed is ongedaan gemaakt"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "A PIN has at least 4 digits."
+msgstr "Een pincode heeft minstens 4 cijfers."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "A serial number is one piece."
+msgstr "Een serienummer is één stuk."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "A tap without a number."
+msgstr "Een actie zonder nummer."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Accepted by"
+msgstr "Geaccepteerd door"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Add"
+msgstr "Toevoegen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Add By-Product"
+msgstr "Bijproduct toevoegen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Add Component"
+msgstr "Onderdeel toevoegen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+msgid "Add Work Order"
+msgstr "Werkorder toevoegen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+msgid "After"
+msgstr "Na"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Again"
+msgstr "Opnieuw"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Alert"
+msgstr "Melding"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.js:0
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "All Orders"
+msgstr "Alle orders"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__pan_employee_ids
+msgid "Allowed Operators"
+msgstr "Toegestane operators"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__pan_assigned_employee_ids
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
+msgid "Assigned"
+msgstr "Toegewezen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Available"
+msgstr "Beschikbaar"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Back"
+msgstr "Terug"
+
+#. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
+msgid "Badges and PINs"
+msgstr "Badges en pincodes"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__before
+msgid "Before"
+msgstr "Ervoor"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Block Work Center"
+msgstr "Werkplek blokkeren"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Blocked"
+msgstr "Geblokkeerd"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "By-Products"
+msgstr "Bijproducten"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "By-products are off."
+msgstr "Bijproducten staan uit."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Change"
+msgstr "Wijziging"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Change the PIN on the employee."
+msgstr "Wijzig de pincode bij de werknemer."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Check Again"
+msgstr "Opnieuw controleren"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "Choose a component."
+msgstr "Kies een onderdeel."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Choose a product."
+msgstr "Kies een product."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Choose a reason."
+msgstr "Kies een reden."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Choose a work center."
+msgstr "Kies een werkplek."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workcenter.py:0
+msgid "Choose an operator of %s."
+msgstr "Kies een operator van %s."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Choose the lot"
+msgstr "Kies de partij"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "Choose the lot of %s."
+msgstr "Kies de partij van %s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "Choose the serial numbers that failed."
+msgstr "Kies de serienummers die zijn afgekeurd."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Choose the work order before it."
+msgstr "Kies de werkorder ervoor."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Close"
+msgstr "Sluiten"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Close Production"
+msgstr "Productie afsluiten"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_res_company
+msgid "Companies"
+msgstr "Bedrijven"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Components"
+msgstr "Onderdelen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Components Available"
+msgstr "Onderdelen beschikbaar"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_res_config_settings
+msgid "Config Settings"
+msgstr "Configuratie-instellingen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Confirm"
+msgstr "Bevestigen"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__count
+msgid "Count"
+msgstr "Aantal"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Create Alert"
+msgstr "Melding maken"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
+msgid "Create Backorder"
+msgstr "Backorder aanmaken"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__create_uid
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__create_uid
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__create_uid
+msgid "Created by"
+msgstr "Aangemaakt door"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__create_date
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__create_date
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__create_date
+msgid "Created on"
+msgstr "Aangemaakt op"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Device is full: keep this page open"
+msgstr "Apparaat is vol: houd deze pagina open"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_production__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_res_company__display_name
+#: model:ir.model.fields,field_description:pan_shop_floor.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Done"
+msgstr "Gereed"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Done already, by %s."
+msgstr "Al gedaan, door %s."
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_hr_employee
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__employee_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__employee_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__employee_id
+msgid "Employee"
+msgstr "Werknemer"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__ended
+msgid "Ended"
+msgstr "Beëindigd"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Enter a name."
+msgstr "Vul een naam in."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "Enter a note."
+msgstr "Vul een notitie in."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Enter an amount."
+msgstr "Vul een aantal in."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "Enter the lot or serial number."
+msgstr "Vul het partij- of serienummer in."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Erase"
+msgstr "Wissen"
+
+#. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workcenter_form
+msgid "Everybody"
+msgstr "Iedereen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Expected"
+msgstr "Verwacht"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+msgid "Expected Minutes"
+msgstr "Verwachte minuten"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Fail"
+msgstr "Fout"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__pan_qty_failed
+msgid "Failed"
+msgstr "Afgekeurd"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Failed ·"
+msgstr "Afgekeurd ·"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Generate"
+msgstr "Genereren"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Good ·"
+msgstr "Goed ·"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "How many made?"
+msgstr "Hoeveel gemaakt?"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_pan_shop_floor_op__before
+msgid "How the work order was before Done, for Undo Done."
+msgstr "Hoe de werkorder was voor Gereed, voor Gereed ongedaan maken."
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_hr_employee__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_production__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workorder__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_res_company__id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "In Progress"
+msgstr "In behandeling"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Install App"
+msgstr "App installeren"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "It runs longer than 2 minutes. Pause it instead."
+msgstr "De tijd loopt al langer dan 2 minuten. Pauzeer in plaats daarvan."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Keep Running"
+msgstr "Laten lopen"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__kind
+msgid "Kind"
+msgstr "Aard"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__last
+msgid "Last"
+msgstr "Laatste"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__write_uid
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__write_uid
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__write_date
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__write_date
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Late"
+msgstr "Te laat"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "Less Was Used"
+msgstr "Er is minder gebruikt"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+msgid "Log Note"
+msgstr "Notitie vastleggen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Log in"
+msgstr "Inloggen"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Look at the work order: this was sent before."
+msgstr "Bekijk de werkorder: dit is al eerder verstuurd."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Lot/Serial Number"
+msgstr "Partij/Serienummer"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_mrp_workorder__pan_qty_failed
+msgid ""
+"Made here and not good: the components are used, the next work order does "
+"not get them."
+msgstr ""
+"Hier gemaakt en niet goed: de componenten zijn verbruikt, de volgende "
+"werkorder krijgt ze niet."
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Productieorder"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "More"
+msgstr "Meer"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Move to"
+msgstr "Verplaatsen naar"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Move to Another Work Center"
+msgstr "Naar een andere werkplek"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "My Work"
+msgstr "Mijn werk"
+
+#. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
+msgid "My Work Orders"
+msgstr "Mijn werkorders"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "New Work Center"
+msgstr "Nieuwe werkplek"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Next"
+msgstr "Volgende"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_rest.py:0
+msgid "No Backorder"
+msgstr "Geen backorder"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "No PIN"
+msgstr "Geen pincode"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/app.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.js:0
+msgid "No network"
+msgstr "Geen netwerk"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "No work centers"
+msgstr "Geen werkplekken"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid ""
+"Nobody can work at %s: its Allowed Operators are archived. A manager can "
+"change them on the work center."
+msgstr ""
+"Niemand kan werken op %s: de toegestane operators zijn gearchiveerd. Een "
+"manager kan ze wijzigen op de werkplek."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid ""
+"Nobody else is an Allowed Operator of %s. Change it on the work center "
+"first."
+msgstr ""
+"Niemand anders is toegestane operator van %s. Wijzig dit eerst op de "
+"werkplek."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Not Available"
+msgstr "Niet beschikbaar"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Not allowed"
+msgstr "Niet toegestaan"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid ""
+"Not enough %(product)s in %(location)s. Count it in Inventory first, then "
+"scrap it here."
+msgstr ""
+"Niet genoeg %(product)s in %(location)s. Tel het eerst in Voorraad en boek "
+"het dan hier als afval."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Not here any more"
+msgstr "Niet meer hier"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Note"
+msgstr "Notitie"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Notes"
+msgstr "Notities"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Nothing found"
+msgstr "Niets gevonden"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Nothing to do"
+msgstr "Niets te doen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "OK"
+msgstr "OK"
+
+#. module: pan_shop_floor
+#: model:ir.model.constraint,message:pan_shop_floor.constraint_pan_shop_floor_try_employee_uniq
+msgid "One row per employee."
+msgstr "Eén regel per werknemer."
+
+#. module: pan_shop_floor
+#: model:ir.model.constraint,message:pan_shop_floor.constraint_pan_shop_floor_try_user_uniq
+msgid "One row per user."
+msgstr "Eén regel per gebruiker."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Only for managers of Manufacturing."
+msgstr "Alleen voor managers van Productie."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor.py:0
+msgid "Only for users of Manufacturing."
+msgstr "Alleen voor gebruikers van Productie."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Only the first 100"
+msgstr "Alleen de eerste 100"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+msgid "Open Manufacturing Order"
+msgstr "Productieorder openen"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_mrp_workcenter_productivity__pan_employee_id
+msgid "Operator"
+msgstr "Operator"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_res_company__pan_shop_floor_sign_in
+#: model:ir.model.fields,field_description:pan_shop_floor.field_res_config_settings__pan_shop_floor_sign_in
+msgid "Operators Sign In"
+msgstr "Operators melden zich aan"
+
+#. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
+msgid "Operators sign in with their badge or PIN at a tablet they share"
+msgstr "Operators melden zich met badge of pincode aan op een gedeelde tablet"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Other Work Orders"
+msgstr "Andere werkorders"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Pass"
+msgstr "Goed"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Passed"
+msgstr "Goedgekeurd"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+#: code:addons/pan_shop_floor/static/src/app/shop_floor_service.js:0
+msgid "Pause"
+msgstr "Pauze"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Pause That One"
+msgstr "Die pauzeren"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Picture"
+msgstr "Foto"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__production_id
+msgid "Production"
+msgstr "Productie"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Production closed"
+msgstr "Productie afgesloten"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Quality Alert"
+msgstr "Kwaliteitsmelding"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Remove"
+msgstr "Verwijderen"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__result
+msgid "Result"
+msgstr "Resultaat"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Scan your badge"
+msgstr "Scan je badge"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Scrap"
+msgstr "Afkeuren"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Search..."
+msgstr "Zoeken..."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Session expired"
+msgstr "Sessie verlopen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Set PIN"
+msgstr "Pincode instellen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_production.py:0
+#: code:addons/pan_shop_floor/models/mrp_workcenter.py:0
+#: code:addons/pan_shop_floor/models/mrp_workorder.py:0
+#: code:addons/pan_shop_floor/static/src/app/app.js:0
+#: model:ir.actions.client,name:pan_shop_floor.action_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_pan_shop_floor
+#: model:ir.ui.menu,name:pan_shop_floor.menu_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_production_form
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_settings_form
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workcenter_kanban
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_form
+msgid "Shop Floor"
+msgstr "Werkvloer"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_pan_shop_floor_pass
+msgid "Shop Floor Sign In"
+msgstr "Aanmelding op de werkvloer"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_pan_shop_floor_try
+msgid "Shop Floor Sign In Attempts"
+msgstr "Aanmeldpogingen werkvloer"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_pan_shop_floor_op
+msgid "Shop Floor Tap"
+msgstr "Actie werkvloer"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Sign In"
+msgstr "Aanmelden"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Sign Out"
+msgstr "Afmelden"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Sign in first."
+msgstr "Meld je eerst aan."
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_pan_shop_floor_pass__ended
+msgid "Signed out, another PIN or badge, or archived."
+msgstr "Afgemeld, andere pincode of badge, of gearchiveerd."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Something went wrong. This was not booked."
+msgstr "Er ging iets mis. Dit is niet geboekt."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Start"
+msgstr "Start"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Steps done"
+msgstr "Stappen gereed"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "Steps to do: %s"
+msgstr "Stappen te doen: %s"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "The amount"
+msgstr "Het aantal"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "The components differ from the bill of materials."
+msgstr "De onderdelen wijken af van de stuklijst."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "The lot was changed to %s in the meantime."
+msgstr "De partij is intussen gewijzigd naar %s."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "The work order is not done."
+msgstr "De werkorder is niet gereed."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "There are enough serial numbers already."
+msgstr "Er zijn al genoeg serienummers."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "There are steps to do."
+msgstr "Er zijn nog stappen te doen."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_add.py:0
+msgid "This by-product is not there any more."
+msgstr "Dit bijproduct is er niet meer."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "This component is not there any more."
+msgstr "Dit onderdeel is er niet meer."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "This file is not a picture"
+msgstr "Dit bestand is geen foto"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "This product has no lots."
+msgstr "Dit product heeft geen partijen."
+
+#. module: pan_shop_floor
+#: model:ir.model.constraint,message:pan_shop_floor.constraint_pan_shop_floor_op_uid_uniq
+msgid "This tap was sent already."
+msgstr "Deze actie is al verstuurd."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "This work order is done already."
+msgstr "Deze werkorder is al gereed."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "This work order is not there any more."
+msgstr "Deze werkorder is er niet meer."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "This work order was cancelled."
+msgstr "Deze werkorder is geannuleerd."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/mrp_workorder.py:0
+msgid "Time Tracking: %(user)s"
+msgstr "Tijdregistratie: %(user)s"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "Time still runs"
+msgstr "De tijd loopt nog"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "To Close"
+msgstr "Te sluiten"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/home.js:0
+msgid "Today"
+msgstr "Vandaag"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Too many tries. Wait %s min."
+msgstr "Te veel pogingen. Wacht %s min."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Try Again"
+msgstr "Probeer het nog eens"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__uid
+msgid "Uid"
+msgstr "Uniek nummer"
+
+#. module: pan_shop_floor
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_search
+#: model_terms:ir.ui.view,arch_db:pan_shop_floor.view_workorder_work_center_search
+msgid "Unassigned"
+msgstr "Niet toegewezen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Unblock"
+msgstr "Deblokkeren"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Undo Done"
+msgstr "Gereed ongedaan maken"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.js:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Undo Start"
+msgstr "Start ongedaan maken"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Unknown action."
+msgstr "Onbekende actie."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Unknown badge."
+msgstr "Onbekende badge."
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__until
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__until
+msgid "Until"
+msgstr "Tot"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_goods.py:0
+msgid "Use Anyway"
+msgstr "Toch gebruiken"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__user_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_pass__user_id
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_try__user_id
+msgid "User"
+msgstr "Gebruiker"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Waiting"
+msgstr "Wacht"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Waits"
+msgstr "Wacht"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/panels.xml:0
+msgid "What is wrong?"
+msgstr "Wat is er mis?"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_mrp_workcenter__pan_employee_ids
+msgid "Who can work here on the shop floor. Empty: everybody."
+msgstr "Wie hier op de werkvloer kan werken. Leeg: iedereen."
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,help:pan_shop_floor.field_mrp_workorder__pan_assigned_employee_ids
+msgid ""
+"Who is asked to do this work order. On the shop floor it is in their My "
+"Work."
+msgstr ""
+"Wie deze werkorder doet. Op de werkvloer staat die bij hen onder Mijn werk."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/add.xml:0
+#: model:ir.model,name:pan_shop_floor.model_mrp_workcenter
+msgid "Work Center"
+msgstr "Werkplek"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Work Centers"
+msgstr "Werkplekken"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "Work Centers on This Tablet"
+msgstr "Werkplekken op deze tablet"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_mrp_workorder
+msgid "Work Order"
+msgstr "Werkorder"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Work Orders"
+msgstr "Werkorders"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Work on Both"
+msgstr "Aan beide werken"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+msgid "Work orders to do: %s"
+msgstr "Werkorders te doen: %s"
+
+#. module: pan_shop_floor
+#: model:ir.model,name:pan_shop_floor.model_mrp_workcenter_productivity
+msgid "Workcenter Productivity Log"
+msgstr "Werkplek effectiviteitslog"
+
+#. module: pan_shop_floor
+#: model:ir.model.fields,field_description:pan_shop_floor.field_pan_shop_floor_op__workorder_id
+msgid "Workorder"
+msgstr "Werkorder"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_sign_in.py:0
+msgid "Wrong PIN."
+msgstr "Verkeerde pincode."
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_finish.py:0
+#: code:addons/pan_shop_floor/models/shop_floor_order.py:0
+msgid "Yes"
+msgstr "Ja"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "Your time runs on"
+msgstr "Je tijd loopt op"
+
+#. module: pan_shop_floor
+#. odoo-python
+#: code:addons/pan_shop_floor/models/shop_floor_run.py:0
+msgid "Your time runs on %s."
+msgstr "Je tijd loopt op %s."
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "in progress"
+msgstr "bezig"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "not sent, of"
+msgstr "niet verstuurd, van"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/order.xml:0
+msgid "to do"
+msgstr "te doen"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+#: code:addons/pan_shop_floor/static/src/app/systray.xml:0
+msgid "waiting"
+msgstr "wachten"
+
+#. module: pan_shop_floor
+#. odoo-javascript
+#: code:addons/pan_shop_floor/static/src/app/app.xml:0
+msgid "· No network"
+msgstr "· Geen netwerk"
