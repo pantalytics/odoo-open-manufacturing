@@ -125,7 +125,7 @@ class MrpBom(models.Model):
             result |= bom._pan_documents().ir_attachment_id.sudo(self.env.su)
         return result
 
-    def action_pan_documents(self):
+    def action_pan_plm_documents(self):
         self.ensure_one()
         if self._pan_waits():
             return self.pan_change_id.action_documents()
@@ -144,7 +144,7 @@ class MrpProduction(models.Model):
 
     pan_document_count = fields.Integer(related="bom_id.pan_document_count")
 
-    def action_pan_documents(self):
+    def action_pan_plm_documents(self):
         """The files of the version this order was made with."""
         self.ensure_one()
-        return self.bom_id.action_pan_documents()
+        return self.bom_id.action_pan_plm_documents()

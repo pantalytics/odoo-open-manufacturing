@@ -43,7 +43,7 @@ class TestBomDocument(DocumentCommon):
     def _shown(self, bom, user=None):
         bom = bom.with_user(user or self.env.user)
         found = self.env["product.document"].with_user(user or self.env.user)
-        found = found.search(bom.action_pan_documents()["domain"])
+        found = found.search(bom.action_pan_plm_documents()["domain"])
         self.assertEqual(bom.pan_document_count, len(found))
         return self._now(found)
 
@@ -377,7 +377,7 @@ class TestChatter(HttpCase, DocumentCommon):
         new = change.new_bom_id.with_user(self.operator)
         self.assertEqual(new.pan_document_count, 3)
         shown = self.env["product.document"].with_user(self.operator)
-        shown = shown.search(new.action_pan_documents()["domain"])
+        shown = shown.search(new.action_pan_plm_documents()["domain"])
         self.assertIn("label.pdf", shown.mapped("name"))
         self.assertNotIn("label.pdf", self._product_files())
         # On the current one: for who may write it, and nothing stays when it is refused.

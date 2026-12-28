@@ -93,7 +93,7 @@ module.exports = async ({f, shot}) => {
             await boss.page.waitForSelector(`.o-mail-AttachmentBox >> text=${name}`);
             await boss.settle(1000);
             const files = await boss.page.innerText(".o-mail-AttachmentBox");
-            const documents = await boss.page.innerText("button[name=action_pan_documents]");
+            const documents = await boss.page.innerText("button[name=action_pan_plm_documents]");
             return files.includes(name) && /3/.test(documents) ? "" : `gone: ${files} ${documents}`;
         };
         const bom = await s.get("pan.plm.change", id, "new_bom_id");

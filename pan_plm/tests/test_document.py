@@ -48,7 +48,7 @@ class TestDocument(DocumentCommon):
         self.assertFalse(self.manual.active)
         # What was made with the old version was made with the old files.
         self.assertEqual(order.bom_id, self.bom)
-        shown = order.action_pan_documents()["domain"]
+        shown = order.action_pan_plm_documents()["domain"]
         shown = self.env["product.document"].search(shown)
         self.assertEqual(self._now(shown), old)
         self.assertEqual(order.pan_document_count, 2)

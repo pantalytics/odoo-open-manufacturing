@@ -88,6 +88,8 @@ class TestConfirmed(MaintenanceCase):
 
     def test_time_off_first(self):
         """Time off of the work center, of everybody, and another request that blocks it."""
+        # Time Off takes a closing day for the clock of who types it.
+        self.env.user.tz = self.hours.tz
         with freeze_time("2034-12-28 08:00:00"):
             for start, resource in ((8, self.saw.resource_id.id), (9, False)):
                 self.env["resource.calendar.leaves"].create(
