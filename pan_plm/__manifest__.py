@@ -7,6 +7,17 @@
     "category": "Supply Chain/Manufacturing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-manufacturing",
+    "description": """
+<h3>Open source and community</h3>
+<p>Open Manufacturing is open source (LGPL-3). Discuss, report issues and contribute on GitHub:</p>
+<ul>
+<li><a href="https://github.com/pantalytics/odoo-open-manufacturing" target="_blank">Repository</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-manufacturing/issues" target="_blank">Issues</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-manufacturing/discussions" target="_blank">Discussions</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-manufacturing/pulls" target="_blank">Pull requests</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-manufacturing/blob/main/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a></li>
+</ul>
+""",
     "license": "LGPL-3",
     "depends": ["mrp"],
     "data": [
